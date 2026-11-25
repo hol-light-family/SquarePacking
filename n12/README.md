@@ -56,17 +56,17 @@ n=12 STATEMENT CHECKED: |- square_packing_side 12 = &4 (no hypotheses; axioms: I
 
 ## Build environment
 
-The build was checked on 2026-11-24, in a fresh single process, with:
+The build was checked on 2026-11-24/25, in a fresh single process, with:
 
 | | |
 |---|---|
-| HOL Light | [jrh13/hol-light](https://github.com/jrh13/hol-light) master, commit `1a0c0e6b182cd9e271946ba8d78f7942619f4acb` (2026-11-19), built with plain `make` (`HOLLIGHT_USE_MODULE=0`) |
+| HOL Light | [jrh13/hol-light](https://github.com/jrh13/hol-light) master, commit `096417cac706ff0818f739bbc19f2ed499e43283` (2026-11-24), built with `HOLLIGHT_USE_MODULE=1 make` |
 | OCaml | 5.5.2, camlp5 8.05.03, zarith 1.14 |
 | Python | 3.12.3, SciPy 1.18.1, NumPy 2.5.5 |
 | machine | 96-core Arm Neoverse-V2, 185 GB RAM, Linux 7.0 |
 | `SQ_DOMAINS` | default (96); at most 16 are used |
-| wall-clock time | 16 h 14 min (one process; about 29.7 h of CPU time) |
-| peak memory | 20.2 GB (maximum resident set size) |
+| wall-clock time | 15 h 29 min (one process; about 28.4 h of CPU time) |
+| peak memory | 18.6 GB (maximum resident set size) |
 
 ## Data and scripts
 
