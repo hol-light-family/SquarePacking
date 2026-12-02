@@ -34,19 +34,26 @@ let NBWCA_USE th tms =
   ANTS_TAC THENL [REPEAT CONJ_TAC THEN (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC);
                   DISCH_THEN(STRIP_ASSUME_TAC)];;
 
-let NBWCA_POS_OF_MUL = prove
+let NBWCA_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 <= k /\ &0 < k * y ==> &0 < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
-let NBWCA_NONNEG_OF_MUL = prove
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+let NBWCA_NONNEG_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 < k /\ &0 <= k * y ==> &0 <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
-let NBWCA_LOWER_PP = prove
+let NBWCA_LOWER_PP = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny. &0 <= nx * c + ny * s /\ &0 <= --nx * s + ny * c
      ==> ABT_lower c s u v a nx ny = (nx * c + ny * s) * u + (--nx * s + ny * c) * v`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[ABT_lower; tss_support_radius; lcx; lcy] THEN
-  ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN REAL_ARITH_TAC);;
+  ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let NBWCA_POS_OF_MUL = par_force NBWCA_POS_OF_MUL
+and NBWCA_NONNEG_OF_MUL = par_force NBWCA_NONNEG_OF_MUL
+and NBWCA_LOWER_PP = par_force NBWCA_LOWER_PP;;
 
 (* Lean: arc (private) *)
 let NBWCA_ARC = prove
@@ -62,7 +69,8 @@ let NBWCA_ARC = prove
    CONJ_TAC THEN RASM_ARITH_TAC; REAL_ARITH_TAC]);;
 
 (* Lean: singleton_height *)
-let NBWCA_SINGLETON_HEIGHT = prove
+let NBWCA_SINGLETON_HEIGHT = par_future (fun () ->
+ prove
  (`forall cO (sO:real) uO vO aO q.
      c977cc_normal cO q /\ &1 < aO /\ cO - q <= uO /\ q * (uO + aO) <= cO * vO
      ==> cO + (&9 / &5) * q < vO + aO`,
@@ -76,19 +84,21 @@ let NBWCA_SINGLETON_HEIGHT = prove
     (cO + q - &1 - (&4 / &5) * cO * q)` ASSUME_TAC THENL
   [UNDISCH_TAC `cO pow 2 + q pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
   ONCE_REWRITE_TAC[GSYM REAL_SUB_LT] THEN MATCH_MP_TAC NBWCA_POS_OF_MUL THEN
-  EXISTS_TAC `cO:real` THEN CONJ_TAC THEN RASM_ARITH_TAC);;
+  EXISTS_TAC `cO:real` THEN CONJ_TAC THEN RASM_ARITH_TAC));;
 
 (* Lean: support_width (private) *)
-let NBWCA_SUPPORT_WIDTH = prove
+let NBWCA_SUPPORT_WIDTH = par_future (fun () ->
+ prove
  (`forall d r c t. c977cc_normal d r /\ c977cc_normal c t
      ==> c + (&2 / &5) * t <= (t * d + c * r) + (c * d - t * r)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN NBWCA_NORMAL_TAC THEN
   NBWCA_PROD_TAC `c - t` `d + r - &1` THEN
   NBWCA_PROD_TAC `t:real` `&2 * d - &7 / &5` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: horizontal_margin (private) *)
-let NBWCA_HORIZONTAL_MARGIN = prove
+let NBWCA_HORIZONTAL_MARGIN = par_future (fun () ->
+ prove
  (`forall d r c t. c977cc_normal d r /\ c977cc_normal c t
      ==> &0 <= d + c * d * (d + r - &1) + t * (d * (d - r - &2 / &5) - &1)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN NBWCA_NORMAL_TAC THEN
@@ -100,7 +110,11 @@ let NBWCA_HORIZONTAL_MARGIN = prove
   NBWCA_PROD_TAC `&5 / &7 - t` `--(&2 * d pow 2 - (&7 / &5) * d - &1)` THEN
   NBWCA_PROD_TAC `d - r` `d + r` THEN
   NLIN_FACTS_TAC [] [`&0 <= &2 * d pow 2 - &1`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let NBWCA_SINGLETON_HEIGHT = par_force NBWCA_SINGLETON_HEIGHT
+and NBWCA_SUPPORT_WIDTH = par_force NBWCA_SUPPORT_WIDTH
+and NBWCA_HORIZONTAL_MARGIN = par_force NBWCA_HORIZONTAL_MARGIN;;
 
 (* Lean: own_transverse *)
 let NBWCA_OWN_TRANSVERSE = prove

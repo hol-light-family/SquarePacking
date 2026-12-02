@@ -91,10 +91,17 @@ let c1089sc_family = new_definition
  `c1089sc_family = {1,12,48,192,256,512,1024,2048,4096,8192,16384,32768}`;;
 let c1089sc_masks = new_definition
  `c1089sc_masks = [1;12;48;192;256;512;1024;2048;4096;8192;16384;32768]`;;
-let C1089SC_MASKS = [1;12;48;192;256;512;1024;2048;4096;8192;16384;32768];;
+let C1089SC_MASKS = par_future (fun () ->
+ [1;12;48;192;256;512;1024;2048;4096;8192;16384;32768]);;
 
-let C1089SC_VARS = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`];;
-let C1089SC_F = `c1089sc_family`;;
+let C1089SC_VARS = par_future (fun () ->
+ [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`]);;
+let C1089SC_F = par_future (fun () ->
+ `c1089sc_family`);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1089SC_MASKS = par_force C1089SC_MASKS
+and C1089SC_VARS = par_force C1089SC_VARS
+and C1089SC_F = par_force C1089SC_F;;
 let c1089sc_hyp = mk_conj(`NPACK c1 c2 a b l`, mk_eq(`IMAGE binarysum (FFP c1 c2 a b l)`, C1089SC_F));;
 let c1089sc_np = CONJUNCT1 (ASSUME c1089sc_hyp);;
 let c1089sc_inst uth = MP (SPECL C1089SC_VARS uth) (ASSUME c1089sc_hyp);;

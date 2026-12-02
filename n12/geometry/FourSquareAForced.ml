@@ -28,14 +28,16 @@ let FSAF_SP_TAC dx dy =
   STRIP_TAC;;
 
 (* Lean: row_point *)
-let FSAF_ROW_POINT = prove
+let FSAF_ROW_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a.
       lclosed c s u v a (&2) (&113 / &50) /\ linside c s u v a (&2) (&5 / &2)
       ==> linside c s u v a (&2) (&12 / &5)`,
-  REWRITE_TAC[lclosed; linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[lclosed; linside] THEN REAL_ARITH_TAC));;
 
 (* Lean: positive_wide_point *)
-let FSAF_POSITIVE_WIDE_POINT = prove
+let FSAF_POSITIVE_WIDE_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a.
       c * c + s * s = &1 /\ &1 < a /\ &0 <= c /\ &0 < s /\ &20 * s <= &99 * c /\
       lclosed c s u v a (&2) (&113 / &50) /\
@@ -54,7 +56,10 @@ let FSAF_POSITIVE_WIDE_POINT = prove
      [MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
     CONJ_TAC THEN NLIN_TAC [SQ_NONNEG `c - s:real`];
     ALL_TAC] THEN
-  REPEAT(POP_ASSUM MP_TAC) THEN REWRITE_TAC[lclosed; linside] THEN REAL_ARITH_TAC);;
+  REPEAT(POP_ASSUM MP_TAC) THEN REWRITE_TAC[lclosed; linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FSAF_ROW_POINT = par_force FSAF_ROW_POINT
+and FSAF_POSITIVE_WIDE_POINT = par_force FSAF_POSITIVE_WIDE_POINT;;
 
 (* Lean: positive_shallow_point *)
 let FSAF_POSITIVE_SHALLOW_POINT = prove
@@ -71,7 +76,8 @@ let FSAF_POSITIVE_SHALLOW_POINT = prove
   ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC);;
 
 (* Lean: of_foreign_closed *)
-let FSAF_OF_FOREIGN_CLOSED = prove
+let FSAF_OF_FOREIGN_CLOSED = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB cR sR uR vR aR.
       cA * cA + sA * sA = &1 /\ &1 < aA /\
       cB * cB + sB * sB = &1 /\ &0 < aB /\
@@ -91,10 +97,11 @@ let FSAF_OF_FOREIGN_CLOSED = prove
   CONJ_TAC THEN MATCH_MP_TAC OUTSIDE_OF_CLOSED THENL
    [MAP_EVERY EXISTS_TAC [`cB:real`; `sB:real`; `uB:real`; `vB:real`; `aB:real`];
     MAP_EVERY EXISTS_TAC [`cR:real`; `sR:real`; `uR:real`; `vR:real`; `aR:real`]] THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* Lean: axis_point *)
-let FSAF_AXIS_POINT = prove
+let FSAF_AXIS_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a.
       &1 < a /\ c = &1 /\ s = &0 /\
       lclosed c s u v a (&2) (&113 / &50) /\
@@ -107,7 +114,10 @@ let FSAF_AXIS_POINT = prove
   REPEAT GEN_TAC THEN
   REWRITE_TAC[IMP_CONJ] THEN DISCH_TAC THEN
   DISCH_THEN SUBST1_TAC THEN DISCH_THEN SUBST1_TAC THEN
-  REWRITE_TAC[lclosed; linside] THEN POP_ASSUM MP_TAC THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[lclosed; linside] THEN POP_ASSUM MP_TAC THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FSAF_OF_FOREIGN_CLOSED = par_force FSAF_OF_FOREIGN_CLOSED
+and FSAF_AXIS_POINT = par_force FSAF_AXIS_POINT;;
 
 (* Lean: wide_with_axis *)
 let FSAF_WIDE_WITH_AXIS = prove

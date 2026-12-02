@@ -15,18 +15,28 @@
 needs "n12/geometry/CP_OtherCases_C715_RefinedDomains.ml";;
 needs "n12/geometry/PrefixCoverage.ml";;
 
-let C715E_FAM = `c715ri_family`;;
-let C715E_MASKS = [1; 2; 12; 16; 32; 192; 512; 2304; 4096; 8192; 17408; 32768];;
+let C715E_FAM = par_future (fun () ->
+ `c715ri_family`);;
+let C715E_MASKS = par_future (fun () ->
+ [1; 2; 12; 16; 32; 192; 512; 2304; 4096; 8192; 17408; 32768]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C715E_FAM = par_force C715E_FAM
+and C715E_MASKS = par_force C715E_MASKS;;
 
 (* Lean: domain_masks *)
 let C715E_DOMAIN_MASKS = (map cdom_mask C715RD_DOMAINS = C715E_MASKS);;
 if not C715E_DOMAIN_MASKS then failwith "C715E: domain_masks";;
 
 (* Lean: domain_members *)
-let C715E_DOMAIN_MEMBERS = map (fun th -> in_fam (cdom_mask th) C715E_FAM) C715RD_DOMAINS;;
+let C715E_DOMAIN_MEMBERS = par_future (fun () ->
+ map (fun th -> in_fam (cdom_mask th) C715E_FAM) C715RD_DOMAINS);;
 
 (* Lean: domain_distinct *)
-let C715E_DOMAIN_DISTINCT = (length (setify C715E_MASKS) = length C715E_MASKS);;
+let C715E_DOMAIN_DISTINCT = par_future (fun () ->
+ (length (setify C715E_MASKS) = length C715E_MASKS));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C715E_DOMAIN_MEMBERS = par_force C715E_DOMAIN_MEMBERS
+and C715E_DOMAIN_DISTINCT = par_force C715E_DOMAIN_DISTINCT;;
 if not C715E_DOMAIN_DISTINCT then failwith "C715E: domain_distinct";;
 if exists (fun th -> cdom_fam th <> C715E_FAM) C715RD_DOMAINS then failwith "C715E: family";;
 
@@ -65,24 +75,27 @@ let c715e_actual_vector = new_definition
     MAP (\m. ooaux c1 c2 a b l m) [1;2;12;16;32;192;512;2304;4096;8192;17408;32768]`;;
 
 (* Lean: actual_vector_map  (domains.map (fun d => .. d.mask) = actualVector p) *)
-let C715E_ACTUAL_VECTOR_MAP = prove
+let C715E_ACTUAL_VECTOR_MAP = par_future (fun () ->
+ prove
  (mk_forall(`c1:num->real`, list_mk_forall([`c2:num->real`; `a:num->real`; `b:num->real`; `l:real`],
     mk_eq(mk_list(map (fun th -> ooaux_tm (cdom_mask th)) C715RD_DOMAINS, `:num->bool`),
           `c715e_actual_vector c1 c2 a b l`))),
-  REWRITE_TAC[c715e_actual_vector; MAP]);;
+  REWRITE_TAC[c715e_actual_vector; MAP]));;
 
 (* Lean: actual_entry *)
-let C715E_ACTUAL_ENTRY = prove
+let C715E_ACTUAL_ENTRY = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l j. j < 12
      ==> EL j (c715e_actual_vector c1 c2 a b l) = ooaux c1 c2 a b l (EL j c715ri_owner_code)`,
   REPEAT GEN_TAC THEN
   REWRITE_TAC[ARITH_RULE `j < 12 <=> j = 0 \/ j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5 \/
                                     j = 6 \/ j = 7 \/ j = 8 \/ j = 9 \/ j = 10 \/ j = 11`] THEN
   REWRITE_TAC[c715e_actual_vector; c715ri_owner_code; MAP] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[]));;
 
 (* Lean: S12.enumerateAssignments_complete *)
-let C715E_ENUM_COMPLETE = prove
+let C715E_ENUM_COMPLETE = par_future (fun () ->
+ prove
  (`forall ds actual used. ALL2 (\x d. MEM x d) actual ds /\ PAIRWISE DISJOINT actual /\
                     (forall x. MEM x actual ==> DISJOINT x used)
                     ==> MEM actual (pc_enum ds used)`,
@@ -96,7 +109,11 @@ let C715E_ENUM_COMPLETE = prove
   REWRITE_TAC[] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN
   REWRITE_TAC[SET_RULE `forall a b c:num->bool. DISJOINT a (b UNION c) <=> DISJOINT a b /\ DISJOINT a c`] THEN
-  ASM_MESON_TAC[DISJOINT_SYM]);;
+  ASM_MESON_TAC[DISJOINT_SYM]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C715E_ACTUAL_VECTOR_MAP = par_force C715E_ACTUAL_VECTOR_MAP
+and C715E_ACTUAL_ENTRY = par_force C715E_ACTUAL_ENTRY
+and C715E_ENUM_COMPLETE = par_force C715E_ENUM_COMPLETE;;
 
 (* Lean: certified_domain_assignments_mem (for these domains) *)
 let C715E_ASSIGNMENTS_MEM =

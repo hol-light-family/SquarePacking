@@ -41,20 +41,24 @@ let PLOV_USE th tms =
   ANTS_TAC THENL [REPEAT CONJ_TAC THEN (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC);
                   DISCH_THEN STRIP_ASSUME_TAC];;
 
-let PLOV_POS_OF_MUL = prove
+let PLOV_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 <= k /\ &0 < k * y ==> &0 < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
-let PLOV_NONNEG_OF_MUL = prove
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+let PLOV_NONNEG_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 < k /\ &0 <= k * y ==> &0 <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* max x 0 in the two band formulas *)
-let PLOV_MAX_ABS = prove
+let PLOV_MAX_ABS = par_future (fun () ->
+ prove
  (`forall x. abs x = &2 * max x (&0) - x /\ &0 <= max x (&0) /\ x <= max x (&0)`,
-  GEN_TAC THEN REWRITE_TAC[real_max] THEN COND_CASES_TAC THEN ASM_REAL_ARITH_TAC);;
+  GEN_TAC THEN REWRITE_TAC[real_max] THEN COND_CASES_TAC THEN ASM_REAL_ARITH_TAC));;
 
 (* the left wall of a contained positive square *)
-let PLOV_LEFT_WALL = prove
+let PLOV_LEFT_WALL = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ c977cc_normal c s /\ lcont c s u v a
      ==> &0 <= c * u - s * (v + a)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -63,10 +67,16 @@ let PLOV_LEFT_WALL = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC; ALL_TAC] THEN
   REWRITE_TAC[lcx] THEN
   SUBGOAL_THEN `abs s = s` SUBST1_TAC THENL [ASM_REWRITE_TAC[REAL_ABS_REFL]; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let PLOV_POS_OF_MUL = par_force PLOV_POS_OF_MUL
+and PLOV_NONNEG_OF_MUL = par_force PLOV_NONNEG_OF_MUL
+and PLOV_MAX_ABS = par_force PLOV_MAX_ABS
+and PLOV_LEFT_WALL = par_force PLOV_LEFT_WALL;;
 
 (* Lean: face_bounds *)
-let PLOV_FACE_BOUNDS = prove
+let PLOV_FACE_BOUNDS = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      c977cc_normal cO sO /\ c977cc_normal cL sL /\ &1 < aO /\ &1 < aL /\
@@ -121,10 +131,11 @@ let PLOV_FACE_BOUNDS = prove
    EXISTS_TAC `cO:real` THEN CONJ_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN
    NLIN_TAC ~deg2:false []; ALL_TAC] THEN
   MP_TAC(ASSUME `linside cL sL uL vL aL (&1) (&1)`) THEN REWRITE_TAC[linside] THEN
-  STRIP_TAC THEN CONJ_TAC THEN RASM_ARITH_TAC);;
+  STRIP_TAC THEN CONJ_TAC THEN RASM_ARITH_TAC));;
 
 (* Lean: lower_face (private) *)
-let PLOV_LOWER_FACE = prove
+let PLOV_LOWER_FACE = par_future (fun () ->
+ prove
  (`forall p q l r. c977cc_normal p q /\ c977cc_normal l r
      ==> &2 * l - &2 * r <= pccm_f p q l r`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -133,7 +144,10 @@ let PLOV_LOWER_FACE = prove
   SUBGOAL_THEN `&0 <= r * (&1 - (&457 / &500) * r) / l` ASSUME_TAC THENL
   [MATCH_MP_TAC REAL_LE_MUL THEN CONJ_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN
    MATCH_MP_TAC REAL_LE_DIV THEN RASM_ARITH_TAC; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PLOV_FACE_BOUNDS = par_force PLOV_FACE_BOUNDS
+and PLOV_LOWER_FACE = par_force PLOV_LOWER_FACE;;
 
 (* Lean: central_margin *)
 let PLOV_CENTRAL_MARGIN = prove
@@ -196,7 +210,8 @@ let PLOV_CENTRAL_MARGIN = prove
   NLIN_TAC ~deg2:false []);;
 
 (* Lean: central_axis_impossible *)
-let PLOV_CENTRAL_AXIS_IMPOSSIBLE = prove
+let PLOV_CENTRAL_AXIS_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL cA sA uA (vA:real) aA.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cA * cA + sA * sA = &1 /\ &0 < aA /\
@@ -241,13 +256,17 @@ let PLOV_CENTRAL_AXIS_IMPOSSIBLE = prove
   PLOV_PROD_TAC `cL * ((cA * cL + sA * sL) + (M - (sA * cL - cA * sL)))` `aL - &1` THEN
   PLOV_PRODLT_TAC `cL:real` `&2 * (cA + sA) - &1 - uA` THEN
   PLOV_PROD_TAC `cL:real` `uA - ABT_upper cL sL uL vL aL cA sA` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: vertex_closed (private) *)
-let PLOV_VERTEX_CLOSED = prove
+let PLOV_VERTEX_CLOSED = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a
      ==> lclosed c s u v a (c * u - s * (v + a)) (s * u + c * (v + a))`,
-  ACCEPT_TAC PCPL_VERTEX_CLOSED);;
+  ACCEPT_TAC PCPL_VERTEX_CLOSED));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PLOV_CENTRAL_AXIS_IMPOSSIBLE = par_force PLOV_CENTRAL_AXIS_IMPOSSIBLE
+and PLOV_VERTEX_CLOSED = par_force PLOV_VERTEX_CLOSED;;
 
 (* Lean: own_axis_impossible *)
 let PLOV_OWN_AXIS_IMPOSSIBLE = prove

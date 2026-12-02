@@ -29,9 +29,9 @@ let CWMS_clear_poly dens k t =
     | Comb(f,x) -> mk_comb(repl f, repl x)
     | _ -> tm in
   let t2 = repl (mk_binop mul k t) in
-  nlin_atoms := [];
+  nlin_atoms () := [];
   let p = poly_of_term t2 in
-  let atoms = !nlin_atoms in
+  let atoms = !(nlin_atoms ()) in
   let index_of tm =
     let rec go i l = match l with [] -> -1 | h::r -> if aconv h tm then i else go (i+1) r in
     go 0 atoms in
@@ -67,17 +67,23 @@ let CWMS_CLEAR_EQ dens k t =
   let gl = mk_imp(list_mk_conj nz, mk_eq(mk_binop `( * ):real->real->real` k t, p)) in
   REAL_FIELD gl;;
 
-let CWMS_LE_BY_POS = prove
+let CWMS_LE_BY_POS = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 <= k * (y - x) ==> x <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
-let CWMS_LT_BY_POS = prove
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+let CWMS_LT_BY_POS = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 < k * (y - x) ==> x < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* positivity of a product of positive factors and powers *)
-let CWMS_POS_TAC =
-  (REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
-   RASM_ARITH_TAC) ORELSE NLIN_TAC [];;
+let CWMS_POS_TAC = par_future (fun () ->
+ (REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
+   RASM_ARITH_TAC) ORELSE NLIN_TAC []);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CWMS_LE_BY_POS = par_force CWMS_LE_BY_POS
+and CWMS_LT_BY_POS = par_force CWMS_LT_BY_POS
+and CWMS_POS_TAC = par_force CWMS_POS_TAC;;
 
 (* goal a <= b (or a < b): reduce to &0 <= P (or &0 < P), P = k * (b - a)  *)
 (* cleared; the nonzero-denominator and positivity side goals use RASM.    *)
@@ -92,12 +98,17 @@ let CWMS_CLEAR_TAC dens k (asl,w as g) =
        DISCH_THEN SUBST1_TAC]]) g;;
 
 (* from |- a <= b (or a < b) and |- &0 < k: |- &0 <= P, P = k * (b - a) cleared *)
-let CWMS_SCALE_LE = prove
+let CWMS_SCALE_LE = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ x <= y ==> &0 <= k * (y - x)`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC);;
-let CWMS_SCALE_LT = prove
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC));;
+let CWMS_SCALE_LT = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ x < y ==> &0 < k * (y - x)`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC);;
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMS_SCALE_LE = par_force CWMS_SCALE_LE
+and CWMS_SCALE_LT = par_force CWMS_SCALE_LT;;
 
 let CWMS_CLEAR_ASSUME_TAC dens k th (asl,w as g) =
   let c = concl th in
@@ -120,7 +131,8 @@ let CWMS_EQ_HINT p th =
   TRANS th1 (REWRITE_CONV[REAL_SUB_REFL; REAL_MUL_RZERO] (rand(concl th1)));;
 
 (* Lean: bottom_support *)
-let CWMS_BOTTOM_SUPPORT = prove
+let CWMS_BOTTOM_SUPPORT = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO l r H.
      cO * cO + sO * sO = &1 /\ &0 < aO /\
      c977cc_normal cO sO /\ &0 <= l /\ &0 <= r /\
@@ -143,10 +155,11 @@ let CWMS_BOTTOM_SUPPORT = prove
   NLIN_FACTS_TAC []
    [`&0 <= sO * uO + cO * vO`; `&0 <= (r * sO + l * cO) * (sO * uO + cO * vO)`;
     `&0 <= r * (H - (uO + aO))`] THEN
-  NLIN_TAC ~deg2:false [CWMS_EQ_HINT `--r * uO` (ASSUME `cO pow 2 + sO pow 2 = &1`)]);;
+  NLIN_TAC ~deg2:false [CWMS_EQ_HINT `--r * uO` (ASSUME `cO pow 2 + sO pow 2 = &1`)]));;
 
 (* Lean: wall_support *)
-let CWMS_WALL_SUPPORT = prove
+let CWMS_WALL_SUPPORT = par_future (fun () ->
+ prove
  (`forall cW sW uW vW aW t l r H.
      cW * cW + sW * sW = &1 /\ &0 < aW /\
      c977cc_normal cW t /\ c977cc_normal l r /\ sW = --t /\
@@ -167,7 +180,10 @@ let CWMS_WALL_SUPPORT = prove
    [`&0 <= cW * (uW + aW) + t * (vW + aW) - aW * (cW + t)`;
     `&0 <= (r * cW + l * t) * (cW * (uW + aW) + t * (vW + aW) - aW * (cW + t))`;
     `&0 <= l * (H - (vW + aW))`] THEN
-  NLIN_TAC ~deg2:false [CWMS_EQ_HINT `l * vW` (ASSUME `cW pow 2 + t pow 2 = &1`)]);;
+  NLIN_TAC ~deg2:false [CWMS_EQ_HINT `l * vW` (ASSUME `cW pow 2 + t pow 2 = &1`)]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMS_BOTTOM_SUPPORT = par_force CWMS_BOTTOM_SUPPORT
+and CWMS_WALL_SUPPORT = par_force CWMS_WALL_SUPPORT;;
 
 (* Lean: sector *)
 let CWMS_SECTOR = prove

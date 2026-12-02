@@ -12,8 +12,8 @@ let URNCPT_UNFOLD_TAC t =
   MP_TAC(ASSUME t) THEN REWRITE_TAC[linside] THEN STRIP_TAC;;
 
 (* support formulas: unfold, eliminate abs by cases *)
-let URNCPT_FORM_TAC =
-  REWRITE_TAC[C977NCO_UPPER_IN_BANDS; C977NCO_LOWER_IN_BANDS] THEN
+let URNCPT_FORM_TAC = par_future (fun () ->
+ REWRITE_TAC[C977NCO_UPPER_IN_BANDS; C977NCO_LOWER_IN_BANDS] THEN
   (fun (asl,w as g) ->
      let abss = setify(find_terms (fun t -> is_comb t &&
                   rator t = `abs:real->real`) w) in
@@ -21,10 +21,11 @@ let URNCPT_FORM_TAC =
         try TAC_PROOF((asl, mk_eq(t,x)), RASM_ARITH_TAC) with Failure _ ->
         TAC_PROOF((asl, mk_eq(t,mk_comb(`(--):real->real`,x))), RASM_ARITH_TAC))
         abss in
-     (REWRITE_TAC eqs THEN REAL_ARITH_TAC) g);;
+     (REWRITE_TAC eqs THEN REAL_ARITH_TAC) g));;
 
 (* Lean: coefficient (private) *)
-let URNCPT_COEFFICIENT = prove
+let URNCPT_COEFFICIENT = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s
      ==> --(&4 / &5) <= c - &9 / &5 + (&7 / &10) * s pow 2 /\
          --(&3 / &8) <= --s + (&7 / &10) * c * s`,
@@ -33,10 +34,14 @@ let URNCPT_COEFFICIENT = prove
                 &0 <= s * (c - &7 / &10)` MP_TAC THENL
   [CONJ_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   UNDISCH_TAC `c pow 2 + s pow 2 = &1` THEN REWRITE_TAC[REAL_POW_2] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let URNCPT_FORM_TAC = par_force URNCPT_FORM_TAC
+and URNCPT_COEFFICIENT = par_force URNCPT_COEFFICIENT;;
 
 (* Lean: first_margin (private) *)
-let URNCPT_FIRST_MARGIN = prove
+let URNCPT_FIRST_MARGIN = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 < &1 + e * (c - &9 / &5 + (&7 / &10) * s pow 2) +
               f * (--s + (&7 / &10) * c * s)`,
@@ -48,10 +53,11 @@ let URNCPT_FIRST_MARGIN = prove
   SUBGOAL_THEN `&0 <= e * ((c - &9 / &5 + (&7 / &10) * s pow 2) + &4 / &5) /\
                 &0 <= f * ((--s + (&7 / &10) * c * s) + &3 / &8)` MP_TAC THENL
   [CONJ_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: second_margin (private) *)
-let URNCPT_SECOND_MARGIN = prove
+let URNCPT_SECOND_MARGIN = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 < &1 - (&13 / &10) * c + (e * c - f * s) * (&1 - e / &2)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -66,10 +72,11 @@ let URNCPT_SECOND_MARGIN = prove
                 &0 <= (c - s) * (e * (&1 - e / &2) - &91 / &200)` MP_TAC THENL
   [CONJ_TAC THEN REPEAT(MATCH_MP_TAC REAL_LE_MUL THEN CONJ_TAC) THEN
    ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: third_margin (private) *)
-let URNCPT_THIRD_MARGIN = prove
+let URNCPT_THIRD_MARGIN = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 <= e + f - &1 + e * f * (c - &9 / &5 + (&7 / &10) * s pow 2) +
                e pow 2 * s * (&1 - (&7 / &10) * c)`,
@@ -81,10 +88,11 @@ let URNCPT_THIRD_MARGIN = prove
                 &0 <= (e pow 2 * s) * (&1 - (&7 / &10) * c) /\ &0 <= e * f` MP_TAC THENL
   [REPEAT CONJ_TAC THEN REPEAT(MATCH_MP_TAC REAL_LE_MUL THEN CONJ_TAC) THEN
    REWRITE_TAC[REAL_LE_POW_2] THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: fourth_margin (private) *)
-let URNCPT_FOURTH_MARGIN = prove
+let URNCPT_FOURTH_MARGIN = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 < c * (&1 / &2 + f - f * (e + f) / &2) +
               s * (e - &11 / &10 + f * (f - e) / &2)`,
@@ -106,7 +114,12 @@ let URNCPT_FOURTH_MARGIN = prove
     &0 <= s * (((&1 / &2 + f - f * (e + f) / &2) +
                 (e - &11 / &10 + f * (f - e) / &2)) - &3 / &10)` MP_TAC THENL
   [CONJ_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let URNCPT_FIRST_MARGIN = par_force URNCPT_FIRST_MARGIN
+and URNCPT_SECOND_MARGIN = par_force URNCPT_SECOND_MARGIN
+and URNCPT_THIRD_MARGIN = par_force URNCPT_THIRD_MARGIN
+and URNCPT_FOURTH_MARGIN = par_force URNCPT_FOURTH_MARGIN;;
 
 (* Lean: point *)
 let URNCPT_POINT = prove

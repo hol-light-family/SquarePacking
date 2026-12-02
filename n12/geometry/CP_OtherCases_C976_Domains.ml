@@ -20,7 +20,8 @@ needs "n12/geometry/CP_OtherCases_C976_OriginalData.ml";;
 needs "n12/geometry/RelaxedOwnerDomain.ml";;
 
 let qn = nlin_rat;;
-let C976D_QUERIES = [
+let C976D_QUERIES = par_future (fun () ->
+ [
   (1024, 0, [0], [(qn"47/20",qn"47/20"); (qn"1",qn"87/50")], [(qn"33/20",qn"47/20"); (qn"2",qn"87/50")]);
   (1024, 0, [1], [(qn"1",qn"113/50"); (qn"47/20",qn"47/20")], [(qn"8/5",qn"3"); (qn"2",qn"113/50")]);
   (1024, 0, [0; 1], [(qn"1",qn"87/50"); (qn"47/20",qn"47/20"); (qn"1",qn"113/50")], [(qn"2",qn"113/50")]);
@@ -260,21 +261,33 @@ let C976D_QUERIES = [
   (6144, 2, [4; 5; 10; 13], [(qn"457/500",qn"2"); (qn"1",qn"8/5"); (qn"2",qn"87/50")], [(qn"1",qn"87/50")]);
   (6144, 2, [4; 5; 11; 13], [(qn"457/500",qn"2"); (qn"2",qn"87/50"); (qn"1",qn"12/5")], [(qn"1",qn"113/50")]);
   (6144, 2, [4; 5; 11; 14], [(qn"457/500",qn"2"); (qn"2",qn"87/50"); (qn"1",qn"12/5")], [(qn"1",qn"113/50")])
-];;
-let C976D_S7_0 = (1024, 1, 2, [[5]; [3; 5]; [4; 5]; [7]; [5; 7]; [5; 8]; [9]; [4; 9]; [5; 9]; [7; 9]; [8; 9]]);;
-let C976D_S7_1 = (1024, 1, 2, [[6]; [3; 6]; [4; 6]; [7]; [3; 7]; [4; 7]; [6; 7]; [6; 8]; [9]; [6; 9]; [7; 9]]);;
-let C976D_S8_0 = (6144, 1, 2, [[1]; [0; 1]; [3]; [1; 3]; [1; 4]; [5]; [0; 5]; [1; 5]; [3; 5]; [4; 5]]);;
-let C976D_S8_1 = (6144, 1, 2, [[0]; [1]; [0; 1]; [3]; [0; 3]; [1; 3]; [1; 4]; [3; 4]; [3; 6]; [3; 7]]);;
-let C976D_REMOVE8 = [[1; 10]; [1; 10; 11]; [1; 10; 13]; [1; 13; 16]; [1; 13; 17]; [0; 1; 13]; [0; 1; 13; 14]; [0; 1; 13; 16]; [0; 1; 13; 17]; [3; 10]; [3; 11]; [3; 10; 11]; [3; 10; 13]; [3; 11; 13]; [3; 11; 14]; [3; 13; 16]; [3; 13; 17]; [1; 3; 10]; [1; 3; 10; 11]; [1; 3; 10; 13]; [1; 3; 13; 16]; [1; 3; 13; 17]; [1; 4; 10]; [1; 4; 11]; [1; 4; 10; 11]; [1; 4; 10; 13]; [1; 4; 11; 14]; [1; 4; 13; 16]; [1; 4; 13; 17]; [5; 10]; [5; 11]; [5; 10; 11]; [5; 10; 13]; [5; 11; 13]; [5; 11; 14]; [0; 5; 10]; [0; 5; 11]; [0; 5; 10; 11]; [0; 5; 13]; [0; 5; 10; 13]; [0; 5; 11; 13]; [0; 5; 11; 14]; [0; 5; 13; 14]; [0; 5; 13; 16]; [0; 5; 13; 17]; [1; 5; 10]; [1; 5; 10; 11]; [1; 5; 10; 13]; [3; 5; 10]; [3; 5; 11]; [3; 5; 10; 11]; [3; 5; 10; 13]; [3; 5; 11; 13]; [3; 5; 11; 14]; [3; 5; 13; 17]; [4; 5; 10]; [4; 5; 11]; [4; 5; 10; 11]; [4; 5; 10; 13]; [4; 5; 11; 13]; [4; 5; 11; 14]];;
+]);;
+let C976D_S7_0 = par_future (fun () ->
+ (1024, 1, 2, [[5]; [3; 5]; [4; 5]; [7]; [5; 7]; [5; 8]; [9]; [4; 9]; [5; 9]; [7; 9]; [8; 9]]));;
+let C976D_S7_1 = par_future (fun () ->
+ (1024, 1, 2, [[6]; [3; 6]; [4; 6]; [7]; [3; 7]; [4; 7]; [6; 7]; [6; 8]; [9]; [6; 9]; [7; 9]]));;
+let C976D_S8_0 = par_future (fun () ->
+ (6144, 1, 2, [[1]; [0; 1]; [3]; [1; 3]; [1; 4]; [5]; [0; 5]; [1; 5]; [3; 5]; [4; 5]]));;
+let C976D_S8_1 = par_future (fun () ->
+ (6144, 1, 2, [[0]; [1]; [0; 1]; [3]; [0; 3]; [1; 3]; [1; 4]; [3; 4]; [3; 6]; [3; 7]]));;
+let C976D_REMOVE8 = par_future (fun () ->
+ [[1; 10]; [1; 10; 11]; [1; 10; 13]; [1; 13; 16]; [1; 13; 17]; [0; 1; 13]; [0; 1; 13; 14]; [0; 1; 13; 16]; [0; 1; 13; 17]; [3; 10]; [3; 11]; [3; 10; 11]; [3; 10; 13]; [3; 11; 13]; [3; 11; 14]; [3; 13; 16]; [3; 13; 17]; [1; 3; 10]; [1; 3; 10; 11]; [1; 3; 10; 13]; [1; 3; 13; 16]; [1; 3; 13; 17]; [1; 4; 10]; [1; 4; 11]; [1; 4; 10; 11]; [1; 4; 10; 13]; [1; 4; 11; 14]; [1; 4; 13; 16]; [1; 4; 13; 17]; [5; 10]; [5; 11]; [5; 10; 11]; [5; 10; 13]; [5; 11; 13]; [5; 11; 14]; [0; 5; 10]; [0; 5; 11]; [0; 5; 10; 11]; [0; 5; 13]; [0; 5; 10; 13]; [0; 5; 11; 13]; [0; 5; 11; 14]; [0; 5; 13; 14]; [0; 5; 13; 16]; [0; 5; 13; 17]; [1; 5; 10]; [1; 5; 10; 11]; [1; 5; 10; 13]; [3; 5; 10]; [3; 5; 11]; [3; 5; 10; 11]; [3; 5; 10; 13]; [3; 5; 11; 13]; [3; 5; 11; 14]; [3; 5; 13; 17]; [4; 5; 10]; [4; 5; 11]; [4; 5; 10; 11]; [4; 5; 10; 13]; [4; 5; 11; 13]; [4; 5; 11; 14]]);;
+(* the 6 computations above are independent and run in parallel (par.ml) *)
+let C976D_QUERIES = par_force C976D_QUERIES
+and C976D_S7_0 = par_force C976D_S7_0
+and C976D_S7_1 = par_force C976D_S7_1
+and C976D_S8_0 = par_force C976D_S8_0
+and C976D_S8_1 = par_force C976D_S8_1
+and C976D_REMOVE8 = par_force C976D_REMOVE8;;
 
 (* register the translated Lean local queries *)
 let () =
   List.iter (fun (m, k, ow, uin, uout) ->
-    let known = Hashtbl.mem LQ_TABLE (m, k, ow) ||
+    let known = locked_mem LQ_TABLE (m, k, ow) ||
       exists (fun (_, m', k', o', _, _) -> m' = m && k' = k && o' = ow) LOCAL_QUERIES in
     if not known then
-      if k < 2 then Hashtbl.replace LQ_TABLE (m, k, ow) (query_theorem (-1, m, k, ow, uin, uout))
-      else Hashtbl.replace PK_XQ (m, k, ow) (uin, uout))
+      if k < 2 then locked_replace LQ_TABLE (m, k, ow) (query_theorem (-1, m, k, ow, uin, uout))
+      else locked_replace PK_XQ (m, k, ow) (uin, uout))
   C976D_QUERIES;;
 
 (* |- hdom c976od_family m k al  from the Lean allowed list of a direct single domain *)
@@ -287,35 +300,60 @@ let c976d_hdom k (m, lo, hi, al) =
   pk_hdom_local `c976od_family` m k lo hi hyps th (mk_list(map mk_numset al, `:num->bool`));;
 
 (* Lean: S12.single976_5_0 .. single976_9_1 (the direct single domains used) *)
-let C976D_SINGLE_5_0 = ro_single `c976od_family` 21;;
-let C976D_SINGLE_5_1 = ro_single `c976od_family` 23;;
-let C976D_SINGLE_6_0 = ro_single `c976od_family` 26;;
-let C976D_SINGLE_6_1 = ro_single `c976od_family` 28;;
-let C976D_SINGLE_9_0 = ro_single `c976od_family` 67;;
-let C976D_SINGLE_9_1 = ro_single `c976od_family` 69;;
-let C976D_SINGLE_7_0 = c976d_hdom 0 C976D_S7_0;;
-let C976D_SINGLE_7_1 = c976d_hdom 1 C976D_S7_1;;
-let C976D_SINGLE_8_0 = c976d_hdom 0 C976D_S8_0;;
-let C976D_SINGLE_8_1 = c976d_hdom 1 C976D_S8_1;;
+let C976D_SINGLE_5_0 = par_future (fun () ->
+ ro_single `c976od_family` 21);;
+let C976D_SINGLE_5_1 = par_future (fun () ->
+ ro_single `c976od_family` 23);;
+let C976D_SINGLE_6_0 = par_future (fun () ->
+ ro_single `c976od_family` 26);;
+let C976D_SINGLE_6_1 = par_future (fun () ->
+ ro_single `c976od_family` 28);;
+let C976D_SINGLE_9_0 = par_future (fun () ->
+ ro_single `c976od_family` 67);;
+let C976D_SINGLE_9_1 = par_future (fun () ->
+ ro_single `c976od_family` 69);;
+let C976D_SINGLE_7_0 = par_future (fun () ->
+ c976d_hdom 0 C976D_S7_0);;
+let C976D_SINGLE_7_1 = par_future (fun () ->
+ c976d_hdom 1 C976D_S7_1);;
+let C976D_SINGLE_8_0 = par_future (fun () ->
+ c976d_hdom 0 C976D_S8_0);;
+let C976D_SINGLE_8_1 = par_future (fun () ->
+ c976d_hdom 1 C976D_S8_1);;
+(* the 10 computations above are independent and run in parallel (par.ml) *)
+let C976D_SINGLE_5_0 = par_force C976D_SINGLE_5_0
+and C976D_SINGLE_5_1 = par_force C976D_SINGLE_5_1
+and C976D_SINGLE_6_0 = par_force C976D_SINGLE_6_0
+and C976D_SINGLE_6_1 = par_force C976D_SINGLE_6_1
+and C976D_SINGLE_9_0 = par_force C976D_SINGLE_9_0
+and C976D_SINGLE_9_1 = par_force C976D_SINGLE_9_1
+and C976D_SINGLE_7_0 = par_force C976D_SINGLE_7_0
+and C976D_SINGLE_7_1 = par_force C976D_SINGLE_7_1
+and C976D_SINGLE_8_0 = par_force C976D_SINGLE_8_0
+and C976D_SINGLE_8_1 = par_force C976D_SINGLE_8_1;;
 
 (* Lean: S12.domain976_8_61 *)
-let C976D_DOMAIN_8_61 =
-  List.fold_left (fun th s -> pk_remove th (mk_numset s))
-    (pk_product C976D_SINGLE_8_0 C976D_SINGLE_8_1) C976D_REMOVE8;;
+let C976D_DOMAIN_8_61 = par_future (fun () ->
+ List.fold_left (fun th s -> pk_remove th (mk_numset s))
+    (pk_product C976D_SINGLE_8_0 C976D_SINGLE_8_1) C976D_REMOVE8);;
 
 (* Lean: S12.domain976_10_19, S12.domain976_11_19 (certified domains of these masks) *)
-let C976D_DOMAIN_10 = ro_combined `c976od_family` 21;;
-let C976D_DOMAIN_11 = ro_combined `c976od_family` 24;;
+let C976D_DOMAIN_10 = par_future (fun () ->
+ ro_combined `c976od_family` 21);;
+let C976D_DOMAIN_11 = par_future (fun () ->
+ ro_combined `c976od_family` 24);;
 
 let c976d_owner m = 
   let mt = mk_small_numeral m in
   list_mk_comb(`linside`, map (fun f -> list_mk_comb(f, [`c1:num->real`; `c2:num->real`; `a:num->real`;
      `b:num->real`; `l:real`; mt])) [`ooc`; `oos`; `oou`; `oov`] @ [`l:real`]);;
 let c976d_in m (x, y) = mk_comb(mk_comb(c976d_owner m, x), y);;
-let C976D_PACK = `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c976od_family`;;
+let C976D_PACK = par_future (fun () ->
+ `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c976od_family`);;
 
 (* Lean: single_cover *)
-let C976D_SINGLE_COVER = prove
+let C976D_SINGLE_COVER = par_future (fun () ->
+ prove
  (`forall k m al i0 i1 i2. hdom c976od_family m k al /\ k < 2 /\
      ALL (\s. i0 IN s \/ i1 IN s \/ i2 IN s) al /\ i0 < 10 /\ i1 < 10 /\ i2 < 10
      ==> forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c976od_family /\
@@ -336,7 +374,13 @@ let C976D_SINGLE_COVER = prove
     HDOM_OWNER) THEN
   ASM_REWRITE_TAC[] THEN
   UNDISCH_TAC `ALL (\s. i0 IN s \/ i1 IN s \/ i2 IN s) (al:(num->bool)list)` THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]));;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C976D_DOMAIN_8_61 = par_force C976D_DOMAIN_8_61
+and C976D_DOMAIN_10 = par_force C976D_DOMAIN_10
+and C976D_DOMAIN_11 = par_force C976D_DOMAIN_11
+and C976D_PACK = par_force C976D_PACK
+and C976D_SINGLE_COVER = par_force C976D_SINGLE_COVER;;
 
 (* the cover theorems: owner m in half k meets one of the aux points js *)
 let c976d_cover hd k m js =
@@ -356,49 +400,74 @@ let c976d_cover hd k m js =
     CONV_TAC NUM_REDUCE_CONV);;
 
 (* Lean: southwest_f_cover *)
-let C976D_SOUTHWEST_F_COVER = c976d_cover C976D_SINGLE_5_0 0 256 [0; 2; 4];;
+let C976D_SOUTHWEST_F_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_5_0 0 256 [0; 2; 4]);;
 (* Lean: southwest_g_cover *)
-let C976D_SOUTHWEST_G_COVER = c976d_cover C976D_SINGLE_5_1 1 256 [0; 2; 3];;
+let C976D_SOUTHWEST_G_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_5_1 1 256 [0; 2; 3]);;
 (* Lean: bottom_f_cover *)
-let C976D_BOTTOM_F_COVER = c976d_cover C976D_SINGLE_9_0 0 8192 [2; 4; 6];;
+let C976D_BOTTOM_F_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_9_0 0 8192 [2; 4; 6]);;
 (* Lean: bottom_g_cover *)
-let C976D_BOTTOM_G_COVER = c976d_cover C976D_SINGLE_9_1 1 8192 [2; 5];;
+let C976D_BOTTOM_G_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_9_1 1 8192 [2; 5]);;
 (* Lean: southeast_f_cover *)
-let C976D_SOUTHEAST_F_COVER = c976d_cover C976D_SINGLE_6_0 0 512 [4; 6; 8];;
+let C976D_SOUTHEAST_F_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_6_0 0 512 [4; 6; 8]);;
 (* Lean: southeast_g_cover *)
-let C976D_SOUTHEAST_G_COVER = c976d_cover C976D_SINGLE_6_1 1 512 [5; 6; 8];;
+let C976D_SOUTHEAST_G_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_6_1 1 512 [5; 6; 8]);;
 (* Lean: northeast_f_cover *)
-let C976D_NORTHEAST_F_COVER = c976d_cover C976D_SINGLE_7_0 0 1024 [5; 7; 9];;
+let C976D_NORTHEAST_F_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_7_0 0 1024 [5; 7; 9]);;
 (* Lean: northeast_g_cover *)
-let C976D_NORTHEAST_G_COVER = c976d_cover C976D_SINGLE_7_1 1 1024 [6; 7; 9];;
+let C976D_NORTHEAST_G_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_7_1 1 1024 [6; 7; 9]);;
 (* Lean: left_g_cover *)
-let C976D_LEFT_G_COVER = c976d_cover C976D_SINGLE_8_1 1 6144 [0; 1; 3];;
+let C976D_LEFT_G_COVER = par_future (fun () ->
+ c976d_cover C976D_SINGLE_8_1 1 6144 [0; 1; 3]);;
 
 let c976d_aux m j = lhand (concl (SPECL [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`;
                                       `l:real`; mk_small_numeral m] (oo_aux_point j)));;
 
 (* Lean: right_pair *)
-let C976D_RIGHT_PAIR = prove
+let C976D_RIGHT_PAIR = par_future (fun () ->
+ prove
  (list_mk_forall([`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`],
    mk_imp(mk_conj(C976D_PACK, mk_neg(c976d_aux 16384 8)),
           mk_conj(c976d_aux 16384 9, c976d_aux 16384 19))),
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[oo_aux_point 8]) THEN
-  REWRITE_TAC[oo_aux_point 9; oo_aux_point 19] THEN OO_DOMAIN_CASES_TAC C976D_DOMAIN_10);;
+  REWRITE_TAC[oo_aux_point 9; oo_aux_point 19] THEN OO_DOMAIN_CASES_TAC C976D_DOMAIN_10));;
 
 (* Lean: top_component *)
-let C976D_TOP_COMPONENT = prove
+let C976D_TOP_COMPONENT = par_future (fun () ->
+ prove
  (list_mk_forall([`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`],
    mk_imp(C976D_PACK,
           mk_disj(c976d_aux 32768 17, mk_conj(c976d_aux 32768 3, c976d_aux 32768 14)))),
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[oo_aux_point 17; oo_aux_point 3; oo_aux_point 14] THEN
-  OO_DOMAIN_CASES_TAC C976D_DOMAIN_11);;
+  OO_DOMAIN_CASES_TAC C976D_DOMAIN_11));;
 
 (* Lean: left_f1_of_g1 *)
-let C976D_LEFT_F1_OF_G1 = prove
+let C976D_LEFT_F1_OF_G1 = par_future (fun () ->
+ prove
  (list_mk_forall([`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`],
    mk_imp(mk_conj(C976D_PACK, c976d_aux 6144 11), c976d_aux 6144 1)),
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[oo_aux_point 11]) THEN
-  REWRITE_TAC[oo_aux_point 1] THEN OO_DOMAIN_CASES_TAC C976D_DOMAIN_8_61);;
+  REWRITE_TAC[oo_aux_point 1] THEN OO_DOMAIN_CASES_TAC C976D_DOMAIN_8_61));;
+(* the 12 computations above are independent and run in parallel (par.ml) *)
+let C976D_SOUTHWEST_F_COVER = par_force C976D_SOUTHWEST_F_COVER
+and C976D_SOUTHWEST_G_COVER = par_force C976D_SOUTHWEST_G_COVER
+and C976D_BOTTOM_F_COVER = par_force C976D_BOTTOM_F_COVER
+and C976D_BOTTOM_G_COVER = par_force C976D_BOTTOM_G_COVER
+and C976D_SOUTHEAST_F_COVER = par_force C976D_SOUTHEAST_F_COVER
+and C976D_SOUTHEAST_G_COVER = par_force C976D_SOUTHEAST_G_COVER
+and C976D_NORTHEAST_F_COVER = par_force C976D_NORTHEAST_F_COVER
+and C976D_NORTHEAST_G_COVER = par_force C976D_NORTHEAST_G_COVER
+and C976D_LEFT_G_COVER = par_force C976D_LEFT_G_COVER
+and C976D_RIGHT_PAIR = par_force C976D_RIGHT_PAIR
+and C976D_TOP_COMPONENT = par_force C976D_TOP_COMPONENT
+and C976D_LEFT_F1_OF_G1 = par_force C976D_LEFT_F1_OF_G1;;

@@ -65,41 +65,70 @@ let ccc893c_cut th body =
 let ccc893c_direct n = ro_restrict_budget (ro_combined CCC893C_F n);;
 
 (* Lean: southwestDomain, singletonDomain, bottomDomain, rightDomain, southDomain (private) *)
-let CCC893C_SOUTHWEST_DOMAIN = ccc893c_direct 1;;
-let CCC893C_SINGLETON_DOMAIN = ccc893c_direct 4;;
-let CCC893C_BOTTOM_DOMAIN = ccc893c_direct 19;;
-let CCC893C_RIGHT_DOMAIN = ccc893c_direct 21;;
-let CCC893C_SOUTH_DOMAIN = ccc893c_direct 8;;
+let CCC893C_SOUTHWEST_DOMAIN = par_future (fun () ->
+ ccc893c_direct 1);;
+let CCC893C_SINGLETON_DOMAIN = par_future (fun () ->
+ ccc893c_direct 4);;
+let CCC893C_BOTTOM_DOMAIN = par_future (fun () ->
+ ccc893c_direct 19);;
+let CCC893C_RIGHT_DOMAIN = par_future (fun () ->
+ ccc893c_direct 21);;
+let CCC893C_SOUTH_DOMAIN = par_future (fun () ->
+ ccc893c_direct 8);;
 
 (* Lean: swapFG, swapFG_points, northGDomain (private) *)
-let CCC893C_NORTHG_DOMAIN =
-  tob_transformed_singleton CCC893C_F 1056 1 0 (true, false, false) 36 TOD_SWAPFG `[{7}; {9}]`;;
+let CCC893C_NORTHG_DOMAIN = par_future (fun () ->
+ tob_transformed_singleton CCC893C_F 1056 1 0 (true, false, false) 36 TOD_SWAPFG `[{7}; {9}]`);;
+(* the 6 computations above are independent and run in parallel (par.ml) *)
+let CCC893C_SOUTHWEST_DOMAIN = par_force CCC893C_SOUTHWEST_DOMAIN
+and CCC893C_SINGLETON_DOMAIN = par_force CCC893C_SINGLETON_DOMAIN
+and CCC893C_BOTTOM_DOMAIN = par_force CCC893C_BOTTOM_DOMAIN
+and CCC893C_RIGHT_DOMAIN = par_force CCC893C_RIGHT_DOMAIN
+and CCC893C_SOUTH_DOMAIN = par_force CCC893C_SOUTH_DOMAIN
+and CCC893C_NORTHG_DOMAIN = par_force CCC893C_NORTHG_DOMAIN;;
 
 (* Lean: singleton_sets (private) *)
-let CCC893C_SINGLETON_SETS = CONJ
+let CCC893C_SINGLETON_SETS = par_future (fun () ->
+ CONJ
   (ccc893c_cut CCC893C_SOUTHWEST_DOMAIN `s = {2,12}`)
-  (ccc893c_cut CCC893C_SINGLETON_DOMAIN `s = {7,17}`);;
+  (ccc893c_cut CCC893C_SINGLETON_DOMAIN `s = {7,17}`));;
 (* Lean: bottom_filtered (private) *)
-let CCC893C_BOTTOM_FILTERED = ccc893c_cut CCC893C_BOTTOM_DOMAIN
-  `DISJOINT s {2,12} ==> MEM s [{6,15}; {4,6,15}]`;;
+let CCC893C_BOTTOM_FILTERED = par_future (fun () ->
+ ccc893c_cut CCC893C_BOTTOM_DOMAIN
+  `DISJOINT s {2,12} ==> MEM s [{6,15}; {4,6,15}]`);;
 (* Lean: right_filtered (private) *)
-let CCC893C_RIGHT_FILTERED = ccc893c_cut CCC893C_RIGHT_DOMAIN
-  `DISJOINT s {6,15} ==> DISJOINT s {7,17} ==> ~(19 IN s) ==> MEM s [{8,18}; {8,9,18}]`;;
+let CCC893C_RIGHT_FILTERED = par_future (fun () ->
+ ccc893c_cut CCC893C_RIGHT_DOMAIN
+  `DISJOINT s {6,15} ==> DISJOINT s {7,17} ==> ~(19 IN s) ==> MEM s [{8,18}; {8,9,18}]`);;
 (* Lean: south_filtered (private) *)
-let CCC893C_SOUTH_FILTERED = ccc893c_cut CCC893C_SOUTH_DOMAIN
-  `DISJOINT s {6,15} ==> DISJOINT s {8,18} ==> {4,16} SUBSET s`;;
+let CCC893C_SOUTH_FILTERED = par_future (fun () ->
+ ccc893c_cut CCC893C_SOUTH_DOMAIN
+  `DISJOINT s {6,15} ==> DISJOINT s {8,18} ==> {4,16} SUBSET s`);;
 (* Lean: checked (local, entrance) *)
-let CCC893C_BOTTOM_CHECKED = prove
- (`forall s. MEM s [{6,15}; {4,6,15}] ==> {6,15} SUBSET s`, CCC893C_CUT_TAC);;
-let CCC893C_RIGHT_CHECKED = prove
- (`forall s. MEM s [{8,18}; {8,9,18}] ==> {8,18} SUBSET s`, CCC893C_CUT_TAC);;
+let CCC893C_BOTTOM_CHECKED = par_future (fun () ->
+ prove
+ (`forall s. MEM s [{6,15}; {4,6,15}] ==> {6,15} SUBSET s`, CCC893C_CUT_TAC));;
+let CCC893C_RIGHT_CHECKED = par_future (fun () ->
+ prove
+ (`forall s. MEM s [{8,18}; {8,9,18}] ==> {8,18} SUBSET s`, CCC893C_CUT_TAC));;
 
 (* ------------------------------------------------------------------------- *)
 (* Owner facts under the hypothesis  NPACK .. /\ IMAGE .. = ccc893c_family.  *)
 (* ------------------------------------------------------------------------- *)
 
-let CCC893C_VARS = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`];;
-let CCC893C_HYP = `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc893c_family`;;
+let CCC893C_VARS = par_future (fun () ->
+ [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`]);;
+let CCC893C_HYP = par_future (fun () ->
+ `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc893c_family`);;
+(* the 8 computations above are independent and run in parallel (par.ml) *)
+let CCC893C_SINGLETON_SETS = par_force CCC893C_SINGLETON_SETS
+and CCC893C_BOTTOM_FILTERED = par_force CCC893C_BOTTOM_FILTERED
+and CCC893C_RIGHT_FILTERED = par_force CCC893C_RIGHT_FILTERED
+and CCC893C_SOUTH_FILTERED = par_force CCC893C_SOUTH_FILTERED
+and CCC893C_BOTTOM_CHECKED = par_force CCC893C_BOTTOM_CHECKED
+and CCC893C_RIGHT_CHECKED = par_force CCC893C_RIGHT_CHECKED
+and CCC893C_VARS = par_force CCC893C_VARS
+and CCC893C_HYP = par_force CCC893C_HYP;;
 let CCC893C_HH = ASSUME CCC893C_HYP;;
 let CCC893C_NP = CONJUNCT1 CCC893C_HH;;
 let ccc893c_mp th = MP (SPECL CCC893C_VARS th) CCC893C_HH;;
@@ -124,7 +153,8 @@ let ccc893c_foreign m n thn =
 let ccc893c_unit m = MP (SPECL (CCC893C_VARS @ [mk_small_numeral m]) OO_UNIT) CCC893C_NP;;
 let ccc893c_box m = MP (SPECL (CCC893C_VARS @ [mk_small_numeral m]) OO_BOX) CCC893C_NP;;
 let CCC893C_SIDE = MP (SPECL CCC893C_VARS OO_SIDE) CCC893C_NP;;
-let CCC893C_SIDE0 = MP (REAL_ARITH `&1 < l ==> &0 < l`) CCC893C_SIDE;;
+let CCC893C_SIDE0 = par_future (fun () ->
+ MP (REAL_ARITH `&1 < l ==> &0 < l`) CCC893C_SIDE);;
 let ccc893c_pt m j memth =
   EQ_MP (SYM (SPECL (CCC893C_VARS @ [mk_small_numeral m]) (oo_aux_point j))) memth;;
 let ccc893c_mem_sub sub j =
@@ -141,10 +171,16 @@ let ccc893c_disj m n =
      (end_itlist CONJ [CCC893C_NP; CONJUNCT2 CCC893C_HH; in_fam m CCC893C_F; in_fam n CCC893C_F;
                        EQF_ELIM (NUM_REDUCE_CONV (mk_eq(mk_small_numeral m, mk_small_numeral n)))]);;
 let ccc893c_cutth th x ths = List.fold_left MP (SPEC x th) ths;;
-let CCC893C_DISJ_MONO = prove
- (`forall s t u:num->bool. DISJOINT s t /\ u SUBSET t ==> DISJOINT s u`, SET_TAC[]);;
-let CCC893C_DISJ_MISS = prove
- (`forall s t:num->bool x. DISJOINT s t /\ x IN t ==> ~(x IN s)`, SET_TAC[]);;
+let CCC893C_DISJ_MONO = par_future (fun () ->
+ prove
+ (`forall s t u:num->bool. DISJOINT s t /\ u SUBSET t ==> DISJOINT s u`, SET_TAC[]));;
+let CCC893C_DISJ_MISS = par_future (fun () ->
+ prove
+ (`forall s t:num->bool x. DISJOINT s t /\ x IN t ==> ~(x IN s)`, SET_TAC[]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CCC893C_SIDE0 = par_force CCC893C_SIDE0
+and CCC893C_DISJ_MONO = par_force CCC893C_DISJ_MONO
+and CCC893C_DISJ_MISS = par_force CCC893C_DISJ_MISS;;
 let ccc893c_mono d s = MATCH_MP CCC893C_DISJ_MONO (CONJ d s);;
 let ccc893c_close hyp_th =
   GENL CCC893C_VARS (DISCH CCC893C_HYP hyp_th);;

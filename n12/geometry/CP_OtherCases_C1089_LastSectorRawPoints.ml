@@ -79,8 +79,13 @@ let c1089lsrp_input = new_definition
     linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) (&12 / &5) (&3) /\
     linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) (&113 / &50) (&3)`;;
 
-let C1089LSRP_Q = [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`];;
-let C1089LSRP_UNIT = `forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1`;;
+let C1089LSRP_Q = par_future (fun () ->
+ [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`]);;
+let C1089LSRP_UNIT = par_future (fun () ->
+ `forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1`);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1089LSRP_Q = par_force C1089LSRP_Q
+and C1089LSRP_UNIT = par_force C1089LSRP_UNIT;;
 let C1089LSRP_IN = list_mk_comb(`c1089lsrp_input`, C1089LSRP_Q);;
 let c1089lsrp_stmt vars hyps concl =
   list_mk_forall(C1089LSRP_Q @ vars,
@@ -115,14 +120,14 @@ let C1089LSRP_CLASH_TAC (asl, w as g) =
    ASM_REWRITE_TAC[ARITH]) g;;
 
 (* unfold the input (keeping it), instantiate the indexed facts *)
-let C1089LSRP_START_TAC =
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
+let C1089LSRP_START_TAC = par_future (fun () ->
+ REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM(fun th -> if concl th = C1089LSRP_IN then
     MAP_EVERY ASSUME_TAC (CONJUNCTS (REWRITE_RULE[c1089lsrp_input] th)) else NO_TAC) THEN
-  C1089CA_INDEX_TAC (0 -- 11);;
+  C1089CA_INDEX_TAC (0 -- 11));;
 
-let C1089LSRP_SIDE_TAC =
-  FIRST [FIRST_ASSUM ACCEPT_TAC;
+let C1089LSRP_SIDE_TAC = par_future (fun () ->
+ FIRST [FIRST_ASSUM ACCEPT_TAC;
          REWRITE_TAC[REAL_NEG_MUL2] THEN FIRST_ASSUM ACCEPT_TAC;
          REWRITE_TAC[REAL_NEG_MUL2] THEN ONCE_REWRITE_TAC[REAL_ADD_SYM] THEN FIRST_ASSUM ACCEPT_TAC;
          FIRST_ASSUM(fun th -> MATCH_MP_TAC th THEN CONV_TAC NUM_REDUCE_CONV THEN NO_TAC);
@@ -131,10 +136,14 @@ let C1089LSRP_SIDE_TAC =
          REPEAT (FIRST [MATCH_MP_TAC LCONT_PULLSW; MATCH_MP_TAC LCONT_PULLX; MATCH_MP_TAC LCONT_PULLY]) THEN
          FIRST_ASSUM ACCEPT_TAC;
          DISCH_TAC THEN C1089LSRP_CLASH_TAC;
-         RASM_ARITH_TAC];;
+         RASM_ARITH_TAC]);;
 
-let C1089LSRP_PULL_CONV =
-  REWRITE_CONV[LINSIDE_PULLX; LINSIDE_PULLY; LINSIDE_PULLSW] THENC ONCE_DEPTH_CONV REAL_RAT_REDUCE_CONV;;
+let C1089LSRP_PULL_CONV = par_future (fun () ->
+ REWRITE_CONV[LINSIDE_PULLX; LINSIDE_PULLY; LINSIDE_PULLSW] THENC ONCE_DEPTH_CONV REAL_RAT_REDUCE_CONV);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1089LSRP_START_TAC = par_force C1089LSRP_START_TAC
+and C1089LSRP_SIDE_TAC = par_force C1089LSRP_SIDE_TAC
+and C1089LSRP_PULL_CONV = par_force C1089LSRP_PULL_CONV;;
 let c1089lsrp_lemma th tp = CONV_RULE C1089LSRP_PULL_CONV (SPECL tp th);;
 
 let c1089lsrp_pull tms t = match t with
@@ -145,22 +154,25 @@ let c1089lsrp_py = c1089lsrp_pull [`c:real`; `--s:real`; `u - &4 * s`; `&4 * c -
 let c1089lsrp_sw = c1089lsrp_pull [`s:real`; `c:real`; `u:real`; `--v - a`; `a:real`];;
 
 (* Lean: singleton_bar *)
-let C1089LSRP_SINGLETON_BAR = prove
+let C1089LSRP_SINGLETON_BAR = par_future (fun () ->
+ prove
  (c1089lsrp_stmt [`x:real`] [`&28 / &25 <= x`; `x <= &87 / &50`] (c1089lsrp_own 0 `x:real` `&1`),
   C1089LSRP_START_TAC THEN
   MATCH_MP_TAC OO_HORIZONTAL_SEGMENT THEN MAP_EVERY EXISTS_TAC [`&28 / &25`; `&87 / &50`] THEN
-  ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV);;
+  ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV));;
 
 (* Lean: bottom_advance *)
-let C1089LSRP_BOTTOM_ADVANCE = prove
+let C1089LSRP_BOTTOM_ADVANCE = par_future (fun () ->
+ prove
  (c1089lsrp_stmt [] [] (c1089lsrp_own 9 `&14 / &5` `&1`),
   C1089LSRP_START_TAC THEN
   MP_TAC (SPECL (c1089lsrp_sq 9) C1089CB_REACH) THEN
   ANTS_TAC THENL [REPEAT CONJ_TAC THEN C1089LSRP_SIDE_TAC;
-                 DISCH_THEN (ACCEPT_TAC o CONJUNCT1 o CONJUNCT2)]);;
+                 DISCH_THEN (ACCEPT_TAC o CONJUNCT1 o CONJUNCT2)]));;
 
 (* Lean: southeast_south *)
-let C1089LSRP_SOUTHEAST_SOUTH = prove
+let C1089LSRP_SOUTHEAST_SOUTH = par_future (fun () ->
+ prove
  (c1089lsrp_stmt [] [] (c1089lsrp_own 5 `&2` `&3 / &2`),
   C1089LSRP_START_TAC THEN
   MP_TAC (SPECL (c1089lsrp_sq 10 @ c1089lsrp_sq 6 @ c1089lsrp_sq 5) OC1089WO_RIGHT_LOW) THEN
@@ -170,7 +182,11 @@ let C1089LSRP_SOUTHEAST_SOUTH = prove
     ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV;
     ALL_TAC] THEN
   MATCH_MP_TAC (c1089lsrp_lemma C981CP_POINT (c1089lsrp_py (c1089lsrp_sq 5))) THEN
-  REPEAT CONJ_TAC THEN C1089LSRP_SIDE_TAC);;
+  REPEAT CONJ_TAC THEN C1089LSRP_SIDE_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1089LSRP_SINGLETON_BAR = par_force C1089LSRP_SINGLETON_BAR
+and C1089LSRP_BOTTOM_ADVANCE = par_force C1089LSRP_BOTTOM_ADVANCE
+and C1089LSRP_SOUTHEAST_SOUTH = par_force C1089LSRP_SOUTHEAST_SOUTH;;
 
 (* an earlier theorem of this file at the assumptions (unit normals, input [, extra facts]) *)
 let c1089lsrp_have ?(vars=[]) ?(extra=[]) th =
@@ -208,17 +224,19 @@ let C1089LSRP_SOUTHWEST_PAIR = prove
   C1089LSRP_CLASH_TAC);;
 
 (* Lean: northwest_pair *)
-let C1089LSRP_NORTHWEST_PAIR = prove
+let C1089LSRP_NORTHWEST_PAIR = par_future (fun () ->
+ prove
  (c1089lsrp_stmt [] [] (mk_conj(c1089lsrp_own 7 `&8 / &5` `&3`, c1089lsrp_own 7 `&87 / &50` `&3`)),
   C1089LSRP_START_TAC THEN
   c1089lsrp_have C1089LSRP_SOUTHWEST_PAIR THEN c1089lsrp_have C1089LSRP_SOUTHEAST_SOUTH THEN
   POP_ASSUM MP_TAC THEN POP_ASSUM (CONJUNCTS_THEN ASSUME_TAC) THEN DISCH_TAC THEN
   MATCH_MP_TAC C1089LSNW_ORDINARY_PAIR THEN
   CONJ_TAC THENL [FIRST_ASSUM ACCEPT_TAC; ALL_TAC] THEN
-  REWRITE_TAC[c1089lsni_input] THEN REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC);;
+  REWRITE_TAC[c1089lsni_input] THEN REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC));;
 
 (* Lean: southeast_east *)
-let C1089LSRP_SOUTHEAST_EAST = prove
+let C1089LSRP_SOUTHEAST_EAST = par_future (fun () ->
+ prove
  (c1089lsrp_stmt [] [] (c1089lsrp_own 5 `&5 / &2` `&2`),
   C1089LSRP_START_TAC THEN
   c1089lsrp_have C1089LSRP_BOTTOM_ADVANCE THEN
@@ -227,17 +245,19 @@ let C1089LSRP_SOUTHEAST_EAST = prove
     ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV;
     ALL_TAC] THEN
   MATCH_MP_TAC (c1089lsrp_lemma C981CP_POINT (c1089lsrp_px (c1089lsrp_sw (c1089lsrp_sq 5)))) THEN
-  REPEAT CONJ_TAC THEN C1089LSRP_SIDE_TAC);;
+  REPEAT CONJ_TAC THEN C1089LSRP_SIDE_TAC));;
 
 (* Lean: southeast_center_and_right_origin *)
-let C1089LSRP_SOUTHEAST_CENTER_AND_RIGHT_ORIGIN = prove
+let C1089LSRP_SOUTHEAST_CENTER_AND_RIGHT_ORIGIN = par_future (fun () ->
+ prove
  (c1089lsrp_stmt [] [] (mk_conj(c1089lsrp_own 5 `&2` `&2`, c1089lsrp_own 10 `&3` `&2`)),
   REPEAT GEN_TAC THEN REWRITE_TAC[c1089lsrp_input] THEN
   DISCH_THEN (fun th -> MAP_EVERY ASSUME_TAC (CONJUNCTS th)) THEN
-  MATCH_MP_TAC C1089CA_SOUTHEAST THEN REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC);;
+  MATCH_MP_TAC C1089CA_SOUTHEAST THEN REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC));;
 
 (* Lean: singleton_corner *)
-let C1089LSRP_SINGLETON_CORNER = prove
+let C1089LSRP_SINGLETON_CORNER = par_future (fun () ->
+ prove
  (c1089lsrp_stmt [] [] (c1089lsrp_own 0 `&1` `&1`),
   C1089LSRP_START_TAC THEN
   c1089lsrp_have C1089LSRP_BOTTOM_ADVANCE THEN c1089lsrp_have C1089LSRP_SOUTHEAST_SOUTH THEN
@@ -247,4 +267,9 @@ let C1089LSRP_SINGLETON_CORNER = prove
   UNDISCH_TAC (mk_neg (c1089lsrp_own 0 `&1` `&1`)) THEN REWRITE_TAC[] THEN
   MATCH_MP_TAC (SPECL (c1089lsrp_sq 0 @ c1089lsrp_sq 1 @ c1089lsrp_sq 5 @ c1089lsrp_sq 6 @
                        c1089lsrp_sq 9 @ c1089lsrp_sq 10) C1089SC_CORNER_OF_SEEDS) THEN
-  REPEAT CONJ_TAC THEN C1089LSRP_SIDE_TAC);;
+  REPEAT CONJ_TAC THEN C1089LSRP_SIDE_TAC));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C1089LSRP_NORTHWEST_PAIR = par_force C1089LSRP_NORTHWEST_PAIR
+and C1089LSRP_SOUTHEAST_EAST = par_force C1089LSRP_SOUTHEAST_EAST
+and C1089LSRP_SOUTHEAST_CENTER_AND_RIGHT_ORIGIN = par_force C1089LSRP_SOUTHEAST_CENTER_AND_RIGHT_ORIGIN
+and C1089LSRP_SINGLETON_CORNER = par_force C1089LSRP_SINGLETON_CORNER;;

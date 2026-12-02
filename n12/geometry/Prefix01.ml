@@ -49,8 +49,8 @@ let C981CP01_EXT_ONE = prove
 (* DISJOINT of two literal sets (memoised) *)
 let C981CP01_DISJ_TBL = Hashtbl.create 1000;;
 let c981cov_disj_conv tm =
-  try Hashtbl.find C981CP01_DISJ_TBL tm with Not_found ->
-  let th = PC_DISJ_CONV tm in Hashtbl.add C981CP01_DISJ_TBL tm th; th;;
+  try locked_find C981CP01_DISJ_TBL tm with Not_found ->
+  let th = PC_DISJ_CONV tm in locked_add C981CP01_DISJ_TBL tm th; th;;
 
 let C981CP01_AND_T = TAUT `true /\ p <=> p` and C981CP01_AND_F = TAUT `false /\ p <=> false`;;
 

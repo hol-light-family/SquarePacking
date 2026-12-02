@@ -47,38 +47,49 @@ let c976ltp_loCertificate = new_definition
      (ccbq_value v (&312461268540 / &705911761) (&7410813902292 / &17647794025) (&28183130714259 / &88238970125) (&2156292523401063 / &11029871265625) (&17028128160128427 / &220597425312500))`;;
 
 (* Lean: hi_identity *)
-let C976LTP_HI_IDENTITY = prove
+let C976LTP_HI_IDENTITY = par_future (fun () ->
+ prove
  (`forall r w. c976ltp_Phi r w =
          c976ltp_hiCertificate ((&4075 * r - &652) / &673) ((&132 * w - &33) / &7)`,
-  REWRITE_TAC[c976ltp_Phi; c976ltp_hiCertificate; ccbq_value] THEN CONV_TAC REAL_RING);;
+  REWRITE_TAC[c976ltp_Phi; c976ltp_hiCertificate; ccbq_value] THEN CONV_TAC REAL_RING));;
 
 (* Lean: lo_identity *)
-let C976LTP_LO_IDENTITY = prove
+let C976LTP_LO_IDENTITY = par_future (fun () ->
+ prove
  (`forall r w. c976ltp_Plo r w =
          c976ltp_loCertificate ((&4075 * r - &652) / &673) ((&50 / &13) * w)`,
-  REWRITE_TAC[c976ltp_Plo; c976ltp_loCertificate; ccbq_value] THEN CONV_TAC REAL_RING);;
+  REWRITE_TAC[c976ltp_Plo; c976ltp_loCertificate; ccbq_value] THEN CONV_TAC REAL_RING));;
 
 (* all 25 coefficients positive: nested CCBQ_POSITIVE *)
-let C976LTP_CERT_TAC =
-  MATCH_MP_TAC CCBQ_POSITIVE THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN
-  MATCH_MP_TAC CCBQ_POSITIVE THEN ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV;;
+let C976LTP_CERT_TAC = par_future (fun () ->
+ MATCH_MP_TAC CCBQ_POSITIVE THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN
+  MATCH_MP_TAC CCBQ_POSITIVE THEN ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C976LTP_HI_IDENTITY = par_force C976LTP_HI_IDENTITY
+and C976LTP_LO_IDENTITY = par_force C976LTP_LO_IDENTITY
+and C976LTP_CERT_TAC = par_force C976LTP_CERT_TAC;;
 
 (* Lean: hi_positive *)
-let C976LTP_HI_POSITIVE = prove
+let C976LTP_HI_POSITIVE = par_future (fun () ->
+ prove
  (`forall r w. &4 / &25 <= r /\ r <= &53 / &163 /\ &1 / &4 <= w /\ w <= &10 / &33
          ==> &0 < c976ltp_Phi r w`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[C976LTP_HI_IDENTITY; c976ltp_hiCertificate] THEN
   SUBGOAL_THEN `&0 <= (&4075 * r - &652) / &673 /\ (&4075 * r - &652) / &673 <= &1 /\
                 &0 <= (&132 * w - &33) / &7 /\ (&132 * w - &33) / &7 <= &1` STRIP_ASSUME_TAC
   THENL [REPEAT CONJ_TAC THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  C976LTP_CERT_TAC);;
+  C976LTP_CERT_TAC));;
 
 (* Lean: lo_positive *)
-let C976LTP_LO_POSITIVE = prove
+let C976LTP_LO_POSITIVE = par_future (fun () ->
+ prove
  (`forall r w. &4 / &25 <= r /\ r <= &53 / &163 /\ &0 <= w /\ w <= &13 / &50
          ==> &0 < c976ltp_Plo r w`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[C976LTP_LO_IDENTITY; c976ltp_loCertificate] THEN
   SUBGOAL_THEN `&0 <= (&4075 * r - &652) / &673 /\ (&4075 * r - &652) / &673 <= &1 /\
                 &0 <= (&50 / &13) * w /\ (&50 / &13) * w <= &1` STRIP_ASSUME_TAC
   THENL [REPEAT CONJ_TAC THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  C976LTP_CERT_TAC);;
+  C976LTP_CERT_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C976LTP_HI_POSITIVE = par_force C976LTP_HI_POSITIVE
+and C976LTP_LO_POSITIVE = par_force C976LTP_LO_POSITIVE;;

@@ -63,11 +63,12 @@ let C1092IFOW_USE_TAC pat =
   FIRST_ASSUM(fun th -> if is_imp(concl th) && rand(concl th) = pat
                         then MATCH_MP_TAC th else NO_TAC);;
 
-let C1092IFOW_OPEN_TAC =
-  REWRITE_TAC[c1092ifow_input; ldisj; IMP_CONJ] THEN REPEAT DISCH_TAC THEN C1092IFOW_UNFOLD_TAC;;
+let C1092IFOW_OPEN_TAC = par_future (fun () ->
+ REWRITE_TAC[c1092ifow_input; ldisj; IMP_CONJ] THEN REPEAT DISCH_TAC THEN C1092IFOW_UNFOLD_TAC);;
 
 (* Lean: outer_nonnegative_impossible *)
-let C1092IFOW_OUTER_NONNEGATIVE_IMPOSSIBLE = prove
+let C1092IFOW_OUTER_NONNEGATIVE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cC sC uC vC aC cB sB uB vB aB.
      cC * cC + sC * sC = &1 /\ &0 < aC /\ cB * cB + sB * sB = &1 /\ &0 < aB /\
      &1 < aC /\
@@ -90,10 +91,14 @@ let C1092IFOW_OUTER_NONNEGATIVE_IMPOSSIBLE = prove
   SUBGOAL_THEN `(&2 / &5) * sC - cC <= vC` ASSUME_TAC THENL
    [REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
     C1092IFOW_BAR_TAC `--(&2 / &5)`; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092IFOW_OPEN_TAC = par_force C1092IFOW_OPEN_TAC
+and C1092IFOW_OUTER_NONNEGATIVE_IMPOSSIBLE = par_force C1092IFOW_OUTER_NONNEGATIVE_IMPOSSIBLE;;
 
 (* Lean: outer_owned_negative *)
-let C1092IFOW_OUTER_OWNED_NEGATIVE = prove
+let C1092IFOW_OUTER_OWNED_NEGATIVE = par_future (fun () ->
+ prove
  (`forall cC sC uC vC aC cB sB uB vB aB.
      cC * cC + sC * sC = &1 /\ &0 < aC /\ cB * cB + sB * sB = &1 /\ &0 < aB /\
      c1092ifow_input cC sC uC vC aC cB sB uB vB aB /\ abs sC <= cC
@@ -104,10 +109,11 @@ let C1092IFOW_OUTER_OWNED_NEGATIVE = prove
   MAP_EVERY EXISTS_TAC [`cC:real`; `sC:real`; `uC:real`; `vC:real`; `aC:real`;
                         `cB:real`; `sB:real`; `uB:real`; `vB:real`; `aB:real`] THEN
   ASM_REWRITE_TAC[c977cc_normal; REAL_POW_2] THEN
-  UNDISCH_TAC `abs sC <= cC` THEN ASM_REAL_ARITH_TAC);;
+  UNDISCH_TAC `abs sC <= cC` THEN ASM_REAL_ARITH_TAC));;
 
 (* Lean: outer_owned_faces *)
-let C1092IFOW_OUTER_OWNED_FACES = prove
+let C1092IFOW_OUTER_OWNED_FACES = par_future (fun () ->
+ prove
  (`forall cC sC uC vC aC cB sB uB vB aB.
      cC * cC + sC * sC = &1 /\ &0 < aC /\ cB * cB + sB * sB = &1 /\ &0 < aB /\
      c1092ifow_input cC sC uC vC aC cB sB uB vB aB /\
@@ -149,7 +155,10 @@ let C1092IFOW_OUTER_OWNED_FACES = prove
       C1092IFOW_BAR_TAC `--(&13 / &50)`; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `cC < &2 * --sC` MP_TAC THENL
-     [C1092IFOW_USE_TAC `cC < &2 * --sC` THEN RASM_ARITH_TAC; REAL_ARITH_TAC]]);;
+     [C1092IFOW_USE_TAC `cC < &2 * --sC` THEN RASM_ARITH_TAC; REAL_ARITH_TAC]]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092IFOW_OUTER_OWNED_NEGATIVE = par_force C1092IFOW_OUTER_OWNED_NEGATIVE
+and C1092IFOW_OUTER_OWNED_FACES = par_force C1092IFOW_OUTER_OWNED_FACES;;
 
 (* Lean: outer_owned_polynomial *)
 let C1092IFOW_OUTER_OWNED_POLYNOMIAL = prove
@@ -288,7 +297,8 @@ let C1092IFOW_OUTER_OWNED_FRAME = prove
   ASM_REWRITE_TAC[]);;
 
 (* Lean: outer_owned_origin *)
-let C1092IFOW_OUTER_OWNED_ORIGIN = prove
+let C1092IFOW_OUTER_OWNED_ORIGIN = par_future (fun () ->
+ prove
  (`forall cC sC uC vC aC cB sB uB vB aB cK sK uK vK aK.
      cC * cC + sC * sC = &1 /\ &0 < aC /\ cB * cB + sB * sB = &1 /\ &0 < aB /\
      cK * cK + sK * sK = &1 /\ &0 < aK /\
@@ -304,14 +314,18 @@ let C1092IFOW_OUTER_OWNED_ORIGIN = prove
   MATCH_MP_TAC C1092IFC_BOTTOM_ORIGIN THEN
   MAP_EVERY EXISTS_TAC [`cC:real`; `sC:real`; `uC:real`; `vC:real`; `aC:real`;
                         `cK:real`; `sK:real`; `uK:real`; `vK:real`; `aK:real`] THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* Lean: inside_translated_iff at (2,2) *)
-let C1092IFOW_TRANSLATE = prove
+let C1092IFOW_TRANSLATE = par_future (fun () ->
+ prove
  (`forall c s u v a x y.
      linside c s (u - &2 * (c + s)) (v - &2 * (c - s)) a x y <=>
      linside c s u v a (&2 + x) (&2 + y)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092IFOW_OUTER_OWNED_ORIGIN = par_force C1092IFOW_OUTER_OWNED_ORIGIN
+and C1092IFOW_TRANSLATE = par_force C1092IFOW_TRANSLATE;;
 
 (* Lean: outer_owned_halfpoint_original *)
 let C1092IFOW_OUTER_OWNED_HALFPOINT_ORIGINAL = prove

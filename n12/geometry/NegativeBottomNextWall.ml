@@ -21,7 +21,8 @@ let NBNW_STEP th (asl,w as g) =
   ASSUME_TAC (MP th ath) g;;
 
 (* Lean: entry (private) *)
-let NBNW_ENTRY = prove
+let NBNW_ENTRY = par_future (fun () ->
+ prove
  (`forall d s. c977cc_normal d s ==> &0 <= (&1 - d) * (&1 - d / &2) + s * (d - &457 / &500)`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP C977CC_NORMAL_BOUNDS) THEN
@@ -29,15 +30,19 @@ let NBNW_ENTRY = prove
   ASM_CASES_TAC `&457 / &500 <= d` THENL
    [NLIN_TAC [];
     NLIN_FACTS_TAC [] [`&0 <= (d - s) * (&457 / &500 - d)`] THEN
-    NLIN_TAC [SQ_NONNEG `d - &1207 / &1500`]]);;
+    NLIN_TAC [SQ_NONNEG `d - &1207 / &1500`]]));;
 
 (* Lean: shallow_cosine (private) *)
-let NBNW_SHALLOW_COSINE = prove
+let NBNW_SHALLOW_COSINE = par_future (fun () ->
+ prove
  (`forall c t. c977cc_normal c t /\ t <= &1 / &5 ==> &19 / &20 < c`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP C977CC_NORMAL_BOUNDS) THEN
   UNDISCH_TAC `c977cc_normal c t` THEN REWRITE_TAC[c977cc_normal] THEN REPEAT STRIP_TAC THEN
-  NLIN_TAC []);;
+  NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let NBNW_ENTRY = par_force NBNW_ENTRY
+and NBNW_SHALLOW_COSINE = par_force NBNW_SHALLOW_COSINE;;
 
 (* Lean: impossible *)
 let NBNW_IMPOSSIBLE = prove

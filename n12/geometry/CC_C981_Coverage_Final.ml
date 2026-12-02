@@ -279,13 +279,18 @@ let c981cf_key v = map c981cf_elems (dest_list v);;
 (* transposeVector on literal vectors                                        *)
 (* ------------------------------------------------------------------------- *)
 
-let C981CF_AUX_TR = Array.of_list (map dest_small_numeral (dest_list (rhs (concl c981da_aux_tr))));;
+let C981CF_AUX_TR = par_future (fun () ->
+ Array.of_list (map dest_small_numeral (dest_list (rhs (concl c981da_aux_tr)))));;
 
-let C981CF_TR_TBL = Hashtbl.create 200;;
+let C981CF_TR_TBL = par_future (fun () ->
+ Hashtbl.create 200);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981CF_AUX_TR = par_force C981CF_AUX_TR
+and C981CF_TR_TBL = par_force C981CF_TR_TBL;;
 let c981cf_tr_aux_conv tm =
   match tm with
     Comb(Const("c981td_tr_aux",_), s) ->
-      (try Hashtbl.find C981CF_TR_TBL s with Not_found ->
+      (try locked_find C981CF_TR_TBL s with Not_found ->
        let es = c981cf_elems s in
        let ts = filter (fun j -> mem C981CF_AUX_TR.(j) es) (0--19) in
        let t = c981cf_setlit ts in
@@ -300,7 +305,7 @@ let c981cf_tr_aux_conv tm =
          REWRITE_TAC[c981td_tr_aux; EXTENSION; IN_ELIM_THM] THEN X_GEN_TAC `j:num` THEN
          ASM_CASES_TAC `j < 20` THEN ASM_SIMP_TAC[lem] THEN
          REWRITE_TAC[IN_INSERT; NOT_IN_EMPTY] THEN POP_ASSUM MP_TAC THEN ARITH_TAC) in
-       Hashtbl.add C981CF_TR_TBL s th; th)
+       locked_add C981CF_TR_TBL s th; th)
   | _ -> failwith "c981cf_tr_aux_conv";;
 
 let c981cf_owner_el_conv tm =
@@ -331,22 +336,28 @@ let rec c981cf_itlist_conv tm =
     RATOR_CONV BETA_CONV THENC BETA_CONV)) tm;;
 
 (* Lean: covered_exact *)
-let C981CF_COVERED_EXACT =
-  let th0 = CONV_RULE (RAND_CONV (RATOR_CONV (RAND_CONV (REWR_CONV c981vd_representative_vectors))))
+let C981CF_COVERED_EXACT = par_future (fun () ->
+ let th0 = CONV_RULE (RAND_CONV (RATOR_CONV (RAND_CONV (REWR_CONV c981vd_representative_vectors))))
               c981td_covered_vectors in
   let th1 = CONV_RULE (RAND_CONV c981cf_itlist_conv) th0 in
   let th2 = CONV_RULE (RAND_CONV (ONCE_DEPTH_CONV c981cf_trv_conv)) th1 in
   let l = rhs (concl c981cf_literal_covered) in
-  TRANS th2 (TRANS (c981cf_teq (rhs (concl th2)) l) (SYM c981cf_literal_covered));;
+  TRANS th2 (TRANS (c981cf_teq (rhs (concl th2)) l) (SYM c981cf_literal_covered)));;
 
 (* ------------------------------------------------------------------------- *)
 (* final_covered                                                             *)
 (* ------------------------------------------------------------------------- *)
 
-let C981CF_MEM_HD = prove
- (`forall h t. MEM (h:(num->bool)list) (CONS h t)`, REWRITE_TAC[MEM]);;
-let C981CF_MEM_TL = prove
- (`forall h t x. MEM (x:(num->bool)list) t ==> MEM x (CONS h t)`, SIMP_TAC[MEM]);;
+let C981CF_MEM_HD = par_future (fun () ->
+ prove
+ (`forall h t. MEM (h:(num->bool)list) (CONS h t)`, REWRITE_TAC[MEM]));;
+let C981CF_MEM_TL = par_future (fun () ->
+ prove
+ (`forall h t x. MEM (x:(num->bool)list) t ==> MEM x (CONS h t)`, SIMP_TAC[MEM]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C981CF_COVERED_EXACT = par_force C981CF_COVERED_EXACT
+and C981CF_MEM_HD = par_force C981CF_MEM_HD
+and C981CF_MEM_TL = par_force C981CF_MEM_TL;;
 
 (* |- MEM x L  for a literal vector x and the literal list L, at the first
    extensionally equal entry *)
@@ -361,13 +372,17 @@ let c981cf_mem x l =
     else MP (ISPECL [h; t; x] C981CF_MEM_TL) (go t) in
   go l;;
 
-let C981CF_UNORDER_CONV =
-  REWR_CONV cro_unorder THENC
+let C981CF_UNORDER_CONV = par_future (fun () ->
+ REWR_CONV cro_unorder THENC
   REPEATC (CHANGED_CONV (ONCE_REWRITE_CONV[cro_take; cro_drop] THENC NUM_REDUCE_CONV THENC
                          REWRITE_CONV[])) THENC
-  REWRITE_CONV[APPEND];;
+  REWRITE_CONV[APPEND]);;
 
-let C981CF_Q = `\a:(num->bool)list. MEM (cro_unorder a) c981cf_literal_covered`;;
+let C981CF_Q = par_future (fun () ->
+ `\a:(num->bool)list. MEM (cro_unorder a) c981cf_literal_covered`);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981CF_UNORDER_CONV = par_force C981CF_UNORDER_CONV
+and C981CF_Q = par_force C981CF_Q;;
 
 (* Lean: final_covered *)
 let C981CF_FINAL_COVERED =

@@ -35,30 +35,37 @@ let C977NCO_USE th tms =
                   DISCH_THEN(STRIP_ASSUME_TAC)];;
 
 (* Lean: negative_bands *)
-let C977NCO_NEGATIVE_BANDS = prove
+let C977NCO_NEGATIVE_BANDS = par_future (fun () ->
+ prove
  (`forall c s u v a t x y. s = --t
      ==> (linside c s u v a x y <=>
           u < c * x - t * y /\ c * x - t * y < u + a /\
           v < t * x + c * y /\ t * x + c * y < v + a)`,
   REPEAT GEN_TAC THEN DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[linside] THEN
   REWRITE_TAC[REAL_ARITH `c * x + --t * y = c * x - t * y`;
-              REAL_ARITH `-- --t * x + c * y = t * x + c * y`]);;
+              REAL_ARITH `-- --t * x + c * y = t * x + c * y`]));;
 
 (* Lean: upper_in_bands *)
-let C977NCO_UPPER_IN_BANDS = prove
+let C977NCO_UPPER_IN_BANDS = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny.
      ABT_upper c s u v a nx ny =
        (nx * c + ny * s) * (u + a / &2) + (--nx * s + ny * c) * (v + a / &2) +
        a / &2 * (abs(nx * c + ny * s) + abs(--nx * s + ny * c))`,
-  REWRITE_TAC[ABT_upper; tss_support_radius; lcx; lcy] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[ABT_upper; tss_support_radius; lcx; lcy] THEN REAL_ARITH_TAC));;
 
 (* Lean: lower_in_bands *)
-let C977NCO_LOWER_IN_BANDS = prove
+let C977NCO_LOWER_IN_BANDS = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny.
      ABT_lower c s u v a nx ny =
        (nx * c + ny * s) * (u + a / &2) + (--nx * s + ny * c) * (v + a / &2) -
        a / &2 * (abs(nx * c + ny * s) + abs(--nx * s + ny * c))`,
-  REWRITE_TAC[ABT_lower; tss_support_radius; lcx; lcy] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[ABT_lower; tss_support_radius; lcx; lcy] THEN REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977NCO_NEGATIVE_BANDS = par_force C977NCO_NEGATIVE_BANDS
+and C977NCO_UPPER_IN_BANDS = par_force C977NCO_UPPER_IN_BANDS
+and C977NCO_LOWER_IN_BANDS = par_force C977NCO_LOWER_IN_BANDS;;
 
 let C977NCO_ABS_TAC =
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -74,38 +81,43 @@ let C977NCO_ABS_TAC =
   REAL_ARITH_TAC;;
 
 (* Lean: upper_negative_pos *)
-let C977NCO_UPPER_NEGATIVE_POS = prove
+let C977NCO_UPPER_NEGATIVE_POS = par_future (fun () ->
+ prove
  (`forall c s u v a t nx ny.
      s = --t /\ &0 <= nx * c - ny * t /\ &0 <= nx * t + ny * c
      ==> ABT_upper c s u v a nx ny =
          (nx * c - ny * t) * (u + a) + (nx * t + ny * c) * (v + a)`,
-  C977NCO_ABS_TAC);;
+  C977NCO_ABS_TAC));;
 
 (* Lean: upper_negative_nonpos *)
-let C977NCO_UPPER_NEGATIVE_NONPOS = prove
+let C977NCO_UPPER_NEGATIVE_NONPOS = par_future (fun () ->
+ prove
  (`forall c s u v a t nx ny.
      s = --t /\ nx * c - ny * t <= &0 /\ &0 <= nx * t + ny * c
      ==> ABT_upper c s u v a nx ny =
          (nx * c - ny * t) * u + (nx * t + ny * c) * (v + a)`,
-  C977NCO_ABS_TAC);;
+  C977NCO_ABS_TAC));;
 
 (* Lean: lower_negative_pos *)
-let C977NCO_LOWER_NEGATIVE_POS = prove
+let C977NCO_LOWER_NEGATIVE_POS = par_future (fun () ->
+ prove
  (`forall c s u v a t nx ny.
      s = --t /\ &0 <= nx * c - ny * t /\ &0 <= nx * t + ny * c
      ==> ABT_lower c s u v a nx ny = (nx * c - ny * t) * u + (nx * t + ny * c) * v`,
-  C977NCO_ABS_TAC);;
+  C977NCO_ABS_TAC));;
 
 (* Lean: lower_negative_nonpos *)
-let C977NCO_LOWER_NEGATIVE_NONPOS = prove
+let C977NCO_LOWER_NEGATIVE_NONPOS = par_future (fun () ->
+ prove
  (`forall c s u v a t nx ny.
      s = --t /\ nx * c - ny * t <= &0 /\ &0 <= nx * t + ny * c
      ==> ABT_lower c s u v a nx ny =
          (nx * c - ny * t) * (u + a) + (nx * t + ny * c) * v`,
-  C977NCO_ABS_TAC);;
+  C977NCO_ABS_TAC));;
 
 (* Lean: corner_face *)
-let C977NCO_CORNER_FACE = prove
+let C977NCO_CORNER_FACE = par_future (fun () ->
+ prove
  (`forall c s u v a t.
      s = --t /\ c977cc_normal c t /\ &1 < a /\ lcont c s u v a /\
      linside c s u v a (&1) (&457 / &500) /\ linside c s u v a (&28 / &25) (&1) /\
@@ -137,10 +149,11 @@ let C977NCO_CORNER_FACE = prove
   C977NCO_PROD_TAC `t:real` `u - (c - t)` THEN
   C977NCO_PRODLT_TAC `a - &1` `c + t` THEN
   MATCH_MP_TAC C977CSUP_LT_BY_POS THEN EXISTS_TAC `c:real` THEN
-  CONJ_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN NLIN_TAC ~deg2:false []);;
+  CONJ_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN NLIN_TAC ~deg2:false []));;
 
 (* Lean: foreign_segment_overlap *)
-let C977NCO_FOREIGN_SEGMENT_OVERLAP = prove
+let C977NCO_FOREIGN_SEGMENT_OVERLAP = par_future (fun () ->
+ prove
  (`forall c s u v a cL sL uL vL aL TT.
      s = --TT /\ c977cc_normal c TT /\ &0 < TT /\ &1 < a /\
      linside c s u v a (&2) (&87 / &50) /\ linside c s u v a (&87 / &50) (&2) /\
@@ -186,14 +199,23 @@ let C977NCO_FOREIGN_SEGMENT_OVERLAP = prove
     CES_INSIDE_SEGMENT) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC; ALL_TAC] THEN
   MATCH_MP_TAC(MESON[] `forall P x1 y1 x y. (x1:real) = x /\ (y1:real) = y ==> P x1 y1 ==> P x y`) THEN
-  CONJ_TAC THEN REAL_ARITH_TAC);;
+  CONJ_TAC THEN REAL_ARITH_TAC));;
 
-let C977NCO_NEG_BANDS = prove
+let C977NCO_NEG_BANDS = par_future (fun () ->
+ prove
  (`forall c u v a t x y.
      linside c (--t) u v a x y <=>
      u < c * x - t * y /\ c * x - t * y < u + a /\
      v < t * x + c * y /\ t * x + c * y < v + a`,
-  MESON_TAC[C977NCO_NEGATIVE_BANDS]);;
+  MESON_TAC[C977NCO_NEGATIVE_BANDS]));;
+(* the 7 computations above are independent and run in parallel (par.ml) *)
+let C977NCO_UPPER_NEGATIVE_POS = par_force C977NCO_UPPER_NEGATIVE_POS
+and C977NCO_UPPER_NEGATIVE_NONPOS = par_force C977NCO_UPPER_NEGATIVE_NONPOS
+and C977NCO_LOWER_NEGATIVE_POS = par_force C977NCO_LOWER_NEGATIVE_POS
+and C977NCO_LOWER_NEGATIVE_NONPOS = par_force C977NCO_LOWER_NEGATIVE_NONPOS
+and C977NCO_CORNER_FACE = par_force C977NCO_CORNER_FACE
+and C977NCO_FOREIGN_SEGMENT_OVERLAP = par_force C977NCO_FOREIGN_SEGMENT_OVERLAP
+and C977NCO_NEG_BANDS = par_force C977NCO_NEG_BANDS;;
 
 let C977NCO_BAND_TAC tm =
   MP_TAC(ASSUME tm) THEN REWRITE_TAC[C977NCO_NEG_BANDS] THEN STRIP_TAC;;

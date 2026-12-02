@@ -34,12 +34,14 @@ let C868RS_TERM s =
   parse_term s;;
 
 (* Lean: endpoint_value (private) *)
-let C868RS_ENDPOINT_VALUE = prove
+let C868RS_ENDPOINT_VALUE = par_future (fun () ->
+ prove
  (C868RS_TERM "!c s. c868rs_leftmargin c s EC ES = &1 - ALPHA * c - BETA * s",
-  REWRITE_TAC[c868rs_leftmargin] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[c868rs_leftmargin] THEN REAL_ARITH_TAC));;
 
 (* Lean: endpoint_comparison (private) *)
-let C868RS_ENDPOINT_COMPARISON = prove
+let C868RS_ENDPOINT_COMPARISON = par_future (fun () ->
+ prove
  (C868RS_TERM
    "!c s d t. c977cc_normal c s /\\ c977cc_normal d t /\\
               &1000 < &525 * c + &961 * s /\\ &1 < d + (&143 / &500) * t
@@ -73,18 +75,24 @@ let C868RS_ENDPOINT_COMPARISON = prove
     "&0 <= (ES - t) * ((c - s + s * EC / &5 - c * (t + ES) / &5) - --(&8 / &25) * ES)";
     "&0 <= (&2 / &5) * (&2 * (d - EC) - ES * (ES - t))";
     "&0 <= ((&2 / &25) * ES) * (ES - t)"]) THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: normal_sum_cap (private) *)
-let C868RS_NORMAL_SUM_CAP = prove
+let C868RS_NORMAL_SUM_CAP = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s ==> c + s <= &99 / &70`,
   REPEAT GEN_TAC THEN DISCH_THEN(fun h -> C868OS_NORMAL_ASSUME h) THEN
   REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
   NLIN_FACTS_TAC [] [`&0 < (c + s - &99 / &70) * (c + s + &99 / &70)`] THEN
-  NLIN_TAC ~deg2:false [SQ_NONNEG `c - s:real`]);;
+  NLIN_TAC ~deg2:false [SQ_NONNEG `c - s:real`]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C868RS_ENDPOINT_VALUE = par_force C868RS_ENDPOINT_VALUE
+and C868RS_ENDPOINT_COMPARISON = par_force C868RS_ENDPOINT_COMPARISON
+and C868RS_NORMAL_SUM_CAP = par_force C868RS_NORMAL_SUM_CAP;;
 
 (* Lean: left_axis_weak *)
-let C868RS_LEFT_AXIS_WEAK = prove
+let C868RS_LEFT_AXIS_WEAK = par_future (fun () ->
+ prove
  (`forall c s d t. c977cc_normal c s /\ c977cc_normal d t /\
              &1000 < &525 * c + &961 * s /\ &1 < d + (&143 / &500) * t
              ==> --(&3 / &500) <= c868rs_leftmargin c s d t`,
@@ -98,10 +106,11 @@ let C868RS_LEFT_AXIS_WEAK = prove
   NLIN_FACTS_TAC [] (map C868RS_TERM
    ["&0 <= ((BETA - ALPHA) / &2) * (c - s)";
     "&0 <= ((ALPHA + BETA) / &2) * (&99 / &70 - (c + s))"]) THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: left_axis_margin *)
-let C868RS_LEFT_AXIS_MARGIN = prove
+let C868RS_LEFT_AXIS_MARGIN = par_future (fun () ->
+ prove
  (`forall c s d t. c977cc_normal c s /\ c977cc_normal d t /\
              &1000 < &525 * c + &961 * s /\ &1 < d + (&143 / &500) * t /\
              &1 < (&21 / &20) * c + (&31 / &100) * s
@@ -118,4 +127,7 @@ let C868RS_LEFT_AXIS_MARGIN = prove
    NLIN_TAC ~deg2:false []; ALL_TAC] THEN
   C868OS_USE CCUCC_INCREASING (map C868RS_TERM
     ["&55 / &73"; "&48 / &73"; "c:real"; "s:real"; "ALPHA"; "BETA"]) THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C868RS_LEFT_AXIS_WEAK = par_force C868RS_LEFT_AXIS_WEAK
+and C868RS_LEFT_AXIS_MARGIN = par_force C868RS_LEFT_AXIS_MARGIN;;

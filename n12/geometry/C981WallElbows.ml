@@ -40,12 +40,12 @@ let c981we_outside_points = new_definition
      [(&3, &87 / &50)];
      [(&87 / &50, &3)]]`;;
 
-let C981WE_INSIDE =
-  map (map (fun t -> let a, b = dest_pair t in (a, b)) o dest_list)
-    (dest_list (rhs (concl c981we_inside_points)));;
-let C981WE_OUTSIDE =
-  map (map (fun t -> let a, b = dest_pair t in (a, b)) o dest_list)
-    (dest_list (rhs (concl c981we_outside_points)));;
+let C981WE_INSIDE = par_future (fun () ->
+ map (map (fun t -> let a, b = dest_pair t in (a, b)) o dest_list)
+    (dest_list (rhs (concl c981we_inside_points))));;
+let C981WE_OUTSIDE = par_future (fun () ->
+ map (map (fun t -> let a, b = dest_pair t in (a, b)) o dest_list)
+    (dest_list (rhs (concl c981we_outside_points))));;
 
 (* Transform.applyRat on literal points *)
 let c981we_apply i (x, y) =
@@ -56,21 +56,29 @@ let c981we_apply i (x, y) =
 (* The pulled squares.                                                       *)
 (* ------------------------------------------------------------------------- *)
 
-let C981WE_LDISJ_PULLY = prove
+let C981WE_LDISJ_PULLY = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB. ldisj cA sA uA vA aA cB sB uB vB aB
      ==> ldisj cA (--sA) (uA - &4 * sA) (&4 * cA - vA - aA) aA
                cB (--sB) (uB - &4 * sB) (&4 * cB - vB - aB) aB`,
-  REWRITE_TAC[ldisj; LINSIDE_PULLY] THEN MESON_TAC[]);;
+  REWRITE_TAC[ldisj; LINSIDE_PULLY] THEN MESON_TAC[]));;
 
-let C981WE_LDISJ_PULLX = prove
+let C981WE_LDISJ_PULLX = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB. ldisj cA sA uA vA aA cB sB uB vB aB
      ==> ldisj (--cA) sA (uA - &4 * cA) (--vA - aA - &4 * sA) aA
                (--cB) sB (uB - &4 * cB) (--vB - aB - &4 * sB) aB`,
-  REWRITE_TAC[ldisj; LINSIDE_PULLX] THEN MESON_TAC[]);;
+  REWRITE_TAC[ldisj; LINSIDE_PULLX] THEN MESON_TAC[]));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C981WE_INSIDE = par_force C981WE_INSIDE
+and C981WE_OUTSIDE = par_force C981WE_OUTSIDE
+and C981WE_LDISJ_PULLY = par_force C981WE_LDISJ_PULLY
+and C981WE_LDISJ_PULLX = par_force C981WE_LDISJ_PULLX;;
 
 (* CentralWallCenter.point for the pullY images of three squares A, R, T,
    stated for the original squares at the transformed points *)
-let C981WE_POINT_Y = prove
+let C981WE_POINT_Y = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR cT sT uT vT aT.
      cA * cA + sA * sA = &1 /\ &0 < aA /\ cR * cR + sR * sR = &1 /\ &0 < aR /\
      cT * cT + sT * sT = &1 /\ &0 < aT /\
@@ -101,9 +109,10 @@ let C981WE_POINT_Y = prove
   REPEAT CONJ_TAC THEN
   FIRST [FIRST_ASSUM ACCEPT_TAC;
          MATCH_MP_TAC LCONT_PULLY THEN FIRST_ASSUM ACCEPT_TAC;
-         MATCH_MP_TAC C981WE_LDISJ_PULLY THEN FIRST_ASSUM ACCEPT_TAC]);;
+         MATCH_MP_TAC C981WE_LDISJ_PULLY THEN FIRST_ASSUM ACCEPT_TAC]));;
 
-let C981WE_POINT_X = prove
+let C981WE_POINT_X = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR cT sT uT vT aT.
      cA * cA + sA * sA = &1 /\ &0 < aA /\ cR * cR + sR * sR = &1 /\ &0 < aR /\
      cT * cT + sT * sT = &1 /\ &0 < aT /\
@@ -134,7 +143,10 @@ let C981WE_POINT_X = prove
   REPEAT CONJ_TAC THEN
   FIRST [FIRST_ASSUM ACCEPT_TAC;
          MATCH_MP_TAC LCONT_PULLX THEN FIRST_ASSUM ACCEPT_TAC;
-         MATCH_MP_TAC C981WE_LDISJ_PULLX THEN FIRST_ASSUM ACCEPT_TAC]);;
+         MATCH_MP_TAC C981WE_LDISJ_PULLX THEN FIRST_ASSUM ACCEPT_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981WE_POINT_Y = par_force C981WE_POINT_Y
+and C981WE_POINT_X = par_force C981WE_POINT_X;;
 
 let C981WE_POINT = [| C981WE_POINT_Y; C981WE_POINT_X |];;
 
@@ -186,12 +198,17 @@ let c981we_excludes vtm =
 (* Lean: coveredIds *)
 let c981we_covered_ids = new_definition
  `c981we_covered_ids = [0; 7; 8; 19; 22; 44; 50; 52; 53; 66; 110; 111; 113; 114; 115; 116]`;;
-let C981WE_COVERED = [0; 7; 8; 19; 22; 44; 50; 52; 53; 66; 110; 111; 113; 114; 115; 116];;
+let C981WE_COVERED = par_future (fun () ->
+ [0; 7; 8; 19; 22; 44; 50; 52; 53; 66; 110; 111; 113; 114; 115; 116]);;
 
 (* Lean: covered_count *)
-let C981WE_COVERED_COUNT = prove
+let C981WE_COVERED_COUNT = par_future (fun () ->
+ prove
  (`LENGTH c981we_covered_ids = 16`,
-  REWRITE_TAC[c981we_covered_ids; LENGTH] THEN CONV_TAC NUM_REDUCE_CONV);;
+  REWRITE_TAC[c981we_covered_ids; LENGTH] THEN CONV_TAC NUM_REDUCE_CONV));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981WE_COVERED = par_force C981WE_COVERED
+and C981WE_COVERED_COUNT = par_force C981WE_COVERED_COUNT;;
 
 (* Lean: covered_checked  (Check holds at every covered representative) *)
 let C981WE_COVERED_CHECKED =

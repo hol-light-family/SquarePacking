@@ -13,26 +13,32 @@ let c1092wsb_all_transforms = new_definition
  `c1092wsb_all_transforms : (bool#bool#bool)list =
     [(false,false,false); (false,false,true); (false,true,false); (false,true,true); (true,false,false); (true,false,true); (true,true,false); (true,true,true)]`;;
 
-let C1092WSB_SYM_ELS = el_lookups c1092ws_symmetry;;
-let C1092WSB_CANON = prove
+let C1092WSB_SYM_ELS = par_future (fun () ->
+ el_lookups c1092ws_symmetry);;
+let C1092WSB_CANON = par_future (fun () ->
+ prove
  (`(forall k. c1092ws_canonical_branch 0 k = EL k [true;false;false;true]) /\
    (forall k. c1092ws_canonical_branch 1 k = EL k [true;true;true;false]) /\
    (forall k. c1092ws_canonical_branch 2 k = EL k [true;false;true;false]) /\
    (forall k. c1092ws_canonical_branch 3 k = EL k [true;true;false;false])`,
-  REWRITE_TAC[c1092ws_canonical_branch] THEN CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[]);;
+  REWRITE_TAC[c1092ws_canonical_branch] THEN CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WSB_SYM_ELS = par_force C1092WSB_SYM_ELS
+and C1092WSB_CANON = par_force C1092WSB_CANON;;
 
 (* Lean: symmetry_mem *)
-let C1092WSB_SYMMETRY_MEM = prove
+let C1092WSB_SYMMETRY_MEM = par_future (fun () ->
+ prove
  (`forall u. u < 8 ==> MEM (EL u c1092ws_symmetry) c1092wsb_all_transforms`,
   GEN_TAC THEN DISCH_TAC THEN C1092WP_ENUM_TAC `u:num` 8 THEN
-  REWRITE_TAC(Array.to_list C1092WSB_SYM_ELS) THEN REWRITE_TAC[c1092wsb_all_transforms; MEM; PAIR_EQ]);;
+  REWRITE_TAC(Array.to_list C1092WSB_SYM_ELS) THEN REWRITE_TAC[c1092wsb_all_transforms; MEM; PAIR_EQ]));;
 
 (* evaluate branch_action (EL u symmetry) br k for literal u, k *)
-let C1092WSB_EVAL_TAC =
-  REWRITE_TAC(Array.to_list C1092WSB_SYM_ELS) THEN
+let C1092WSB_EVAL_TAC = par_future (fun () ->
+ REWRITE_TAC(Array.to_list C1092WSB_SYM_ELS) THEN
   REWRITE_TAC[c1092ws_branch_action; c1092ws_wall_flip; c1092ws_wall_action; LET_DEF; LET_END_DEF] THEN
   REWRITE_TAC[] THEN REWRITE_TAC C1092WS_LOOKUPS THEN
-  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[];;
+  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[]);;
 
 (* the action of symmetry u on the pattern (b0,b1,b2,b3), computed in OCaml *)
 let c1092wsb_wall_action (sw, rx, ry) i =
@@ -46,9 +52,13 @@ let c1092wsb_syms = [(false,false,false); (false,false,true); (false,true,false)
 let c1092wsb_act g b =
   map (fun k -> let x = List.nth b (c1092wsb_wall_action g k) in if c1092wsb_flip g k then not x else x) (0--3);;
 let c1092wsb_canon = [[true;false;false;true]; [true;true;true;false]; [true;false;true;false]; [true;true;false;false]];;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WSB_SYMMETRY_MEM = par_force C1092WSB_SYMMETRY_MEM
+and C1092WSB_EVAL_TAC = par_force C1092WSB_EVAL_TAC;;
 
 (* Lean: branch_coverage *)
-let C1092WSB_BRANCH_COVERAGE = prove
+let C1092WSB_BRANCH_COVERAGE = par_future (fun () ->
+ prove
  (`forall br:num->bool. exists u k. u < 8 /\ k < 4 /\
      forall j. j < 4 ==> c1092ws_branch_action (EL u c1092ws_symmetry) br j = c1092ws_canonical_branch k j`,
   GEN_TAC THEN
@@ -62,17 +72,21 @@ let C1092WSB_BRANCH_COVERAGE = prove
                     (List.concat (map (fun u -> map (fun k -> (u, k)) (0--3)) (0--7))) in
      (EXISTS_TAC (mk_small_numeral u) THEN EXISTS_TAC (mk_small_numeral k) THEN
       CONV_TAC NUM_REDUCE_CONV THEN GEN_TAC THEN DISCH_TAC THEN C1092WP_ENUM_TAC `j:num` 4 THEN
-      REWRITE_TAC[C1092WSB_CANON] THEN C1092WSB_EVAL_TAC THEN ASM_REWRITE_TAC[]) g));;
+      REWRITE_TAC[C1092WSB_CANON] THEN C1092WSB_EVAL_TAC THEN ASM_REWRITE_TAC[]) g)));;
 
 (* the 32 action tables  |- branch_action (EL u symmetry) (canonical_branch i) k = b, k < 4 *)
-let C1092WSB_TABLE = Array.init 8 (fun u -> Array.init 4 (fun i -> Array.init 4 (fun k ->
+let C1092WSB_TABLE = par_future (fun () ->
+ Array.init 8 (fun u -> Array.init 4 (fun i -> Array.init 4 (fun k ->
   let v = List.nth (c1092wsb_act (List.nth c1092wsb_syms u) (List.nth c1092wsb_canon i)) k in
   let tm = mk_eq(list_mk_comb(`c1092ws_branch_action`,
               [mk_comb(mk_comb(`EL:num->(bool#bool#bool)list->bool#bool#bool`, mk_small_numeral u), `c1092ws_symmetry`);
                mk_comb(`c1092ws_canonical_branch`, mk_small_numeral i); mk_small_numeral k]),
              if v then `true` else `false`) in
   prove(tm, C1092WSB_EVAL_TAC THEN REWRITE_TAC[C1092WSB_CANON] THEN
-            CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[]))));;
+            CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[])))));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WSB_BRANCH_COVERAGE = par_force C1092WSB_BRANCH_COVERAGE
+and C1092WSB_TABLE = par_force C1092WSB_TABLE;;
 
 (* Lean: canonical_orbits_disjoint *)
 let C1092WSB_CANONICAL_ORBITS_DISJOINT = prove

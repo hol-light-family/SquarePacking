@@ -24,7 +24,8 @@ let C1092CCSP_LT_MUL_TAC x y =
   ANTS_TAC THENL [CONJ_TAC THEN C1092CCSP_LIN_TAC; DISCH_TAC];;
 
 (* Lean: negative_axes *)
-let C1092CCSP_NEGATIVE_AXES = prove
+let C1092CCSP_NEGATIVE_AXES = par_future (fun () ->
+ prove
  (`forall cC sC uC vC aC cW sW uW vW aW rho.
      cC * cC + sC * sC = &1 /\ &0 < aC /\ cW * cW + sW * sW = &1 /\ &0 < aW /\
      aC = aW /\ &0 < cC /\ sC <= &0 /\ &0 <= cW /\ sW <= &0 /\
@@ -40,10 +41,11 @@ let C1092CCSP_NEGATIVE_AXES = prove
   C1092CCSP_LE_MUL_TAC `cW:real` `rho - &13 / &50` THEN
   ABT_PAIR_TAC "C" "W"
     ["C",(`&13 / &50`,`&0`); "C",(`&1`,`rho:real`);
-     "W",(`&543 / &500`,`&0`); "W",(`&1`,`&13 / &50`)]);;
+     "W",(`&543 / &500`,`&0`); "W",(`&1`,`&13 / &50`)]));;
 
 (* corner: all inside points have x <= 2 *)
-let C1092CCSP_CORNER = prove
+let C1092CCSP_CORNER = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &0 <= c /\ s <= &0 /\
                (forall x y. linside c s u v a x y ==> x <= &2)
                ==> c * (u + a) - s * (v + a) <= &2`,
@@ -55,7 +57,10 @@ let C1092CCSP_CORNER = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`c * (u + a - t) - s * (v + a - t)`;
                                 `s * (u + a - t) + c * (v + a - t)`]) THEN
   ASM_SIMP_TAC[TSS_INSIDE_FACE] THEN
-  ANTS_TAC THENL [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]);;
+  ANTS_TAC THENL [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092CCSP_NEGATIVE_AXES = par_force C1092CCSP_NEGATIVE_AXES
+and C1092CCSP_CORNER = par_force C1092CCSP_CORNER;;
 
 (* Lean: negative_wall (private) *)
 let C1092CCSP_NEGATIVE_WALL = prove

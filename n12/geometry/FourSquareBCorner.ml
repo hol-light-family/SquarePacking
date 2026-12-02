@@ -26,7 +26,8 @@ let FSBC_MISS_TAC pats =
   REWRITE_TAC[] THEN FSBC_ARITH_TAC;;
 
 (* Lean: canonical_bounds *)
-let FSBC_CANONICAL_BOUNDS = prove
+let FSBC_CANONICAL_BOUNDS = par_future (fun () ->
+ prove
  (`forall c s. c * c + s * s = &1 /\ &0 <= c /\ &0 <= s /\ s <= c
      ==> &7 / &10 <= c /\ c <= &1 /\ s <= &1 /\
          c + s <= &10 / &7 /\ c * s <= &1 / &2`,
@@ -34,10 +35,11 @@ let FSBC_CANONICAL_BOUNDS = prove
   NLIN_FACTS_TAC [SQ_NONNEG `c:real`; SQ_NONNEG `s:real`; SQ_NONNEG `c - s`]
    [`c <= &1`; `s <= &1`; `c * s <= &1 / &2`; `&0 <= (c - s) * (c + s)`] THEN
   REPEAT CONJ_TAC THEN TRY(FIRST_ASSUM ACCEPT_TAC) THEN
-  NLIN_TAC [SQ_NONNEG `c - s`]);;
+  NLIN_TAC [SQ_NONNEG `c - s`]));;
 
 (* Lean: no_long_section *)
-let FSBC_NO_LONG_SECTION = prove
+let FSBC_NO_LONG_SECTION = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB cL sL uL vL aL cR sR uR vR aR.
      cL * cL + sL * sL = &1 /\ &0 < aL /\ cR * cR + sR * sR = &1 /\ &0 < aR /\
      lcont cB sB uB vB aB /\
@@ -62,7 +64,10 @@ let FSBC_NO_LONG_SECTION = prove
     MP_TAC(SPECL [`cB:real`; `sB:real`; `uB:real`; `vB:real`; `aB:real`;
                   `cR:real`; `sR:real`; `uR:real`; `vR:real`; `aR:real`;
                   `&3`; `&12 / &5`] OUTSIDE_OF_CLOSED) THEN
-    ASM_REWRITE_TAC[GSYM ldisj]]);;
+    ASM_REWRITE_TAC[GSYM ldisj]]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FSBC_CANONICAL_BOUNDS = par_force FSBC_CANONICAL_BOUNDS
+and FSBC_NO_LONG_SECTION = par_force FSBC_NO_LONG_SECTION;;
 
 (* Lean: center_above_radius *)
 let FSBC_CENTER_ABOVE_RADIUS = prove
@@ -93,7 +98,8 @@ let FSBC_CENTER_ABOVE_RADIUS = prove
   FSBC_ARITH_TAC);;
 
 (* Lean: upper_corner *)
-let FSBC_UPPER_CORNER = prove
+let FSBC_UPPER_CORNER = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\
      &0 < c /\ &0 <= s /\ s <= c /\ &1 < a /\ a <= &1001 / &1000 /\
@@ -135,10 +141,11 @@ let FSBC_UPPER_CORNER = prove
   CONJ_TAC THENL [FSBC_ARITH_TAC; ALL_TAC] THEN
   FIRST_X_ASSUM(DISJ_CASES_TAC o check (fun th -> is_disj(concl th) &&
     rand(lhand(concl th)) = `u:real`)) THEN
-  FSBC_ARITH_TAC);;
+  FSBC_ARITH_TAC));;
 
 (* Lean: corner_steep *)
-let FSBC_CORNER_STEEP = prove
+let FSBC_CORNER_STEEP = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\
      &0 <= c /\ &0 <= s /\ s <= c /\ &1 < a /\
@@ -163,10 +170,11 @@ let FSBC_CORNER_STEEP = prove
     NLIN_TAC [];
     ALL_TAC] THEN
   NLIN_FACTS_TAC [SQ_NONNEG `c + s - &5 / &4`] [`&9 / &32 < c * s`; `c * s <= s`] THEN
-  CONJ_TAC THEN FSBC_ARITH_TAC);;
+  CONJ_TAC THEN FSBC_ARITH_TAC));;
 
 (* Lean: forced_lower_V *)
-let FSBC_FORCED_LOWER_V = prove
+let FSBC_FORCED_LOWER_V = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\
      &0 < c /\ &0 <= s /\ s <= c /\ &1 < a /\ &9 / &32 < s /\
@@ -209,4 +217,8 @@ let FSBC_FORCED_LOWER_V = prove
       `&0 <= (&19 / &50 - (c - s)) * (&19 / &50 + (c - s))`] THEN
     NLIN_TAC [];
     ALL_TAC] THEN
-  FSBC_ARITH_TAC);;
+  FSBC_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let FSBC_UPPER_CORNER = par_force FSBC_UPPER_CORNER
+and FSBC_CORNER_STEEP = par_force FSBC_CORNER_STEEP
+and FSBC_FORCED_LOWER_V = par_force FSBC_FORCED_LOWER_V;;

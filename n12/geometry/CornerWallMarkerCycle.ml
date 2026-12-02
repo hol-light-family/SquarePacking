@@ -40,24 +40,25 @@ let cwmcy_data = new_definition
     ldisj cO sO uO vO aO cL sL uL vL aL /\
     ldisj cL sL uL vL aL cW sW uW vW aW`;;
 
-let CWMCY_DATA_TAC =
-  REPEAT GEN_TAC THEN REWRITE_TAC[cwmcy_data] THEN STRIP_TAC THEN
+let CWMCY_DATA_TAC = par_future (fun () ->
+ REPEAT GEN_TAC THEN REWRITE_TAC[cwmcy_data] THEN STRIP_TAC THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP C977CC_NORMAL_BOUNDS o
     check (fun th -> concl th = `c977cc_normal cO sO`)) THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP C977CC_NORMAL_BOUNDS o
-    check (fun th -> concl th = `c977cc_normal cW t`));;
+    check (fun th -> concl th = `c977cc_normal cW t`)));;
 
-let CWMCY_CLOSE_TAC =
-  REWRITE_TAC[REAL_NEG_NEG] THEN REPEAT CONJ_TAC THEN
-  (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC);;
+let CWMCY_CLOSE_TAC = par_future (fun () ->
+ REWRITE_TAC[REAL_NEG_NEG] THEN REPEAT CONJ_TAC THEN
+  (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC));;
 
-let CWMCY_SUBST_TAC =
-  FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `(sW:real) = --t`)) THEN
+let CWMCY_SUBST_TAC = par_future (fun () ->
+ FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `(sW:real) = --t`)) THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> concl th = `(aL:real) = aW`)) THEN
-  FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `(aO:real) = aL`));;
+  FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `(aO:real) = aL`)));;
 
 (* Lean: positive_normal *)
-let CWMCY_POSITIVE_NORMAL = prove
+let CWMCY_POSITIVE_NORMAL = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t.
      cL * cL + sL * sL = &1 /\
      cwmcy_data cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t /\ &0 <= sL
@@ -65,10 +66,11 @@ let CWMCY_POSITIVE_NORMAL = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[cwmcy_data; c977cc_normal] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [UNDISCH_TAC `abs sL <= cL` THEN ASM_REAL_ARITH_TAC;
-    UNDISCH_TAC `cL * cL + sL * sL = &1` THEN REAL_ARITH_TAC]);;
+    UNDISCH_TAC `cL * cL + sL * sL = &1` THEN REAL_ARITH_TAC]));;
 
 (* Lean: negative_normal *)
-let CWMCY_NEGATIVE_NORMAL = prove
+let CWMCY_NEGATIVE_NORMAL = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t.
      cL * cL + sL * sL = &1 /\
      cwmcy_data cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t /\ sL <= &0
@@ -77,10 +79,17 @@ let CWMCY_NEGATIVE_NORMAL = prove
   REPEAT CONJ_TAC THENL
    [ASM_REAL_ARITH_TAC;
     UNDISCH_TAC `abs sL <= cL` THEN ASM_REAL_ARITH_TAC;
-    UNDISCH_TAC `cL * cL + sL * sL = &1` THEN REAL_ARITH_TAC]);;
+    UNDISCH_TAC `cL * cL + sL * sL = &1` THEN REAL_ARITH_TAC]));;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let CWMCY_DATA_TAC = par_force CWMCY_DATA_TAC
+and CWMCY_CLOSE_TAC = par_force CWMCY_CLOSE_TAC
+and CWMCY_SUBST_TAC = par_force CWMCY_SUBST_TAC
+and CWMCY_POSITIVE_NORMAL = par_force CWMCY_POSITIVE_NORMAL
+and CWMCY_NEGATIVE_NORMAL = par_force CWMCY_NEGATIVE_NORMAL;;
 
 (* Lean: bottom_choices *)
-let CWMCY_BOTTOM_CHOICES = prove
+let CWMCY_BOTTOM_CHOICES = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL cW sW (uW:real) vW aW t.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cwmcy_data cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t
@@ -96,10 +105,11 @@ let CWMCY_BOTTOM_CHOICES = prove
   MP_TAC(SPECL [`cL:real`; `sL:real`; `uL:real`; `vL:real`; `aL:real`] ABT_OWNV) THEN
   MP_TAC(SPECL [`cL:real`; `sL:real`; `uL:real`; `vL:real`; `aL:real`] ABT_OWNU) THEN
   ASM_REWRITE_TAC[CSP_directed] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: wall_choices *)
-let CWMCY_WALL_CHOICES = prove
+let CWMCY_WALL_CHOICES = par_future (fun () ->
+ prove
  (`forall cO sO (uO:real) vO aO cL sL uL vL aL cW sW uW vW aW t.
      cL * cL + sL * sL = &1 /\ &0 < aL /\ cW * cW + sW * sW = &1 /\ &0 < aW /\
      cwmcy_data cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t
@@ -111,10 +121,11 @@ let CWMCY_WALL_CHOICES = prove
                 `cW:real`; `sW:real`; `uW:real`; `vW:real`; `aW:real`]
     LSWS_NEGATIVE_WALL_ALTERNATIVES) THEN
   ANTS_TAC THENL [CWMCY_CLOSE_TAC; ALL_TAC] THEN
-  ASM_REWRITE_TAC[REAL_NEG_NEG]);;
+  ASM_REWRITE_TAC[REAL_NEG_NEG]));;
 
 (* Lean: relaxed_bottom *)
-let CWMCY_RELAXED_BOTTOM = prove
+let CWMCY_RELAXED_BOTTOM = par_future (fun () ->
+ prove
  (`forall cO sO (uO:real) vO aO (cL:real) (sL:real) (uL:real) (vL:real) (aL:real)
     (cW:real) (sW:real) (uW:real) (vW:real) (aW:real) t.
      cwmcy_data cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t
@@ -127,18 +138,25 @@ let CWMCY_RELAXED_BOTTOM = prove
   SUBGOAL_THEN `cwmmb_boundary cO sO = cwcb_bottom cO sO + (&43 / &500) * sO pow 2 / cO`
     ASSUME_TAC THENL
    [REWRITE_TAC[CWMMB_BOUNDARY_DEF; CWCB_BOTTOM_DEF] THEN REAL_ARITH_TAC; ALL_TAC] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CWMCY_BOTTOM_CHOICES = par_force CWMCY_BOTTOM_CHOICES
+and CWMCY_WALL_CHOICES = par_force CWMCY_WALL_CHOICES
+and CWMCY_RELAXED_BOTTOM = par_force CWMCY_RELAXED_BOTTOM;;
 
-let CWMCY_CHOICES_TAC =
-  MAP_EVERY (fun th ->
+let CWMCY_CHOICES_TAC = par_future (fun () ->
+ MAP_EVERY (fun th ->
     MP_TAC(SPECL [`cO:real`; `sO:real`; `uO:real`; `vO:real`; `aO:real`;
                   `cL:real`; `sL:real`; `uL:real`; `vL:real`; `aL:real`;
                   `cW:real`; `sW:real`; `uW:real`; `vW:real`; `aW:real`; `t:real`] th) THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC)
-   [CWMCY_RELAXED_BOTTOM; CWMCY_WALL_CHOICES; CWMCY_BOTTOM_CHOICES];;
+   [CWMCY_RELAXED_BOTTOM; CWMCY_WALL_CHOICES; CWMCY_BOTTOM_CHOICES]);;
 
-let CWMCY_CASES_TAC =
-  REPEAT(FIRST_X_ASSUM(DISJ_CASES_THEN STRIP_ASSUME_TAC o check (is_disj o concl)));;
+let CWMCY_CASES_TAC = par_future (fun () ->
+ REPEAT(FIRST_X_ASSUM(DISJ_CASES_THEN STRIP_ASSUME_TAC o check (is_disj o concl))));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMCY_CHOICES_TAC = par_force CWMCY_CHOICES_TAC
+and CWMCY_CASES_TAC = par_force CWMCY_CASES_TAC;;
 
 let CWMCY_SPEC_ALL th =
   SPECL [`cO:real`; `sO:real`; `uO:real`; `vO:real`; `aL:real`;
@@ -146,7 +164,8 @@ let CWMCY_SPEC_ALL th =
          `cW:real`; `--t`; `uW:real`; `vW:real`; `aL:real`] th;;
 
 (* Lean: positive *)
-let CWMCY_POSITIVE = prove
+let CWMCY_POSITIVE = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cW * cW + sW * sW = &1 /\ &0 < aW /\
@@ -184,10 +203,11 @@ let CWMCY_POSITIVE = prove
       CWMLB_SINGLETON_AXIS) THEN
     ANTS_TAC THENL [CWMCY_CLOSE_TAC; DISCH_TAC] THEN
     MATCH_MP_TAC(SPEC `t:real` (CWMCY_SPEC_ALL CWML_SINGLETON_AXIS_OF_MARGIN)) THEN
-    CWMCY_CLOSE_TAC]);;
+    CWMCY_CLOSE_TAC]));;
 
 (* Lean: negative_backward *)
-let CWMCY_NEGATIVE_BACKWARD = prove
+let CWMCY_NEGATIVE_BACKWARD = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW t.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cW * cW + sW * sW = &1 /\ &0 < aW /\
@@ -214,7 +234,10 @@ let CWMCY_NEGATIVE_BACKWARD = prove
     MATCH_MP_TAC(SPECL [`--sL`; `t:real`] (CWMCY_SPEC_ALL CWMNL_LEFT_AXIS)) THEN
     CWMCY_CLOSE_TAC;
     MATCH_MP_TAC(SPECL [`--sL`; `t:real`] (CWMCY_SPEC_ALL CWMNL_WALL_AXIS)) THEN
-    CWMCY_CLOSE_TAC]);;
+    CWMCY_CLOSE_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMCY_POSITIVE = par_force CWMCY_POSITIVE
+and CWMCY_NEGATIVE_BACKWARD = par_force CWMCY_NEGATIVE_BACKWARD;;
 
 (* Lean: negative *)
 let CWMCY_NEGATIVE = prove
@@ -244,12 +267,13 @@ let CWMCY_NEGATIVE = prove
   SUBGOAL_THEN `vW + aL <= t + &3 * cW /\ &0 < cL / &4` STRIP_ASSUME_TAC THENL
    [ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   CWMCY_CASES_TAC THEN
+  (* MESON last: where it fails it searches for minutes (205 s for this proof) *)
   FIRST [RASM_ARITH_TAC;
-    ASM_MESON_TAC[];
     MATCH_MP_TAC(SPECL [`--sL`; `t:real`] (CWMCY_SPEC_ALL CWMNM_SECTOR)) THEN
       CWMCY_CLOSE_TAC;
     MATCH_MP_TAC(SPEC `t:real` (CWMCY_SPEC_ALL CWC_TRANSVERSE_SECTOR)) THEN
-      CWMCY_CLOSE_TAC]);;
+      CWMCY_CLOSE_TAC;
+    ASM_MESON_TAC[]]);;
 
 (* Lean: impossible *)
 let CWMCY_IMPOSSIBLE = prove

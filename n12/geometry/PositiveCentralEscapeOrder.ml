@@ -40,34 +40,42 @@ let PCEO_USE th tms =
   ANTS_TAC THENL [REPEAT CONJ_TAC THEN (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC);
                   DISCH_THEN(STRIP_ASSUME_TAC)];;
 
-let PCEO_POS_OF_MUL = prove
+let PCEO_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 <= k /\ &0 < k * y ==> &0 < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
-let PCEO_NONNEG_OF_MUL = prove
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+let PCEO_NONNEG_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 < k /\ &0 <= k * y ==> &0 <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PCEO_POS_OF_MUL = par_force PCEO_POS_OF_MUL
+and PCEO_NONNEG_OF_MUL = par_force PCEO_NONNEG_OF_MUL;;
 
 (* Lean: B (definition) *)
 let pceo_b = new_definition
  `pceo_b (p:real) q = &1 - &2 * q + q * (&1 - q) / p`;;
 
 (* p * B p q, for p > 0 (helper) *)
-let PCEO_P_B = prove
+let PCEO_P_B = par_future (fun () ->
+ prove
  (`forall p q. &0 < p ==> p * pceo_b p q = p - &2 * p * q + q * (&1 - q)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[pceo_b] THEN
   (SUBGOAL_THEN `~(p = &0)` MP_TAC THENL [ASM_REAL_ARITH_TAC; ALL_TAC]) THEN
-  CONV_TAC REAL_FIELD);;
+  CONV_TAC REAL_FIELD));;
 
 (* Lean: B_alt (private) *)
-let PCEO_B_ALT = prove
+let PCEO_B_ALT = par_future (fun () ->
+ prove
  (`forall p q. c977cc_normal p q ==> pceo_b p q = &1 - &2 * q + p * q / (&1 + q)`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN PCEO_NORMAL_TAC THEN REWRITE_TAC[pceo_b] THEN
   UNDISCH_TAC `p pow 2 + q pow 2 = &1` THEN
   (SUBGOAL_THEN `~(p = &0) /\ ~(&1 + q = &0)` MP_TAC THENL [RASM_ARITH_TAC; ALL_TAC]) THEN
-  CONV_TAC REAL_FIELD);;
+  CONV_TAC REAL_FIELD));;
 
 (* Lean: half_order (private) *)
-let PCEO_HALF_ORDER = prove
+let PCEO_HALF_ORDER = par_future (fun () ->
+ prove
  (`forall p q C S. c977cc_normal p q /\ c977cc_normal C S /\ q <= S
      ==> p * (&1 - S) <= C * (&1 - q)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN PCEO_NORMAL_TAC THEN
@@ -79,7 +87,11 @@ let PCEO_HALF_ORDER = prove
    CONV_TAC REAL_RING; ALL_TAC] THEN
   SUBGOAL_THEN `&0 <= C * (&1 - q) - p * (&1 - S)` MP_TAC THENL
   [MATCH_MP_TAC PCEO_NONNEG_OF_MUL THEN EXISTS_TAC `p + C` THEN
-   CONJ_TAC THEN RASM_ARITH_TAC; REAL_ARITH_TAC]);;
+   CONJ_TAC THEN RASM_ARITH_TAC; REAL_ARITH_TAC]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let PCEO_P_B = par_force PCEO_P_B
+and PCEO_B_ALT = par_force PCEO_B_ALT
+and PCEO_HALF_ORDER = par_force PCEO_HALF_ORDER;;
 
 (* Lean: strong_base_bound *)
 let PCEO_STRONG_BASE_BOUND = prove
@@ -123,16 +135,18 @@ let PCEO_STRONG_BASE_BOUND = prove
    CONJ_TAC THEN RASM_ARITH_TAC; REAL_ARITH_TAC]);;
 
 (* Lean: base_bound *)
-let PCEO_BASE_BOUND = prove
+let PCEO_BASE_BOUND = par_future (fun () ->
+ prove
  (`forall p q C S v. c977cc_normal p q /\ c977cc_normal C S /\ q <= S /\
      pceo_b p q < (p * S - q * C) * (&2 * (C + S) - &1) + (p * C + q * S) * (v - &1)
      ==> &1 + (C + S) * (&1 - &2 * S) < C * v`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   PCEO_USE PCEO_STRONG_BASE_BOUND [`p:real`; `q:real`; `C:real`; `S:real`; `v:real`] THEN
-  PCEO_NORMAL_TAC THEN PCEO_PROD_TAC `C:real` `&1 - p` THEN RASM_ARITH_TAC);;
+  PCEO_NORMAL_TAC THEN PCEO_PROD_TAC `C:real` `&1 - p` THEN RASM_ARITH_TAC));;
 
 (* Lean: northwest_threshold *)
-let PCEO_NORTHWEST_THRESHOLD = prove
+let PCEO_NORTHWEST_THRESHOLD = par_future (fun () ->
+ prove
  (`forall C S v. c977cc_normal C S /\ &1 + (C + S) * (&1 - &2 * S) < C * v /\
            v <= (&47 / &20) * C - (&33 / &20) * S
      ==> &81 / &100 < C /\ C * ((&47 / &25) * C - S) <= &1 + (C + S) * (&1 - &2 * S)`,
@@ -158,19 +172,25 @@ let PCEO_NORTHWEST_THRESHOLD = prove
    NLIN_TAC ~deg2:false []; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   PCEO_PROD_TAC `&1 - S` `(C + (&3 / &25) * S) - &22 / &25` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* (1 + q) * B p q = (1 + q) * (1 - 2 q) + p q  (helper) *)
-let PCEO_B_REL = prove
+let PCEO_B_REL = par_future (fun () ->
+ prove
  (`forall p q. c977cc_normal p q ==> (&1 + q) * pceo_b p q = (&1 + q) * (&1 - &2 * q) + p * q`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP PCEO_B_ALT th]) THEN
   PCEO_NORMAL_TAC THEN
   (SUBGOAL_THEN `~(&1 + q = &0)` MP_TAC THENL [RASM_ARITH_TAC; ALL_TAC]) THEN
-  CONV_TAC REAL_FIELD);;
+  CONV_TAC REAL_FIELD));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let PCEO_BASE_BOUND = par_force PCEO_BASE_BOUND
+and PCEO_NORTHWEST_THRESHOLD = par_force PCEO_NORTHWEST_THRESHOLD
+and PCEO_B_REL = par_force PCEO_B_REL;;
 
 (* Lean: lower_transfer *)
-let PCEO_LOWER_TRANSFER = prove
+let PCEO_LOWER_TRANSFER = par_future (fun () ->
+ prove
  (`forall p q d t C S v.
      c977cc_normal p q /\ c977cc_normal d t /\ c977cc_normal C S /\ t <= q /\ q <= S /\
      pceo_b p q < (p * S - q * C) * (&2 * (C + S) - &1) + (p * C + q * S) * (v - &1)
@@ -219,10 +239,11 @@ let PCEO_LOWER_TRANSFER = prove
   [MATCH_MP_TAC REAL_LT_LMUL THEN CONJ_TAC THEN RASM_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `(p * C + q * S) * ((d * S - t * C) * (&2 * (C + S) - &1) + (d * C + t * S) * (v - &1)) <= (p * C + q * S) * pceo_b d t` ASSUME_TAC THENL
   [MATCH_MP_TAC REAL_LE_LMUL THEN CONJ_TAC THEN RASM_ARITH_TAC; ALL_TAC] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: endpoint_obstruction *)
-let PCEO_ENDPOINT_OBSTRUCTION = prove
+let PCEO_ENDPOINT_OBSTRUCTION = par_future (fun () ->
+ prove
  (`forall d t C S v.
      c977cc_normal d t /\ c977cc_normal C S /\ t <= S /\
      pceo_b d t < (d * S - t * C) * (&2 * (C + S) - &1) + (d * C + t * S) * (v - &1) /\
@@ -295,23 +316,30 @@ let PCEO_ENDPOINT_OBSTRUCTION = prove
   [MATCH_MP_TAC REAL_LT_LMUL THEN CONJ_TAC THEN RASM_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `d * (&2 * (C + S) - &1) * ((d * C + t * S) * (C * d - S * t) + (S * d + C * t) * (d * S - t * C)) = d * (&2 * (C + S) - &1) * (d pow 2 - t pow 2)` ASSUME_TAC THENL
   [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
-let PCEO_LOWER_PP = prove
+let PCEO_LOWER_PP = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny. &0 <= nx * c + ny * s /\ &0 <= --nx * s + ny * c
      ==> ABT_lower c s u v a nx ny = (nx * c + ny * s) * u + (--nx * s + ny * c) * v`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[ABT_lower; tss_support_radius; lcx; lcy] THEN
-  ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN REAL_ARITH_TAC);;
+  ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN REAL_ARITH_TAC));;
 
-let PCEO_LOWER_PN = prove
+let PCEO_LOWER_PN = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny. &0 <= nx * c + ny * s /\ --nx * s + ny * c <= &0
      ==> ABT_lower c s u v a nx ny =
          (nx * c + ny * s) * u + (--nx * s + ny * c) * (v + a)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[ABT_lower; tss_support_radius; lcx; lcy] THEN
   ASM_SIMP_TAC[REAL_ARITH `x <= &0 ==> abs x = --x`; REAL_ARITH `&0 <= x ==> abs x = x`] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let PCEO_LOWER_TRANSFER = par_force PCEO_LOWER_TRANSFER
+and PCEO_ENDPOINT_OBSTRUCTION = par_force PCEO_ENDPOINT_OBSTRUCTION
+and PCEO_LOWER_PP = par_force PCEO_LOWER_PP
+and PCEO_LOWER_PN = par_force PCEO_LOWER_PN;;
 
 (* Lean: support_order *)
 let PCEO_SUPPORT_ORDER = prove

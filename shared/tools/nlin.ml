@@ -11,13 +11,16 @@
 
 (* Polynomials over rational numbers, with atoms numbered by first occurrence. *)
 
-let nlin_atoms = ref ([] : term list);;
+(* The atom table is per OCaml domain, so that NLIN can run in parallel steps
+   (shared/tools/par.ml); nlin_atoms () is the table of the calling domain. *)
+let nlin_atoms_tbl = Array.init 4096 (fun _ -> ref ([] : term list));;
+let nlin_atoms () = nlin_atoms_tbl.((Domain.self () :> int) land 4095);;
 
 let nlin_atom t =
   let rec find i l = match l with
-      [] -> nlin_atoms := !nlin_atoms @ [t]; i
+      [] -> nlin_atoms () := !(nlin_atoms ()) @ [t]; i
     | h::r -> if aconv h t then i else find (i+1) r in
-  find 0 !nlin_atoms;;
+  find 0 !(nlin_atoms ());;
 
 (* monomial: sorted (atom, power) list; poly: (monomial * num) list *)
 let pnorm p =
@@ -134,40 +137,52 @@ let sq_python () =
     Some p when p <> "" -> p
   | _ -> if Sys.file_exists ".venv/bin/python" then ".venv/bin/python" else "python3";;
 
-let lp_proc = ref (None : (in_channel * out_channel) option);;
-let lp_server () =
-  match !lp_proc with
-    Some p -> p
-  | None ->
-      let py = sq_python () in
-      let p = Unix.open_process_args py
-                [|py; "shared/tools/nlin_lp.py"; "--server"|] in
-      lp_proc := Some p; p;;
+(* A pool of LP server processes: each LP call takes one (starting a new one
+   if all are busy, e.g. in a parallel step) and gives it back afterwards. *)
+let lp_pool = ref ([] : (in_channel * out_channel) list);;
+let lp_pool_lock = Mutex.create ();;
+let lp_with f =
+  let p = Mutex.protect lp_pool_lock (fun () ->
+      match !lp_pool with
+        p :: rest -> lp_pool := rest; Some p
+      | [] -> None) in
+  let p = match p with
+      Some p -> p
+    | None ->
+        let py = sq_python () in
+        Unix.open_process_args py [|py; "shared/tools/nlin_lp.py"; "--server"|] in
+  let r = (try f p with e ->
+             (* a broken exchange: do not reuse this server *)
+             (try ignore (Unix.close_process p) with _ -> ()); raise e) in
+  Mutex.protect lp_pool_lock (fun () -> lp_pool := p :: !lp_pool);
+  r;;
 
-let run_lp facts =
-  let polys = map fact_poly facts in
+(* The LP on facts given by their kinds and polynomials. *)
+let run_lp_polys (kps : (nkind * (((int * int) list * num) list)) list) =
   let monos = Hashtbl.create 64 and nmon = ref 1 in
   Hashtbl.add monos [] 0;
   let midx m = try Hashtbl.find monos m with Not_found ->
     let i = !nmon in Hashtbl.add monos m i; incr nmon; i in
-  let rows = map (fun p -> map (fun (m,c) -> (midx m, c)) p) polys in
+  let rows = map (fun (_,p) -> map (fun (m,c) -> (midx m, c)) p) kps in
   let buf = Buffer.create 4096 in
-  Printf.bprintf buf "%d %d\n" (List.length facts) !nmon;
+  Printf.bprintf buf "%d %d\n" (List.length kps) !nmon;
   Buffer.add_string buf (String.concat " "
-    (map (fun (k,_) -> match k with Nge -> "ge" | Ngt -> "gt" | Neq -> "eq") facts) ^ "\n");
+    (map (fun (k,_) -> match k with Nge -> "ge" | Ngt -> "gt" | Neq -> "eq") kps) ^ "\n");
   List.iter (fun r ->
     Buffer.add_string buf (string_of_int (List.length r));
     List.iter (fun (m,c) -> Printf.bprintf buf " %d %s" m (string_of_num c)) r;
     Buffer.add_string buf "\n") rows;
-  let (ic,oc) = lp_server () in
-  output_string oc (Buffer.contents buf); flush oc;
-  let line = input_line ic in
+  let line = lp_with (fun (ic,oc) ->
+    output_string oc (Buffer.contents buf); flush oc;
+    input_line ic) in
   if line = "FAIL" then failwith "nlin: no certificate" else
   let toks = filter (fun s -> s <> "") (String.split_on_char ' ' line) in
   let rec pairs l = match l with
       i::c::r -> (int_of_string i, nlin_rat c) :: pairs r
     | _ -> [] in
   pairs toks;;
+
+let run_lp facts = run_lp_polys (map (fun f -> (fst f, fact_poly f)) facts);;
 
 let NLIN_SCALE_GE = prove(`forall k p. &0 <= k /\ &0 <= p ==> &0 <= k * p`, SIMP_TAC[REAL_LE_MUL]);;
 let NLIN_SCALE_GT = prove(`forall k p. &0 < k /\ &0 < p ==> &0 < k * p`, SIMP_TAC[REAL_LT_MUL]);;
@@ -180,9 +195,9 @@ let NLIN_ADD_EQ2 = REAL_ARITH `forall x y. &0 < x /\ y = &0 ==> &0 < x + y`;;
 let NLIN_EQ_EQ = REAL_ARITH `forall x y. x = &0 /\ y = &0 ==> x + y = &0`;;
 
 (* Combine scaled facts and normalise to a false numeric relation. *)
-let nlin_check facts cert =
+let nlin_check_at fact cert =
   let scaled = map (fun (i,c) ->
-    let (k,th) = el i facts in
+    let (k,th) = fact i in
     let ct = term_of_rat c in
     match k with
       Neq -> (Neq, SPEC ct (MATCH_MP NLIN_SCALE_EQ th))
@@ -206,21 +221,32 @@ let nlin_check facts cert =
   let th' = CONV_RULE (RAND_CONV REAL_POLY_CONV) (if k = Neq then
               CONV_RULE (LAND_CONV REAL_POLY_CONV) th else th) in
   EQ_MP (REAL_RAT_REDUCE_CONV (concl th')) th';;
+let nlin_check facts cert = nlin_check_at (fun i -> el i facts) cert;;
 
 (* Prove F from a list of theorems (facts) using pairwise products and hints. *)
 let NLIN_REFUTE ?(deg2=true) ths =
-  nlin_atoms := [];
-  let base = mapfilter fact_of_thm ths in
-  let prods =
-    if not deg2 then [] else
-    let rec pairs l = match l with
-        [] -> []
-      | h::t -> map (fun x -> (h,x)) l @ pairs t in
-    mapfilter (fun (a,b) -> match mul_facts a b with Some f -> f | None -> failwith "")
-      (pairs base) in
-  let facts = base @ prods in
-  let cert = run_lp facts in
-  nlin_check facts cert;;
+  nlin_atoms () := [];
+  let base = Array.of_list (mapfilter fact_of_thm ths) in
+  let nb = Array.length base in
+  let bpolys = Array.map fact_poly base in
+  (* the pairwise products, in the order (i, j), i <= j: first only as kinds
+     and polynomials for the LP; the product theorems are made afterwards for
+     the products that the certificate uses *)
+  let pairs = if not deg2 then [] else
+    List.concat (List.init nb (fun i -> List.init (nb - i) (fun d -> (i, i + d)))) in
+  let pkind (k1, _) (k2, _) = match k1, k2 with
+      Neq, _ | _, Neq -> Neq | Ngt, Ngt -> Ngt | _ -> Nge in
+  let kps = Array.to_list (Array.mapi (fun i f -> (fst f, bpolys.(i))) base) @
+            map (fun (i, j) -> (pkind base.(i) base.(j), pmul bpolys.(i) bpolys.(j))) pairs in
+  let cert = run_lp_polys kps in
+  let parr = Array.of_list pairs in
+  let fact_at n =
+    if n < nb then base.(n) else
+    let (i, j) = parr.(n - nb) in
+    match mul_facts base.(i) base.(j) with Some f -> f | None -> failwith "NLIN_REFUTE" in
+  let used = setify (map fst cert) in
+  let facts = map (fun n -> (n, fact_at n)) used in
+  nlin_check_at (fun n -> assoc n facts) cert;;
 
 (* The tactic: uses real-relation assumptions, hint theorems and the negated
    goal (when the goal is a real relation or F). *)
@@ -270,8 +296,89 @@ let NLIN_FACTS_TAC hints tms =
   MAP_EVERY (fun t -> SUBGOAL_THEN t ASSUME_TAC THENL
     [NLIN_TAC hints ORELSE (fun g -> failwith ("NLIN_FACTS_TAC: " ^ string_of_term t)); ALL_TAC]) tms;;
 
+(* ------------------------------------------------------------------------- *)
+(* Linear arithmetic with an LP certificate.  REAL_ARITH eliminates          *)
+(* variables (Fourier-Motzkin), which can take minutes with dozens of        *)
+(* hypotheses; the LP oracle finds the linear combination of the            *)
+(* hypotheses (products and other non-linear subterms are atoms, as for     *)
+(* REAL_ARITH) that gives a contradiction, and the kernel checks that       *)
+(* combination (NLIN_TAC without products).  LP_ARITH_TAC refutes the       *)
+(* negated goal (a real relation, F, or a disjunction of them) from the      *)
+(* real (in)equality assumptions.  The tactics below try it first when       *)
+(* there are at least lp_arith_min hypotheses, and fall back to REAL_ARITH   *)
+(* when it fails, so they prove what they proved before, the same theorems.  *)
+(* ------------------------------------------------------------------------- *)
+
+let LP_ARITH_TAC =
+  REPEAT STRIP_TAC THEN
+  REFUTE_THEN (fun th -> MAP_EVERY ASSUME_TAC
+     (CONJUNCTS (PURE_REWRITE_RULE[DE_MORGAN_THM; NOT_CLAUSES] th))) THEN
+  NLIN_TAC ~deg2:false [];;
+
+let lp_arith_min = ref 6;;
+
+(* the number of hypotheses: real relations among the assumptions, and the
+   conjuncts of the antecedents of the goal *)
+let rec lp_nants t =
+  if is_forall t then lp_nants (snd (dest_forall t))
+  else if is_imp t then length (conjuncts (lhand t)) + lp_nants (rand t) else 0;;
+let lp_real_facts (asl, w) =
+  length (filter (fun (_,th) -> let t = concl th in
+                    is_real_rel t || (is_neg t && is_real_rel (rand t))) asl) + lp_nants w;;
+
+let LP_FIRST_TAC (tac : tactic) (asl,w as g) =
+  if lp_real_facts g < !lp_arith_min then tac g else
+  try LP_ARITH_TAC g with Failure _ | End_of_file | Sys_error _ -> tac g;;
+
 (* REAL_ARITH on the goal using only the real (in)equality assumptions *)
-let RASM_ARITH_TAC (asl,w as g) =
-  let hs = filter (fun th -> let t = concl th in
-                     is_real_rel t || (is_neg t && is_real_rel (rand t))) (map snd asl) in
-  (if hs = [] then REAL_ARITH_TAC else MP_TAC (end_itlist CONJ hs) THEN REAL_ARITH_TAC) g;;
+let RASM_ARITH_TAC =
+  LP_FIRST_TAC (fun (asl,w as g) ->
+    let hs = filter (fun th -> let t = concl th in
+                       is_real_rel t || (is_neg t && is_real_rel (rand t))) (map snd asl) in
+    (if hs = [] then REAL_ARITH_TAC else MP_TAC (end_itlist CONJ hs) THEN REAL_ARITH_TAC) g);;
+
+let ASM_REAL_ARITH_TAC = LP_FIRST_TAC ASM_REAL_ARITH_TAC;;
+
+(* REAL_ARITH on  !x. A1 /\ .. /\ An ==> B  with many Ai *)
+let REAL_ARITH =
+  let f = REAL_ARITH in
+  fun tm ->
+    if lp_nants tm < !lp_arith_min then f tm else
+    try let th = TAC_PROOF(([], tm), LP_ARITH_TAC) in
+        if concl th = tm && hyp th = [] then th else f tm
+    with Failure _ | End_of_file | Sys_error _ -> f tm;;
+
+let REAL_ARITH_TAC = CONV_TAC REAL_ARITH;;
+
+(* ARITH_RULE on  k < n <=> k = 0 \/ .. \/ k = n - 1  (or with ==>) by case    *)
+(* expansion, which is instant; ARITH_RULE took up to 80 s on these for n = 16. *)
+(* Other terms go to ARITH_RULE as before.                                    *)
+let LT_CASES_THM =
+  let memo = Hashtbl.create 20 in
+  fun n ->
+    try Hashtbl.find memo n with Not_found ->
+    let k = `k:num` in
+    let disj = list_mk_disj (map (fun i -> mk_eq(k, mk_small_numeral i)) (0 -- (n - 1))) in
+    let goal = mk_forall(k, mk_iff(mk_binop `(<):num->num->bool` k (mk_small_numeral n), disj)) in
+    let th = prove(goal, GEN_TAC THEN EQ_TAC THENL
+      [SPEC_TAC(k,k) THEN CONV_TAC EXPAND_CASES_CONV THEN CONV_TAC NUM_REDUCE_CONV;
+       STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV]) in
+    Hashtbl.replace memo n th; th;;
+
+let ARITH_RULE =
+  let f = ARITH_RULE in
+  let fast tm =
+    let vs, body = strip_forall tm in
+    let iff = is_iff body in
+    if not (iff || is_imp body) then failwith "fast" else
+    let l = lhand body and r = rand body in
+    let v = lhand l and nt = rand l in
+    if not (is_var v && type_of v = `:num` && fst (dest_const (rator (rator l))) = "<") then failwith "fast" else
+    let n = dest_small_numeral nt in
+    if n < 1 || n > 64 then failwith "fast" else
+    let th = SPEC v (LT_CASES_THM n) in
+    let th = if iff then th else fst (EQ_IMP_RULE th) in
+    if concl th <> body then failwith "fast" else
+    GENL vs th in
+  fun tm -> try fast tm with Failure _ -> f tm;;
+let ARITH_TAC = CONV_TAC(EQT_INTRO o ARITH_RULE);;

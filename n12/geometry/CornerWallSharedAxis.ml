@@ -29,9 +29,9 @@ let CWSA_clear_poly dens k t =
     | Comb(f,x) -> mk_comb(repl f, repl x)
     | _ -> tm in
   let t2 = repl (mk_binop mul k t) in
-  nlin_atoms := [];
+  nlin_atoms () := [];
   let p = poly_of_term t2 in
-  let atoms = !nlin_atoms in
+  let atoms = !(nlin_atoms ()) in
   let index_of tm =
     let rec go i l = match l with [] -> -1 | h::r -> if aconv h tm then i else go (i+1) r in
     go 0 atoms in

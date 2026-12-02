@@ -29,9 +29,9 @@ let CWMM_clear_poly dens k t =
     | Comb(f,x) -> mk_comb(repl f, repl x)
     | _ -> tm in
   let t2 = repl (mk_binop mul k t) in
-  nlin_atoms := [];
+  nlin_atoms () := [];
   let p = poly_of_term t2 in
-  let atoms = !nlin_atoms in
+  let atoms = !(nlin_atoms ()) in
   let index_of tm =
     let rec go i l = match l with [] -> -1 | h::r -> if aconv h tm then i else go (i+1) r in
     go 0 atoms in
@@ -67,17 +67,23 @@ let CWMM_CLEAR_EQ dens k t =
   let gl = mk_imp(list_mk_conj nz, mk_eq(mk_binop `( * ):real->real->real` k t, p)) in
   REAL_FIELD gl;;
 
-let CWMM_LE_BY_POS = prove
+let CWMM_LE_BY_POS = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 <= k * (y - x) ==> x <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
-let CWMM_LT_BY_POS = prove
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+let CWMM_LT_BY_POS = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 < k * (y - x) ==> x < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* positivity of a product of positive factors and powers *)
-let CWMM_POS_TAC =
-  (REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
-   RASM_ARITH_TAC) ORELSE NLIN_TAC [];;
+let CWMM_POS_TAC = par_future (fun () ->
+ (REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
+   RASM_ARITH_TAC) ORELSE NLIN_TAC []);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CWMM_LE_BY_POS = par_force CWMM_LE_BY_POS
+and CWMM_LT_BY_POS = par_force CWMM_LT_BY_POS
+and CWMM_POS_TAC = par_force CWMM_POS_TAC;;
 
 (* goal a <= b (or a < b): reduce to &0 <= P (or &0 < P), P = k * (b - a)  *)
 (* cleared; the nonzero-denominator and positivity side goals use RASM.    *)
@@ -92,12 +98,17 @@ let CWMM_CLEAR_TAC dens k (asl,w as g) =
        DISCH_THEN SUBST1_TAC]]) g;;
 
 (* from |- a <= b (or a < b) and |- &0 < k: |- &0 <= P, P = k * (b - a) cleared *)
-let CWMM_SCALE_LE = prove
+let CWMM_SCALE_LE = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ x <= y ==> &0 <= k * (y - x)`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC);;
-let CWMM_SCALE_LT = prove
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC));;
+let CWMM_SCALE_LT = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ x < y ==> &0 < k * (y - x)`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC);;
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMM_SCALE_LE = par_force CWMM_SCALE_LE
+and CWMM_SCALE_LT = par_force CWMM_SCALE_LT;;
 
 let CWMM_CLEAR_ASSUME_TAC dens k th (asl,w as g) =
   let c = concl th in
@@ -120,7 +131,8 @@ let CWMM_EQ_HINT p th =
   TRANS th1 (REWRITE_CONV[REAL_SUB_REFL; REAL_MUL_RZERO] (rand(concl th1)));;
 
 (* Lean: low_sector *)
-let CWMM_LOW_SECTOR = prove
+let CWMM_LOW_SECTOR = par_future (fun () ->
+ prove
  (`forall cO sO (uO:real) vO aO cL sL uL vL aL cW sW uW vW aW t.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cW * cW + sW * sW = &1 /\ &0 < aW /\
@@ -189,10 +201,11 @@ let CWMM_LOW_SECTOR = prove
     `&0 <= cW * (--(cO * sL - sO * cL) * (cL + sL))`;
     `&0 <= sL * cW + cL * t`; `&0 <= cO * (cW * (sL * cW + cL * t) + cL)`;
     `&0 < QC`; `&0 < (aL - &1) * QC`]) THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: high_sector *)
-let CWMM_HIGH_SECTOR = prove
+let CWMM_HIGH_SECTOR = par_future (fun () ->
+ prove
  (`forall cO sO (uO:real) vO aO cL sL uL vL aL cW sW uW vW aW t.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cW * cW + sW * sW = &1 /\ &0 < aW /\
@@ -257,7 +270,10 @@ let CWMM_HIGH_SECTOR = prove
     `&0 < QC`; `&0 < (aL - &1) * QC`]) THEN
   NLIN_TAC ~deg2:false
    [CWMM_EQ_HINT `cW:real` (ASSUME `(cO * cL + sO * sL) * q =
-                cwmmb_boundary cO sO - (cO * sL - sO * cL) * ((&457 / &500) * cL + sL)`)]);;
+                cwmmb_boundary cO sO - (cO * sL - sO * cL) * ((&457 / &500) * cL + sL)`)]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMM_LOW_SECTOR = par_force CWMM_LOW_SECTOR
+and CWMM_HIGH_SECTOR = par_force CWMM_HIGH_SECTOR;;
 
 (* Lean: sector *)
 let CWMM_SECTOR = prove

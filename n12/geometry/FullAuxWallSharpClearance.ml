@@ -31,13 +31,14 @@ let FAWSC_PRODLT_TAC a b =
   MP_TAC(SPECL [a; b] REAL_LT_MUL) THEN
   ANTS_TAC THENL [CONJ_TAC THEN RASM_ARITH_TAC; DISCH_TAC];;
 
-let FAWSC_RING_TAC =
-  POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o
+let FAWSC_RING_TAC = par_future (fun () ->
+ POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o
     filter (fun th -> is_eq(concl th) && type_of(lhs(concl th)) = `:real`)) THEN
-  CONV_TAC REAL_RING;;
+  CONV_TAC REAL_RING);;
 
 (* Lean: excess *)
-let FAWSC_EXCESS = prove
+let FAWSC_EXCESS = par_future (fun () ->
+ prove
  (`forall c s e. c977cc_normal c s /\ &4 * s <= c /\
            c * e + (&2 / &5) * s pow 2 - (&1 - c) * (&1 - s) < &0
            ==> e < &1 / &1250`,
@@ -52,10 +53,14 @@ let FAWSC_EXCESS = prove
   NLIN_FACTS_TAC [] [`&245 * c * e < &2916 / &15625`] THEN
   REWRITE_TAC[GSYM REAL_NOT_LE] THEN DISCH_TAC THEN
   FAWSC_PROD_TAC `c:real` `e - &1 / &1250` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FAWSC_RING_TAC = par_force FAWSC_RING_TAC
+and FAWSC_EXCESS = par_force FAWSC_EXCESS;;
 
 (* Lean: angle *)
-let FAWSC_ANGLE = prove
+let FAWSC_ANGLE = par_future (fun () ->
+ prove
  (`forall c s e. c977cc_normal c s /\ &4 * s <= c /\ &0 <= e /\
            c * e + (&2 / &5) * s pow 2 - (&1 - c) * (&1 - s) < &0
            ==> &977 / &1000 <= c /\ s < &21 / &100`,
@@ -79,10 +84,11 @@ let FAWSC_ANGLE = prove
   [REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
    FAWSC_PRODLT_TAC `&977 / &1000 - c` `&977 / &1000 + c` THEN NLIN_TAC ~deg2:false [];
    ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC);;
+  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC));;
 
 (* Lean: angular_margin (private) *)
-let FAWSC_ANGULAR_MARGIN = prove
+let FAWSC_ANGULAR_MARGIN = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s /\ &977 / &1000 <= c /\ s <= &21 / &100
          ==> &50 * c * (&1 - c) <= &11 * ((&1 - c) * (&1 - s) + (&2 / &5) * s)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN FAWSC_NORMAL_TAC THEN
@@ -98,13 +104,18 @@ let FAWSC_ANGULAR_MARGIN = prove
   REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
   FAWSC_PRODLT_TAC `&1 + c`
     `&50 * c * (&1 - c) - &11 * ((&1 - c) * (&1 - s) + (&2 / &5) * s)` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: upper_pn (private) *)
-let FAWSC_UPPER_PN = prove
+let FAWSC_UPPER_PN = par_future (fun () ->
+ prove
  (`forall c s u v a x y. &0 <= x * c + y * s /\ --x * s + y * c <= &0
      ==> ABT_upper c s u v a x y = (x * c + y * s) * (u + a) + (--x * s + y * c) * v`,
-  REPEAT STRIP_TAC THEN C981NP_FORM_TAC);;
+  REPEAT STRIP_TAC THEN C981NP_FORM_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let FAWSC_ANGLE = par_force FAWSC_ANGLE
+and FAWSC_ANGULAR_MARGIN = par_force FAWSC_ANGULAR_MARGIN
+and FAWSC_UPPER_PN = par_force FAWSC_UPPER_PN;;
 
 (* Lean: opposite_slope *)
 let FAWSC_OPPOSITE_SLOPE = prove

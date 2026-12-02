@@ -1,10 +1,10 @@
 (* ========================================================================= *)
-(* Parallelism cap.  Some proof steps run kernel computations on several     *)
-(* OCaml 5 domains (the HOL kernel is purely functional, so this does not    *)
-(* affect soundness or the theorems proved; it only changes the speed).      *)
-(* Each such step asks for n domains through sq_ndomains n, which caps n by  *)
-(* the environment variable SQ_DOMAINS (default: the number of cores OCaml   *)
-(* recommends, Domain.recommended_domain_count ()).                         *)
+(* Parallelism cap.  Some proof steps run on several OCaml 5 domains (see    *)
+(* shared/tools/par.ml; the HOL kernel is purely functional, so this does    *)
+(* not affect soundness or the theorems proved; it only changes the speed).  *)
+(* The number of domains is capped by the environment variable SQ_DOMAINS    *)
+(* (default: the number of cores OCaml recommends,                           *)
+(* Domain.recommended_domain_count ()); sq_ndomains n is min n cap.          *)
 (* ========================================================================= *)
 
 let sq_domain_cap =

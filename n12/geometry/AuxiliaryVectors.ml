@@ -20,204 +20,303 @@ needs "n12/geometry/CornerRoots.ml";;
 needs "n12/geometry/SharedLocalQueries.ml";;
 needs "n12/geometry/CP_CommonCases_OriginalOwners.ml";;
 
-let C977AV_FAM = `ccc977ri_family`;;
+let C977AV_FAM = par_future (fun () ->
+ `ccc977ri_family`);;
 
 (* ------------------------------------------------------------------------- *)
 (* The 48 pair queries (Lean pairQuery0 .. pairQuery47, pair_queries_checked) *)
 (* ------------------------------------------------------------------------- *)
 
 (* Lean: pairQuery0 (.four <true,true,false> fourDatum7) *)
-let C977AV_PAIR_QUERY0 = slq_new (12, 0, [0],
+let C977AV_PAIR_QUERY0 = par_future (fun () ->
+ slq_new (12, 0, [0],
   [(nlin_rat "3", nlin_rat "457/500"); (nlin_rat "1", nlin_rat "87/50")],
-  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery1 (.four <true,true,false> fourDatum9) *)
-let C977AV_PAIR_QUERY1 = slq_new (12, 0, [1],
+let C977AV_PAIR_QUERY1 = par_future (fun () ->
+ slq_new (12, 0, [1],
   [(nlin_rat "3", nlin_rat "457/500"); (nlin_rat "1", nlin_rat "113/50")],
-  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery2 (.four <true,true,false> fourDatum1) *)
-let C977AV_PAIR_QUERY2 = slq_new (12, 0, [2],
+let C977AV_PAIR_QUERY2 = par_future (fun () ->
+ slq_new (12, 0, [2],
   [(nlin_rat "3", nlin_rat "457/500"); (nlin_rat "8/5", nlin_rat "1")],
-  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery3 (.four <false,true,false> fourDatum10) *)
-let C977AV_PAIR_QUERY3 = slq_new (12, 0, [3],
+let C977AV_PAIR_QUERY3 = par_future (fun () ->
+ slq_new (12, 0, [3],
   [(nlin_rat "1543/500", nlin_rat "1"); (nlin_rat "8/5", nlin_rat "3")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery4 (.four <true,true,false> fourDatum5) *)
-let C977AV_PAIR_QUERY4 = slq_new (12, 0, [4],
+let C977AV_PAIR_QUERY4 = par_future (fun () ->
+ slq_new (12, 0, [4],
   [(nlin_rat "3", nlin_rat "457/500"); (nlin_rat "2", nlin_rat "87/50")],
-  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery5 (.four <false,true,false> fourDatum8) *)
-let C977AV_PAIR_QUERY5 = slq_new (12, 0, [5],
+let C977AV_PAIR_QUERY5 = par_future (fun () ->
+ slq_new (12, 0, [5],
   [(nlin_rat "1543/500", nlin_rat "1"); (nlin_rat "2", nlin_rat "113/50")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery6 (.four <false,true,false> fourDatum2) *)
-let C977AV_PAIR_QUERY6 = slq_new (12, 0, [7],
+let C977AV_PAIR_QUERY6 = par_future (fun () ->
+ slq_new (12, 0, [7],
   [(nlin_rat "1543/500", nlin_rat "1"); (nlin_rat "12/5", nlin_rat "3")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery7 (.four <false,true,false> fourDatum0) *)
-let C977AV_PAIR_QUERY7 = slq_new (12, 0, [9],
+let C977AV_PAIR_QUERY7 = par_future (fun () ->
+ slq_new (12, 0, [9],
   [(nlin_rat "1543/500", nlin_rat "1"); (nlin_rat "3", nlin_rat "113/50")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery8 (.four <true,true,false> fourDatum2) *)
-let C977AV_PAIR_QUERY8 = slq_new (12, 1, [0],
+let C977AV_PAIR_QUERY8 = par_future (fun () ->
+ slq_new (12, 1, [0],
   [(nlin_rat "3", nlin_rat "457/500"); (nlin_rat "1", nlin_rat "8/5")],
-  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery9 (.four <true,true,false> fourDatum10) *)
-let C977AV_PAIR_QUERY9 = slq_new (12, 1, [1],
+let C977AV_PAIR_QUERY9 = par_future (fun () ->
+ slq_new (12, 1, [1],
   [(nlin_rat "3", nlin_rat "457/500"); (nlin_rat "1", nlin_rat "12/5")],
-  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery10 (.four <true,true,false> fourDatum0) *)
-let C977AV_PAIR_QUERY10 = slq_new (12, 1, [2],
+let C977AV_PAIR_QUERY10 = par_future (fun () ->
+ slq_new (12, 1, [2],
   [(nlin_rat "3", nlin_rat "457/500"); (nlin_rat "87/50", nlin_rat "1")],
-  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery11 (.four <true,true,false> fourDatum8) *)
-let C977AV_PAIR_QUERY11 = slq_new (12, 1, [3],
+let C977AV_PAIR_QUERY11 = par_future (fun () ->
+ slq_new (12, 1, [3],
   [(nlin_rat "3", nlin_rat "457/500"); (nlin_rat "87/50", nlin_rat "2")],
-  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "2", nlin_rat "457/500"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery12 (.four <false,true,false> fourDatum9) *)
-let C977AV_PAIR_QUERY12 = slq_new (12, 1, [4],
+let C977AV_PAIR_QUERY12 = par_future (fun () ->
+ slq_new (12, 1, [4],
   [(nlin_rat "1543/500", nlin_rat "1"); (nlin_rat "87/50", nlin_rat "3")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery13 (.four <false,true,false> fourDatum5) *)
-let C977AV_PAIR_QUERY13 = slq_new (12, 1, [6],
+let C977AV_PAIR_QUERY13 = par_future (fun () ->
+ slq_new (12, 1, [6],
   [(nlin_rat "1543/500", nlin_rat "1"); (nlin_rat "113/50", nlin_rat "2")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery14 (.four <false,true,false> fourDatum7) *)
-let C977AV_PAIR_QUERY14 = slq_new (12, 1, [7],
+let C977AV_PAIR_QUERY14 = par_future (fun () ->
+ slq_new (12, 1, [7],
   [(nlin_rat "1543/500", nlin_rat "1"); (nlin_rat "113/50", nlin_rat "3")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery15 (.four <false,true,false> fourDatum1) *)
-let C977AV_PAIR_QUERY15 = slq_new (12, 1, [9],
+let C977AV_PAIR_QUERY15 = par_future (fun () ->
+ slq_new (12, 1, [9],
   [(nlin_rat "1543/500", nlin_rat "1"); (nlin_rat "3", nlin_rat "12/5")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "33/20")]));;
 (* Lean: pairQuery16 (.four <true,true,true> fourDatum9) *)
-let C977AV_PAIR_QUERY16 = slq_new (48, 0, [0],
+let C977AV_PAIR_QUERY16 = par_future (fun () ->
+ slq_new (48, 0, [0],
   [(nlin_rat "3", nlin_rat "1543/500"); (nlin_rat "1", nlin_rat "87/50")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery17 (.four <true,true,true> fourDatum7) *)
-let C977AV_PAIR_QUERY17 = slq_new (48, 0, [1],
+let C977AV_PAIR_QUERY17 = par_future (fun () ->
+ slq_new (48, 0, [1],
   [(nlin_rat "3", nlin_rat "1543/500"); (nlin_rat "1", nlin_rat "113/50")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery18 (.four <false,true,true> fourDatum10) *)
-let C977AV_PAIR_QUERY18 = slq_new (48, 0, [2],
+let C977AV_PAIR_QUERY18 = par_future (fun () ->
+ slq_new (48, 0, [2],
   [(nlin_rat "1543/500", nlin_rat "3"); (nlin_rat "8/5", nlin_rat "1")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery19 (.four <true,true,true> fourDatum1) *)
-let C977AV_PAIR_QUERY19 = slq_new (48, 0, [3],
+let C977AV_PAIR_QUERY19 = par_future (fun () ->
+ slq_new (48, 0, [3],
   [(nlin_rat "3", nlin_rat "1543/500"); (nlin_rat "8/5", nlin_rat "3")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery20 (.four <false,true,true> fourDatum8) *)
-let C977AV_PAIR_QUERY20 = slq_new (48, 0, [4],
+let C977AV_PAIR_QUERY20 = par_future (fun () ->
+ slq_new (48, 0, [4],
   [(nlin_rat "1543/500", nlin_rat "3"); (nlin_rat "2", nlin_rat "87/50")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery21 (.four <true,true,true> fourDatum5) *)
-let C977AV_PAIR_QUERY21 = slq_new (48, 0, [5],
+let C977AV_PAIR_QUERY21 = par_future (fun () ->
+ slq_new (48, 0, [5],
   [(nlin_rat "3", nlin_rat "1543/500"); (nlin_rat "2", nlin_rat "113/50")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery22 (.four <false,true,true> fourDatum2) *)
-let C977AV_PAIR_QUERY22 = slq_new (48, 0, [6],
+let C977AV_PAIR_QUERY22 = par_future (fun () ->
+ slq_new (48, 0, [6],
   [(nlin_rat "1543/500", nlin_rat "3"); (nlin_rat "12/5", nlin_rat "1")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery23 (.four <false,true,true> fourDatum0) *)
-let C977AV_PAIR_QUERY23 = slq_new (48, 0, [8],
+let C977AV_PAIR_QUERY23 = par_future (fun () ->
+ slq_new (48, 0, [8],
   [(nlin_rat "1543/500", nlin_rat "3"); (nlin_rat "3", nlin_rat "87/50")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery24 (.four <true,true,true> fourDatum10) *)
-let C977AV_PAIR_QUERY24 = slq_new (48, 1, [0],
+let C977AV_PAIR_QUERY24 = par_future (fun () ->
+ slq_new (48, 1, [0],
   [(nlin_rat "3", nlin_rat "1543/500"); (nlin_rat "1", nlin_rat "8/5")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery25 (.four <true,true,true> fourDatum2) *)
-let C977AV_PAIR_QUERY25 = slq_new (48, 1, [1],
+let C977AV_PAIR_QUERY25 = par_future (fun () ->
+ slq_new (48, 1, [1],
   [(nlin_rat "3", nlin_rat "1543/500"); (nlin_rat "1", nlin_rat "12/5")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery26 (.four <false,true,true> fourDatum9) *)
-let C977AV_PAIR_QUERY26 = slq_new (48, 1, [2],
+let C977AV_PAIR_QUERY26 = par_future (fun () ->
+ slq_new (48, 1, [2],
   [(nlin_rat "1543/500", nlin_rat "3"); (nlin_rat "87/50", nlin_rat "1")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery27 (.four <true,true,true> fourDatum8) *)
-let C977AV_PAIR_QUERY27 = slq_new (48, 1, [3],
+let C977AV_PAIR_QUERY27 = par_future (fun () ->
+ slq_new (48, 1, [3],
   [(nlin_rat "3", nlin_rat "1543/500"); (nlin_rat "87/50", nlin_rat "2")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery28 (.four <true,true,true> fourDatum0) *)
-let C977AV_PAIR_QUERY28 = slq_new (48, 1, [4],
+let C977AV_PAIR_QUERY28 = par_future (fun () ->
+ slq_new (48, 1, [4],
   [(nlin_rat "3", nlin_rat "1543/500"); (nlin_rat "87/50", nlin_rat "3")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery29 (.four <false,true,true> fourDatum7) *)
-let C977AV_PAIR_QUERY29 = slq_new (48, 1, [5],
+let C977AV_PAIR_QUERY29 = par_future (fun () ->
+ slq_new (48, 1, [5],
   [(nlin_rat "1543/500", nlin_rat "3"); (nlin_rat "113/50", nlin_rat "1")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery30 (.four <false,true,true> fourDatum5) *)
-let C977AV_PAIR_QUERY30 = slq_new (48, 1, [6],
+let C977AV_PAIR_QUERY30 = par_future (fun () ->
+ slq_new (48, 1, [6],
   [(nlin_rat "1543/500", nlin_rat "3"); (nlin_rat "113/50", nlin_rat "2")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery31 (.four <false,true,true> fourDatum1) *)
-let C977AV_PAIR_QUERY31 = slq_new (48, 1, [8],
+let C977AV_PAIR_QUERY31 = par_future (fun () ->
+ slq_new (48, 1, [8],
   [(nlin_rat "1543/500", nlin_rat "3"); (nlin_rat "3", nlin_rat "8/5")],
-  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]);;
+  [(nlin_rat "1543/500", nlin_rat "2"); (nlin_rat "47/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery32 (.four <false,false,true> fourDatum0) *)
-let C977AV_PAIR_QUERY32 = slq_new (192, 0, [0],
+let C977AV_PAIR_QUERY32 = par_future (fun () ->
+ slq_new (192, 0, [0],
   [(nlin_rat "457/500", nlin_rat "3"); (nlin_rat "1", nlin_rat "87/50")],
-  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery33 (.four <false,false,true> fourDatum2) *)
-let C977AV_PAIR_QUERY33 = slq_new (192, 0, [2],
+let C977AV_PAIR_QUERY33 = par_future (fun () ->
+ slq_new (192, 0, [2],
   [(nlin_rat "457/500", nlin_rat "3"); (nlin_rat "8/5", nlin_rat "1")],
-  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery34 (.four <false,false,true> fourDatum8) *)
-let C977AV_PAIR_QUERY34 = slq_new (192, 0, [4],
+let C977AV_PAIR_QUERY34 = par_future (fun () ->
+ slq_new (192, 0, [4],
   [(nlin_rat "457/500", nlin_rat "3"); (nlin_rat "2", nlin_rat "87/50")],
-  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery35 (.four <true,false,true> fourDatum5) *)
-let C977AV_PAIR_QUERY35 = slq_new (192, 0, [5],
+let C977AV_PAIR_QUERY35 = par_future (fun () ->
+ slq_new (192, 0, [5],
   [(nlin_rat "1", nlin_rat "1543/500"); (nlin_rat "2", nlin_rat "113/50")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery36 (.four <false,false,true> fourDatum10) *)
-let C977AV_PAIR_QUERY36 = slq_new (192, 0, [6],
+let C977AV_PAIR_QUERY36 = par_future (fun () ->
+ slq_new (192, 0, [6],
   [(nlin_rat "457/500", nlin_rat "3"); (nlin_rat "12/5", nlin_rat "1")],
-  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery37 (.four <true,false,true> fourDatum1) *)
-let C977AV_PAIR_QUERY37 = slq_new (192, 0, [7],
+let C977AV_PAIR_QUERY37 = par_future (fun () ->
+ slq_new (192, 0, [7],
   [(nlin_rat "1", nlin_rat "1543/500"); (nlin_rat "12/5", nlin_rat "3")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery38 (.four <true,false,true> fourDatum9) *)
-let C977AV_PAIR_QUERY38 = slq_new (192, 0, [8],
+let C977AV_PAIR_QUERY38 = par_future (fun () ->
+ slq_new (192, 0, [8],
   [(nlin_rat "1", nlin_rat "1543/500"); (nlin_rat "3", nlin_rat "87/50")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery39 (.four <true,false,true> fourDatum7) *)
-let C977AV_PAIR_QUERY39 = slq_new (192, 0, [9],
+let C977AV_PAIR_QUERY39 = par_future (fun () ->
+ slq_new (192, 0, [9],
   [(nlin_rat "1", nlin_rat "1543/500"); (nlin_rat "3", nlin_rat "113/50")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery40 (.four <false,false,true> fourDatum1) *)
-let C977AV_PAIR_QUERY40 = slq_new (192, 1, [0],
+let C977AV_PAIR_QUERY40 = par_future (fun () ->
+ slq_new (192, 1, [0],
   [(nlin_rat "457/500", nlin_rat "3"); (nlin_rat "1", nlin_rat "8/5")],
-  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery41 (.four <false,false,true> fourDatum7) *)
-let C977AV_PAIR_QUERY41 = slq_new (192, 1, [2],
+let C977AV_PAIR_QUERY41 = par_future (fun () ->
+ slq_new (192, 1, [2],
   [(nlin_rat "457/500", nlin_rat "3"); (nlin_rat "87/50", nlin_rat "1")],
-  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery42 (.four <false,false,true> fourDatum5) *)
-let C977AV_PAIR_QUERY42 = slq_new (192, 1, [3],
+let C977AV_PAIR_QUERY42 = par_future (fun () ->
+ slq_new (192, 1, [3],
   [(nlin_rat "457/500", nlin_rat "3"); (nlin_rat "87/50", nlin_rat "2")],
-  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery43 (.four <false,false,true> fourDatum9) *)
-let C977AV_PAIR_QUERY43 = slq_new (192, 1, [5],
+let C977AV_PAIR_QUERY43 = par_future (fun () ->
+ slq_new (192, 1, [5],
   [(nlin_rat "457/500", nlin_rat "3"); (nlin_rat "113/50", nlin_rat "1")],
-  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "457/500", nlin_rat "2"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery44 (.four <true,false,true> fourDatum8) *)
-let C977AV_PAIR_QUERY44 = slq_new (192, 1, [6],
+let C977AV_PAIR_QUERY44 = par_future (fun () ->
+ slq_new (192, 1, [6],
   [(nlin_rat "1", nlin_rat "1543/500"); (nlin_rat "113/50", nlin_rat "2")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery45 (.four <true,false,true> fourDatum0) *)
-let C977AV_PAIR_QUERY45 = slq_new (192, 1, [7],
+let C977AV_PAIR_QUERY45 = par_future (fun () ->
+ slq_new (192, 1, [7],
   [(nlin_rat "1", nlin_rat "1543/500"); (nlin_rat "113/50", nlin_rat "3")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery46 (.four <true,false,true> fourDatum10) *)
-let C977AV_PAIR_QUERY46 = slq_new (192, 1, [8],
+let C977AV_PAIR_QUERY46 = par_future (fun () ->
+ slq_new (192, 1, [8],
   [(nlin_rat "1", nlin_rat "1543/500"); (nlin_rat "3", nlin_rat "8/5")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]));;
 (* Lean: pairQuery47 (.four <true,false,true> fourDatum2) *)
-let C977AV_PAIR_QUERY47 = slq_new (192, 1, [9],
+let C977AV_PAIR_QUERY47 = par_future (fun () ->
+ slq_new (192, 1, [9],
   [(nlin_rat "1", nlin_rat "1543/500"); (nlin_rat "3", nlin_rat "12/5")],
-  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]);;
+  [(nlin_rat "2", nlin_rat "1543/500"); (nlin_rat "33/20", nlin_rat "47/20")]));;
+(* the 49 computations above are independent and run in parallel (par.ml) *)
+let C977AV_FAM = par_force C977AV_FAM
+and C977AV_PAIR_QUERY0 = par_force C977AV_PAIR_QUERY0
+and C977AV_PAIR_QUERY1 = par_force C977AV_PAIR_QUERY1
+and C977AV_PAIR_QUERY2 = par_force C977AV_PAIR_QUERY2
+and C977AV_PAIR_QUERY3 = par_force C977AV_PAIR_QUERY3
+and C977AV_PAIR_QUERY4 = par_force C977AV_PAIR_QUERY4
+and C977AV_PAIR_QUERY5 = par_force C977AV_PAIR_QUERY5
+and C977AV_PAIR_QUERY6 = par_force C977AV_PAIR_QUERY6
+and C977AV_PAIR_QUERY7 = par_force C977AV_PAIR_QUERY7
+and C977AV_PAIR_QUERY8 = par_force C977AV_PAIR_QUERY8
+and C977AV_PAIR_QUERY9 = par_force C977AV_PAIR_QUERY9
+and C977AV_PAIR_QUERY10 = par_force C977AV_PAIR_QUERY10
+and C977AV_PAIR_QUERY11 = par_force C977AV_PAIR_QUERY11
+and C977AV_PAIR_QUERY12 = par_force C977AV_PAIR_QUERY12
+and C977AV_PAIR_QUERY13 = par_force C977AV_PAIR_QUERY13
+and C977AV_PAIR_QUERY14 = par_force C977AV_PAIR_QUERY14
+and C977AV_PAIR_QUERY15 = par_force C977AV_PAIR_QUERY15
+and C977AV_PAIR_QUERY16 = par_force C977AV_PAIR_QUERY16
+and C977AV_PAIR_QUERY17 = par_force C977AV_PAIR_QUERY17
+and C977AV_PAIR_QUERY18 = par_force C977AV_PAIR_QUERY18
+and C977AV_PAIR_QUERY19 = par_force C977AV_PAIR_QUERY19
+and C977AV_PAIR_QUERY20 = par_force C977AV_PAIR_QUERY20
+and C977AV_PAIR_QUERY21 = par_force C977AV_PAIR_QUERY21
+and C977AV_PAIR_QUERY22 = par_force C977AV_PAIR_QUERY22
+and C977AV_PAIR_QUERY23 = par_force C977AV_PAIR_QUERY23
+and C977AV_PAIR_QUERY24 = par_force C977AV_PAIR_QUERY24
+and C977AV_PAIR_QUERY25 = par_force C977AV_PAIR_QUERY25
+and C977AV_PAIR_QUERY26 = par_force C977AV_PAIR_QUERY26
+and C977AV_PAIR_QUERY27 = par_force C977AV_PAIR_QUERY27
+and C977AV_PAIR_QUERY28 = par_force C977AV_PAIR_QUERY28
+and C977AV_PAIR_QUERY29 = par_force C977AV_PAIR_QUERY29
+and C977AV_PAIR_QUERY30 = par_force C977AV_PAIR_QUERY30
+and C977AV_PAIR_QUERY31 = par_force C977AV_PAIR_QUERY31
+and C977AV_PAIR_QUERY32 = par_force C977AV_PAIR_QUERY32
+and C977AV_PAIR_QUERY33 = par_force C977AV_PAIR_QUERY33
+and C977AV_PAIR_QUERY34 = par_force C977AV_PAIR_QUERY34
+and C977AV_PAIR_QUERY35 = par_force C977AV_PAIR_QUERY35
+and C977AV_PAIR_QUERY36 = par_force C977AV_PAIR_QUERY36
+and C977AV_PAIR_QUERY37 = par_force C977AV_PAIR_QUERY37
+and C977AV_PAIR_QUERY38 = par_force C977AV_PAIR_QUERY38
+and C977AV_PAIR_QUERY39 = par_force C977AV_PAIR_QUERY39
+and C977AV_PAIR_QUERY40 = par_force C977AV_PAIR_QUERY40
+and C977AV_PAIR_QUERY41 = par_force C977AV_PAIR_QUERY41
+and C977AV_PAIR_QUERY42 = par_force C977AV_PAIR_QUERY42
+and C977AV_PAIR_QUERY43 = par_force C977AV_PAIR_QUERY43
+and C977AV_PAIR_QUERY44 = par_force C977AV_PAIR_QUERY44
+and C977AV_PAIR_QUERY45 = par_force C977AV_PAIR_QUERY45
+and C977AV_PAIR_QUERY46 = par_force C977AV_PAIR_QUERY46
+and C977AV_PAIR_QUERY47 = par_force C977AV_PAIR_QUERY47;;
 
 (* ------------------------------------------------------------------------- *)
 (* Generic enumeration of disjoint vectors (Lean enumerateVectors etc.).     *)
@@ -244,23 +343,31 @@ let c977av_count = new_recursive_definition list_RECURSION
   (c977av_count (CONS d ds) used =
      c977av_lsum (MAP (\m. if DISJOINT m used then c977av_count ds (used UNION m) else 0) d))`;;
 
-let C977AV_MEM_FLATMAP = prove
+let C977AV_MEM_FLATMAP = par_future (fun () ->
+ prove
  (`forall (f:A->(B)list) l x. MEM x (c977av_flatmap f l) <=> exists y. MEM y l /\ MEM x (f y)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[c977av_flatmap; MEM; MEM_APPEND] THEN
-  MESON_TAC[]);;
+  MESON_TAC[]));;
 
-let C977AV_LENGTH_FLATMAP = prove
+let C977AV_LENGTH_FLATMAP = par_future (fun () ->
+ prove
  (`forall (f:A->(B)list) l. LENGTH (c977av_flatmap f l) = c977av_lsum (MAP (\x. LENGTH (f x)) l)`,
-  GEN_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[c977av_flatmap; c977av_lsum; MAP; LENGTH; LENGTH_APPEND]);;
+  GEN_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[c977av_flatmap; c977av_lsum; MAP; LENGTH; LENGTH_APPEND]));;
 
-let C977AV_PAIRWISE_APPEND = prove
+let C977AV_PAIRWISE_APPEND = par_future (fun () ->
+ prove
  (`forall (R:A->A->bool) l m. PAIRWISE R (APPEND l m) <=>
       PAIRWISE R l /\ PAIRWISE R m /\ (forall x y. MEM x l /\ MEM y m ==> R x y)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[APPEND; PAIRWISE; MEM; ALL_APPEND] THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977AV_MEM_FLATMAP = par_force C977AV_MEM_FLATMAP
+and C977AV_LENGTH_FLATMAP = par_force C977AV_LENGTH_FLATMAP
+and C977AV_PAIRWISE_APPEND = par_force C977AV_PAIRWISE_APPEND;;
 
 (* Lean: actual_owners_mem_enumerateVectors *)
-let C977AV_ACTUAL_OWNERS_MEM_ENUMERATEVECTORS = prove
+let C977AV_ACTUAL_OWNERS_MEM_ENUMERATEVECTORS = par_future (fun () ->
+ prove
  (`forall (ds:((A->bool)list)list) owners used.
      ALL2 (\m d. MEM m d) owners ds /\ (forall m. MEM m owners ==> DISJOINT m used) /\
      PAIRWISE DISJOINT owners
@@ -278,17 +385,19 @@ let C977AV_ACTUAL_OWNERS_MEM_ENUMERATEVECTORS = prove
   ONCE_REWRITE_TAC[DISJOINT_SYM] THEN REWRITE_TAC[DISJOINT_UNION] THEN CONJ_TAC THENL
    [ONCE_REWRITE_TAC[DISJOINT_SYM] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
     UNDISCH_TAC `ALL (DISJOINT (h':A->bool)) t'` THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-    DISCH_THEN(MP_TAC o SPEC `n:A->bool`) THEN ASM_REWRITE_TAC[]]);;
+    DISCH_THEN(MP_TAC o SPEC `n:A->bool`) THEN ASM_REWRITE_TAC[]]));;
 
 (* Lean: enumerateVectors_length *)
-let C977AV_ENUMERATEVECTORS_LENGTH = prove
+let C977AV_ENUMERATEVECTORS_LENGTH = par_future (fun () ->
+ prove
  (`forall (ds:((A->bool)list)list) used. LENGTH (c977av_enum ds used) = c977av_count ds used`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[c977av_enum; c977av_count; LENGTH; ONE] THEN
   REWRITE_TAC[C977AV_LENGTH_FLATMAP] THEN GEN_TAC THEN AP_TERM_TAC THEN
   MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM] THEN REPEAT STRIP_TAC THEN BETA_TAC THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[LENGTH_MAP; LENGTH]);;
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[LENGTH_MAP; LENGTH]));;
 
-let C977AV_FLATMAP_NODUP = prove
+let C977AV_FLATMAP_NODUP = par_future (fun () ->
+ prove
  (`forall (f:A->(B)list) l.
      PAIRWISE (\x y. ~(x = y)) l /\ (forall x. MEM x l ==> PAIRWISE (\u v. ~(u = v)) (f x)) /\
      (forall x y u v. MEM x l /\ MEM y l /\ ~(x = y) /\ MEM u (f x) /\ MEM v (f y) ==> ~(u = v))
@@ -297,10 +406,15 @@ let C977AV_FLATMAP_NODUP = prove
   REWRITE_TAC[MEM; C977AV_MEM_FLATMAP] THEN STRIP_TAC THEN REPEAT CONJ_TAC THENL
    [FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
-    UNDISCH_TAC `ALL (\y. ~((h:A) = y)) t` THEN REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[]]);;
+    UNDISCH_TAC `ALL (\y. ~((h:A) = y)) t` THEN REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[]]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977AV_ACTUAL_OWNERS_MEM_ENUMERATEVECTORS = par_force C977AV_ACTUAL_OWNERS_MEM_ENUMERATEVECTORS
+and C977AV_ENUMERATEVECTORS_LENGTH = par_force C977AV_ENUMERATEVECTORS_LENGTH
+and C977AV_FLATMAP_NODUP = par_force C977AV_FLATMAP_NODUP;;
 
 (* Lean: enumerateVectors_nodup *)
-let C977AV_ENUMERATEVECTORS_NODUP = prove
+let C977AV_ENUMERATEVECTORS_NODUP = par_future (fun () ->
+ prove
  (`forall (ds:((A->bool)list)list) used.
      ALL (\d. PAIRWISE (\x y. ~(x = y)) d) ds ==> PAIRWISE (\x y. ~(x = y)) (c977av_enum ds used)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[c977av_enum; PAIRWISE; ALL] THEN
@@ -310,26 +424,32 @@ let C977AV_ENUMERATEVECTORS_NODUP = prove
     REWRITE_TAC[PAIRWISE_MAP; CONS_11] THEN ASM_SIMP_TAC[];
     REPEAT GEN_TAC THEN BETA_TAC THEN
     REPEAT(COND_CASES_TAC THEN REWRITE_TAC[MEM]) THEN
-    REWRITE_TAC[MEM_MAP] THEN STRIP_TAC THEN ASM_REWRITE_TAC[CONS_11]]);;
+    REWRITE_TAC[MEM_MAP] THEN STRIP_TAC THEN ASM_REWRITE_TAC[CONS_11]]));;
 
 (* ALL2 and PAIRWISE from indexwise facts *)
-let C977AV_ALL2_EL = prove
+let C977AV_ALL2_EL = par_future (fun () ->
+ prove
  (`forall (P:A->B->bool) l1 l2. LENGTH l1 = LENGTH l2 /\ (forall i. i < LENGTH l1 ==> P (EL i l1) (EL i l2))
      ==> ALL2 P l1 l2`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[ALL2; LENGTH; NOT_SUC; SUC_INJ] THEN STRIP_TAC THEN CONJ_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `0`) THEN REWRITE_TAC[EL; HD; LT_0];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-    FIRST_X_ASSUM(MP_TAC o SPEC `SUC i`) THEN ASM_REWRITE_TAC[EL; TL; LT_SUC]]);;
+    FIRST_X_ASSUM(MP_TAC o SPEC `SUC i`) THEN ASM_REWRITE_TAC[EL; TL; LT_SUC]]));;
 
-let C977AV_PAIRWISE_EL = prove
+let C977AV_PAIRWISE_EL = par_future (fun () ->
+ prove
  (`forall (R:A->A->bool) l. (forall i j. i < LENGTH l /\ j < LENGTH l /\ i < j ==> R (EL i l) (EL j l))
      ==> PAIRWISE R l`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[PAIRWISE; LENGTH] THEN DISCH_TAC THEN CONJ_TAC THENL
    [REWRITE_TAC[GSYM ALL_MEM; MEM_EXISTS_EL] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`0`; `SUC i`]) THEN ASM_REWRITE_TAC[EL; HD; TL; LT_SUC; LT_0];
     FIRST_X_ASSUM MATCH_MP_TAC THEN REPEAT STRIP_TAC THEN
-    FIRST_X_ASSUM(MP_TAC o SPECL [`SUC i`; `SUC j`]) THEN ASM_REWRITE_TAC[EL; TL; LT_SUC]]);;
+    FIRST_X_ASSUM(MP_TAC o SPECL [`SUC i`; `SUC j`]) THEN ASM_REWRITE_TAC[EL; TL; LT_SUC]]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977AV_ENUMERATEVECTORS_NODUP = par_force C977AV_ENUMERATEVECTORS_NODUP
+and C977AV_ALL2_EL = par_force C977AV_ALL2_EL
+and C977AV_PAIRWISE_EL = par_force C977AV_PAIRWISE_EL;;
 
 (* ------------------------------------------------------------------------- *)
 (* Pair single and combined domains.                                         *)
@@ -346,13 +466,14 @@ let c977av_psa = new_definition
     else if i = 1 then [{}; {7}; {9}]
     else if k = 0 then [{}; {1}; {3}] else [{}; {1}; {4}]`;;
 
-let C977AV_PSA = Array.init 3 (fun i -> Array.init 2 (fun k ->
+let C977AV_PSA = par_future (fun () ->
+ Array.init 3 (fun i -> Array.init 2 (fun k ->
   (REWRITE_CONV[c977av_psa] THENC NUM_REDUCE_CONV THENC REWRITE_CONV[])
-    (list_mk_comb(`c977av_psa`, [mk_small_numeral i; mk_small_numeral k]))));;
+    (list_mk_comb(`c977av_psa`, [mk_small_numeral i; mk_small_numeral k])))));;
 
 (* |- !k. k < n <=> k = n-1 \/ ... \/ k = 0, by the LT recursion (no arithmetic case explosion) *)
-let C977AV_LT_CASES =
-  let tbl = Hashtbl.create 20 in
+let C977AV_LT_CASES = par_future (fun () ->
+ let tbl = Hashtbl.create 20 in
   fun n ->
     try Hashtbl.find tbl n with Not_found ->
     let k = `k:num` in
@@ -363,7 +484,10 @@ let C977AV_LT_CASES =
       let th3 = TRANS th1 th2 in
       CONV_RULE (RAND_CONV (RAND_CONV (K (go (m - 1))))) th3 in
     let th = GEN k (REWRITE_RULE[] (go n)) in
-    Hashtbl.add tbl n th; th;;
+    Hashtbl.add tbl n th; th);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977AV_PSA = par_force C977AV_PSA
+and C977AV_LT_CASES = par_force C977AV_LT_CASES;;
 
 (* case split on a bounded index v < n (an assumption) *)
 let C977AV_ENUM_TAC v n =
@@ -376,12 +500,14 @@ let C977AV_IK_TAC =
   C977AV_ENUM_TAC `i:num` 3 THEN C977AV_ENUM_TAC `k:num` 2;;
 
 (* Lean: pair_empty_allowed *)
-let C977AV_PAIR_EMPTY_ALLOWED = prove
+let C977AV_PAIR_EMPTY_ALLOWED = par_future (fun () ->
+ prove
  (`forall i k. i < 3 /\ k < 2 ==> MEM {} (c977av_psa i k)`,
   C977AV_IK_TAC THEN REWRITE_TAC(List.concat (map Array.to_list (Array.to_list C977AV_PSA))) THEN
-  REWRITE_TAC[MEM]);;
+  REWRITE_TAC[MEM]));;
 
-let C977AV_PAIR_QUERY_TBL = Array.of_list
+let C977AV_PAIR_QUERY_TBL = par_future (fun () ->
+ Array.of_list
   [C977AV_PAIR_QUERY0; C977AV_PAIR_QUERY1; C977AV_PAIR_QUERY2; C977AV_PAIR_QUERY3; C977AV_PAIR_QUERY4;
    C977AV_PAIR_QUERY5; C977AV_PAIR_QUERY6; C977AV_PAIR_QUERY7; C977AV_PAIR_QUERY8; C977AV_PAIR_QUERY9;
    C977AV_PAIR_QUERY10; C977AV_PAIR_QUERY11; C977AV_PAIR_QUERY12; C977AV_PAIR_QUERY13; C977AV_PAIR_QUERY14;
@@ -391,7 +517,10 @@ let C977AV_PAIR_QUERY_TBL = Array.of_list
    C977AV_PAIR_QUERY30; C977AV_PAIR_QUERY31; C977AV_PAIR_QUERY32; C977AV_PAIR_QUERY33; C977AV_PAIR_QUERY34;
    C977AV_PAIR_QUERY35; C977AV_PAIR_QUERY36; C977AV_PAIR_QUERY37; C977AV_PAIR_QUERY38; C977AV_PAIR_QUERY39;
    C977AV_PAIR_QUERY40; C977AV_PAIR_QUERY41; C977AV_PAIR_QUERY42; C977AV_PAIR_QUERY43; C977AV_PAIR_QUERY44;
-   C977AV_PAIR_QUERY45; C977AV_PAIR_QUERY46; C977AV_PAIR_QUERY47];;
+   C977AV_PAIR_QUERY45; C977AV_PAIR_QUERY46; C977AV_PAIR_QUERY47]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977AV_PAIR_EMPTY_ALLOWED = par_force C977AV_PAIR_EMPTY_ALLOWED
+and C977AV_PAIR_QUERY_TBL = par_force C977AV_PAIR_QUERY_TBL;;
 
 (* the query of pairQueries i k refuting the singleton {j} *)
 let c977av_pair_query i k j =
@@ -425,29 +554,36 @@ let C977AV_COVER_INSTS =
 
 (* Lean: pair_singleton_cover  (a checked query of pairQueries i k with mask pairCode i, kind k and
    owned {j} is given by its soundness statement) *)
-let C977AV_PAIR_SINGLETON_COVER = prove
+let C977AV_PAIR_SINGLETON_COVER = par_future (fun () ->
+ prove
  (mk_forall(`i:num`, mk_forall(`k:num`, mk_forall(`j:num`,
     mk_imp(`i < 3 /\ k < 2 /\ j < 10`, C977AV_COVER_BODY)))),
   REPEAT GEN_TAC THEN DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
   C977AV_ENUM_TAC `i:num` 3 THEN C977AV_ENUM_TAC `k:num` 2 THEN C977AV_ENUM_TAC `j:num` 10 THEN
-  FIRST (map ACCEPT_TAC C977AV_COVER_INSTS));;
+  FIRST (map ACCEPT_TAC C977AV_COVER_INSTS)));;
 
 (* Lean: pair_budget_identity *)
-let C977AV_PAIR_BUDGET_IDENTITY = prove
+let C977AV_PAIR_BUDGET_IDENTITY = par_future (fun () ->
+ prove
  (`forall i k. i < 3 /\ k < 2 ==> EL i c977av_pair_code IN auxex k /\ CARD (ccc977ri_family INTER auxex k) = 3`,
   C977AV_IK_TAC THEN REWRITE_TAC(Array.to_list C977AV_PAIR_CODE_EL) THEN
   REWRITE_TAC[card_exempt C977AV_FAM 0; card_exempt C977AV_FAM 1] THEN
-  CONV_TAC AUXEX_CONV);;
+  CONV_TAC AUXEX_CONV));;
 
 (* the six budget half domains (Lean pair_single_actual at literal i, k) *)
-let C977AV_PAIR_HDOM = Array.init 3 (fun i -> Array.init 2 (fun k ->
+let C977AV_PAIR_HDOM = par_future (fun () ->
+ Array.init 3 (fun i -> Array.init 2 (fun k ->
   let m = List.nth [12; 48; 192] i in
   let al = map (fun t -> try map dest_small_numeral (dest_setenum t) with Failure _ -> [])
              (dest_list (rhs (concl C977AV_PSA.(i).(k)))) in
   let th = pk_budget_hdom C977AV_FAM m k al in
   let psa = C977AV_PSA.(i).(k) in
   if rand (concl th) <> rhs (concl psa) then failwith "C977AV_PAIR_HDOM: list" else
-  EQ_MP (AP_TERM (rator (concl th)) (SYM psa)) th));;
+  EQ_MP (AP_TERM (rator (concl th)) (SYM psa)) th)));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977AV_PAIR_SINGLETON_COVER = par_force C977AV_PAIR_SINGLETON_COVER
+and C977AV_PAIR_BUDGET_IDENTITY = par_force C977AV_PAIR_BUDGET_IDENTITY
+and C977AV_PAIR_HDOM = par_force C977AV_PAIR_HDOM;;
 
 (* Lean: pair_single_actual *)
 let C977AV_PAIR_SINGLE_ACTUAL = prove
@@ -492,22 +628,34 @@ let C977AV_PCA = Array.init 3 (fun i ->
 (* Lean: auxiliaryCode *)
 let c977av_code = new_definition
  `c977av_code = [1; 2; 12; 48; 192; 256; 512; 2048; 4096; 8192; 16384; 32768]`;;
-let C977AV_CODE_EL = el_lookups c977av_code;;
-let C977AV_CODE_LIST = oo_list_facts C977AV_FAM (rand (concl c977av_code));;
-let C977AV_CODE_LENGTH = (REWRITE_CONV[c977av_code; LENGTH] THENC NUM_REDUCE_CONV) `LENGTH c977av_code`;;
+let C977AV_CODE_EL = par_future (fun () ->
+ el_lookups c977av_code);;
+let C977AV_CODE_LIST = par_future (fun () ->
+ oo_list_facts C977AV_FAM (rand (concl c977av_code)));;
+let C977AV_CODE_LENGTH = par_future (fun () ->
+ (REWRITE_CONV[c977av_code; LENGTH] THENC NUM_REDUCE_CONV) `LENGTH c977av_code`);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977AV_CODE_EL = par_force C977AV_CODE_EL
+and C977AV_CODE_LIST = par_force C977AV_CODE_LIST
+and C977AV_CODE_LENGTH = par_force C977AV_CODE_LENGTH;;
 
 (* Lean: auxiliary_code_mem *)
-let C977AV_AUXILIARY_CODE_MEM = prove
+let C977AV_AUXILIARY_CODE_MEM = par_future (fun () ->
+ prove
  (`forall i. i < 12 ==> EL i c977av_code IN ccc977ri_family`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC OO_LIST_MEMBER THEN
-  REWRITE_TAC[C977AV_CODE_LENGTH; c977av_code] THEN ASM_REWRITE_TAC[fst C977AV_CODE_LIST]);;
+  REWRITE_TAC[C977AV_CODE_LENGTH; c977av_code] THEN ASM_REWRITE_TAC[fst C977AV_CODE_LIST]));;
 
 (* Lean: auxiliary_code_injective *)
-let C977AV_AUXILIARY_CODE_INJECTIVE = prove
+let C977AV_AUXILIARY_CODE_INJECTIVE = par_future (fun () ->
+ prove
  (`forall i j. i < 12 /\ j < 12 /\ EL i c977av_code = EL j c977av_code ==> i = j`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC PAIRWISE_DISTINCT_EL THEN
   EXISTS_TAC `c977av_code` THEN ASM_REWRITE_TAC[C977AV_CODE_LENGTH] THEN
-  REWRITE_TAC[c977av_code; snd C977AV_CODE_LIST]);;
+  REWRITE_TAC[c977av_code; snd C977AV_CODE_LIST]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977AV_AUXILIARY_CODE_MEM = par_force C977AV_AUXILIARY_CODE_MEM
+and C977AV_AUXILIARY_CODE_INJECTIVE = par_force C977AV_AUXILIARY_CODE_INJECTIVE;;
 
 (* Lean: orderedOwner *)
 let c977av_ordered_owner = new_definition
@@ -538,7 +686,8 @@ let C977AV_ORDERED_OWNER_INJECTIVE = prove
   ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
 
 (* Lean: ordered_owner_bijective  (Function.Bijective on Fin 12) *)
-let C977AV_ORDERED_OWNER_BIJECTIVE = prove
+let C977AV_ORDERED_OWNER_BIJECTIVE = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc977ri_family
      ==> (forall i j. i < 12 /\ j < 12 /\ c977av_ordered_owner c1 c2 a b l i = c977av_ordered_owner c1 c2 a b l j
                 ==> i = j) /\
@@ -553,13 +702,17 @@ let C977AV_ORDERED_OWNER_BIJECTIVE = prove
       ANTS_TAC THENL
        [REWRITE_TAC[FINITE_NUMSEG_LT; IN_ELIM_THM] THEN ASM_MESON_TAC[];
         DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[CARD_NUMSEG_LT]]];
-    REWRITE_TAC[EXTENSION; IN_IMAGE; IN_ELIM_THM] THEN MESON_TAC[]]);;
+    REWRITE_TAC[EXTENSION; IN_IMAGE; IN_ELIM_THM] THEN MESON_TAC[]]));;
 
 (* ------------------------------------------------------------------------- *)
 (* The saved necessary domains (Lean auxiliaryDomain).                       *)
 (* ------------------------------------------------------------------------- *)
 
-let C977AV_SPEC_N = [1; 3; -1; -1; -1; 6; 8; 13; 17; 19; 21; 24];;
+let C977AV_SPEC_N = par_future (fun () ->
+ [1; 3; -1; -1; -1; 6; 8; 13; 17; 19; 21; 24]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977AV_ORDERED_OWNER_BIJECTIVE = par_force C977AV_ORDERED_OWNER_BIJECTIVE
+and C977AV_SPEC_N = par_force C977AV_SPEC_N;;
 let C977AV_SPEC_CDOM = Array.of_list (map (fun n ->
   if n < 0 then TRUTH else pk_combined C977AV_FAM n) C977AV_SPEC_N);;
 
@@ -680,18 +833,22 @@ let c977av_step_check = new_definition
         ==> MEM m (EL i next)`;;
 
 (* literal forms |- EL i (stage s) = [literal sets] *)
-let C977AV_LIT = Array.init 5 (fun s -> Array.init 12 (fun i ->
+let C977AV_LIT = par_future (fun () ->
+ Array.init 5 (fun s -> Array.init 12 (fun i ->
   if s = 0 then
     let th = C977AV_AUX_DOMAIN_EL.(i) in
     if List.nth C977AV_SPEC_N i < 0 then TRANS th C977AV_PCA.(i - 2) else th
-  else (el_lookups (List.nth [c977av_prune1; c977av_prune2; c977av_prune3; c977av_prune4] (s - 1))).(i)));;
+  else (el_lookups (List.nth [c977av_prune1; c977av_prune2; c977av_prune3; c977av_prune4] (s - 1))).(i))));;
 
 let c977av_sets th = map numset_of (dest_list (rhs (concl th)));;
 let c977av_disjoint x y = not (exists (fun a -> List.mem a y) x);;
 
-let C977AV_DISJ_CONV =
-  REWRITE_CONV[DISJOINT_INSERT; DISJOINT_EMPTY; IN_INSERT; NOT_IN_EMPTY] THENC NUM_REDUCE_CONV THENC
-  REWRITE_CONV[];;
+let C977AV_DISJ_CONV = par_future (fun () ->
+ REWRITE_CONV[DISJOINT_INSERT; DISJOINT_EMPTY; IN_INSERT; NOT_IN_EMPTY] THENC NUM_REDUCE_CONV THENC
+  REWRITE_CONV[]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977AV_LIT = par_force C977AV_LIT
+and C977AV_DISJ_CONV = par_force C977AV_DISJ_CONV;;
 
 (* one pruning round for owner i:  |- c977av_step_check OLD NEXT i  (OLD, NEXT the stage constants) *)
 let c977av_step_thm s i =
@@ -718,15 +875,17 @@ let c977av_step_thm s i =
 let C977AV_STEP = Array.init 4 (fun s -> Array.init 12 (fun i -> c977av_step_thm s i));;
 
 (* Lean: pruning_step_checked *)
-let C977AV_PRUNING_STEP_CHECKED = prove
+let C977AV_PRUNING_STEP_CHECKED = par_future (fun () ->
+ prove
  (`forall s i. s < 4 /\ i < 12 ==> c977av_step_check (c977av_stage s) (c977av_stage (s + 1)) i`,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN ASSUME_TAC) THEN
   C977AV_ENUM_TAC `s:num` 4 THEN C977AV_ENUM_TAC `i:num` 12 THEN CONV_TAC NUM_REDUCE_CONV THEN
   REWRITE_TAC(Array.to_list C977AV_STAGE) THEN
-  FIRST (map ACCEPT_TAC (List.concat (map Array.to_list (Array.to_list C977AV_STEP)))));;
+  FIRST (map ACCEPT_TAC (List.concat (map Array.to_list (Array.to_list C977AV_STEP))))));;
 
 (* Lean: actual_pruning_step *)
-let C977AV_ACTUAL_PRUNING_STEP = prove
+let C977AV_ACTUAL_PRUNING_STEP = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l old next. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc977ri_family /\
      (forall i. i < 12 ==> c977av_step_check old next i) /\
      (forall i. i < 12 ==> MEM (ooaux c1 c2 a b l (EL i c977av_code)) (EL i old))
@@ -737,7 +896,10 @@ let C977AV_ACTUAL_PRUNING_STEP = prove
   X_GEN_TAC `j:num` THEN STRIP_TAC THEN
   EXISTS_TAC `ooaux c1 c2 a b l (EL j c977av_code)` THEN ASM_SIMP_TAC[] THEN
   MATCH_MP_TAC OO_AUX_DISJOINT THEN EXISTS_TAC `ccc977ri_family` THEN
-  ASM_SIMP_TAC[C977AV_AUXILIARY_CODE_MEM] THEN ASM_MESON_TAC[C977AV_AUXILIARY_CODE_INJECTIVE]);;
+  ASM_SIMP_TAC[C977AV_AUXILIARY_CODE_MEM] THEN ASM_MESON_TAC[C977AV_AUXILIARY_CODE_INJECTIVE]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977AV_PRUNING_STEP_CHECKED = par_force C977AV_PRUNING_STEP_CHECKED
+and C977AV_ACTUAL_PRUNING_STEP = par_force C977AV_ACTUAL_PRUNING_STEP;;
 
 (* Lean: pruned_auxiliary_domain_actual *)
 let C977AV_PRUNED_AUXILIARY_DOMAIN_ACTUAL = prove
@@ -790,16 +952,21 @@ let C977AV_AUXILIARY_VECTOR_COUNT = prove
   REWRITE_TAC[C977AV_VECTORS_EXPLICIT; LENGTH] THEN CONV_TAC NUM_REDUCE_CONV);;
 
 (* the recursive count agrees (Lean's proof route through enumerateVectors_length) *)
-let C977AV_COUNT_VECTORS = prove
+let C977AV_COUNT_VECTORS = par_future (fun () ->
+ prove
  (`c977av_count c977av_domains {} = 57`,
-  REWRITE_TAC[GSYM C977AV_ENUMERATEVECTORS_LENGTH; GSYM c977av_vectors; C977AV_AUXILIARY_VECTOR_COUNT]);;
+  REWRITE_TAC[GSYM C977AV_ENUMERATEVECTORS_LENGTH; GSYM c977av_vectors; C977AV_AUXILIARY_VECTOR_COUNT]));;
 
 (* Lean: auxiliary_vectors_distinct *)
-let C977AV_AUXILIARY_VECTORS_DISTINCT = prove
+let C977AV_AUXILIARY_VECTORS_DISTINCT = par_future (fun () ->
+ prove
  (`PAIRWISE (\x y. ~(x = y)) c977av_vectors`,
   REWRITE_TAC[c977av_vectors] THEN MATCH_MP_TAC C977AV_ENUMERATEVECTORS_NODUP THEN
   REWRITE_TAC[c977av_domains; c977av_prune4; ALL; PAIRWISE] THEN
-  CONV_TAC(DEPTH_CONV BETA_CONV) THEN CONV_TAC(ONCE_DEPTH_CONV setlit_eq_dconv) THEN REWRITE_TAC[]);;
+  CONV_TAC(DEPTH_CONV BETA_CONV) THEN CONV_TAC(ONCE_DEPTH_CONV setlit_eq_dconv) THEN REWRITE_TAC[]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977AV_COUNT_VECTORS = par_force C977AV_COUNT_VECTORS
+and C977AV_AUXILIARY_VECTORS_DISTINCT = par_force C977AV_AUXILIARY_VECTORS_DISTINCT;;
 
 (* Lean: actualAuxiliaryVector *)
 let c977av_actual = new_definition
@@ -807,15 +974,20 @@ let c977av_actual = new_definition
     MAP (\m. ooaux c1 c2 a b l m) c977av_code`;;
 
 (* Lean: actual_auxiliary_slot *)
-let C977AV_ACTUAL_AUXILIARY_SLOT = prove
+let C977AV_ACTUAL_AUXILIARY_SLOT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l i. i < 12 ==> EL i (c977av_actual c1 c2 a b l) = ooaux c1 c2 a b l (EL i c977av_code)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[c977av_actual] THEN
   W(MP_TAC o PART_MATCH (lhand o rand) EL_MAP o lhand o snd) THEN
-  ASM_REWRITE_TAC[C977AV_CODE_LENGTH] THEN DISCH_THEN SUBST1_TAC THEN BETA_TAC THEN REFL_TAC);;
+  ASM_REWRITE_TAC[C977AV_CODE_LENGTH] THEN DISCH_THEN SUBST1_TAC THEN BETA_TAC THEN REFL_TAC));;
 
-let C977AV_ACTUAL_LENGTH = prove
+let C977AV_ACTUAL_LENGTH = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. LENGTH (c977av_actual c1 c2 a b l) = 12`,
-  REWRITE_TAC[c977av_actual; LENGTH_MAP; C977AV_CODE_LENGTH]);;
+  REWRITE_TAC[c977av_actual; LENGTH_MAP; C977AV_CODE_LENGTH]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977AV_ACTUAL_AUXILIARY_SLOT = par_force C977AV_ACTUAL_AUXILIARY_SLOT
+and C977AV_ACTUAL_LENGTH = par_force C977AV_ACTUAL_LENGTH;;
 
 (* Lean: actual_auxiliary_vector_mem *)
 let C977AV_ACTUAL_AUXILIARY_VECTOR_MEM = prove

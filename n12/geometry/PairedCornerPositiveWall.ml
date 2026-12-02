@@ -97,7 +97,8 @@ let PCPW_UPPER_V = prove
   NLIN_TAC ~deg2:false [SQ_NONNEG `s - &1 / &2`]);;
 
 (* Lean: impossible *)
-let PCPW_IMPOSSIBLE = prove
+let PCPW_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a cE sE uE vE aE.
      c * c + s * s = &1 /\ &0 < a /\ cE * cE + sE * sE = &1 /\ &0 < aE /\
      c977cc_normal c s /\ &1 < a /\ lcont c s u v a /\
@@ -121,14 +122,18 @@ let PCPW_IMPOSSIBLE = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; STRIP_TAC] THEN
   MP_TAC(SPECL [`c:real`; `s:real`; `u:real`; `v:real`; `a:real`;
                 `cE:real`; `sE:real`; `uE:real`; `vE:real`; `aE:real`] PWOWC_IMPOSSIBLE) THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* W = turnFrame (turnFrame (pullX R)) with R.s = --t *)
-let PCPW_W_INSIDE = prove
+let PCPW_W_INSIDE = par_future (fun () ->
+ prove
  (`forall c t u v a x y.
       linside c t (&4 * c - u - a) (v - &4 * t) a x y <=>
       linside c (--t) u v a (&4 - x) y`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PCPW_IMPOSSIBLE = par_force PCPW_IMPOSSIBLE
+and PCPW_W_INSIDE = par_force PCPW_W_INSIDE;;
 
 let PCPW_W_CONT = prove
  (`forall c t u v a. lcont c (--t) u v a ==> lcont c t (&4 * c - u - a) (v - &4 * t) a`,

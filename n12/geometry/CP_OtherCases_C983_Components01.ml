@@ -73,8 +73,13 @@ let c983c01_gsingle =
 
 (* Lean: fChecked1, gChecked1, rawDomain1 (private): the two half domains      *)
 (* (kinds 0 and 1) and their product  |- cdom c983ri_family 2 [..]          *)
-let C983C01_FCHECKED = mq_single `c983ri_family` 0 c983c01_fsingle;;
-let C983C01_GCHECKED = mq_single `c983ri_family` 1 c983c01_gsingle;;
+let C983C01_FCHECKED = par_future (fun () ->
+ mq_single `c983ri_family` 0 c983c01_fsingle);;
+let C983C01_GCHECKED = par_future (fun () ->
+ mq_single `c983ri_family` 1 c983c01_gsingle);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983C01_FCHECKED = par_force C983C01_FCHECKED
+and C983C01_GCHECKED = par_force C983C01_GCHECKED;;
 let C983C01_RAW_DOMAIN =
   if c983c01_fsingle.dmask <> c983c01_gsingle.dmask then failwith "c983c01: masks" else
   pk_product C983C01_FCHECKED C983C01_GCHECKED;;

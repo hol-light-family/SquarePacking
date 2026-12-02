@@ -19,17 +19,21 @@ let C1092MCBC_LT_MUL_TAC x y =
   MP_TAC(SPECL [x; y] REAL_LT_MUL) THEN
   ANTS_TAC THENL [CONJ_TAC THEN C1092MCBC_LIN_TAC; DISCH_TAC];;
 
-let C1092MCBC_NORMAL_TAC =
-  ASSUM_LIST(fun ths -> MAP_EVERY (fun th ->
+let C1092MCBC_NORMAL_TAC = par_future (fun () ->
+ ASSUM_LIST(fun ths -> MAP_EVERY (fun th ->
       STRIP_ASSUME_TAC(MATCH_MP C977CC_NORMAL_BOUNDS th) THEN
       STRIP_ASSUME_TAC(REWRITE_RULE[c977cc_normal] th))
-    (filter (fun th -> can (term_match [] `c977cc_normal x y`) (concl th)) ths));;
+    (filter (fun th -> can (term_match [] `c977cc_normal x y`) (concl th)) ths)));;
 
-let C1092MCBC_NONNEG_OF_MUL = prove
+let C1092MCBC_NONNEG_OF_MUL = par_future (fun () ->
+ prove
  (`forall x y. &0 < x /\ &0 <= x * y ==> &0 <= y`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
   MP_TAC(SPECL [`x:real`; `--y`] REAL_LT_MUL) THEN
-  ASM_REWRITE_TAC[REAL_MUL_RNEG] THEN ASM_REAL_ARITH_TAC);;
+  ASM_REWRITE_TAC[REAL_MUL_RNEG] THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MCBC_NORMAL_TAC = par_force C1092MCBC_NORMAL_TAC
+and C1092MCBC_NONNEG_OF_MUL = par_force C1092MCBC_NONNEG_OF_MUL;;
 
 (* Lean: P *)
 let c1092mcbc_P = new_definition
@@ -40,17 +44,19 @@ let c1092mcbc_Q = new_definition
  `c1092mcbc_Q (d:real) t = &1 + t - (&11 / &25) * t pow 2 - (&3 / &5) * d * t`;;
 
 (* Lean: FE_after *)
-let C1092MCBC_FE_AFTER = prove
+let C1092MCBC_FE_AFTER = par_future (fun () ->
+ prove
  (`forall d t h r. c977cc_normal d t /\ &0 <= c1092mcs_deltaE d t h r
      ==> c1092mcs_FE d t h r = c1092mcbc_P d t * h - c1092mcbc_Q d t * r`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[c1092mcs_FE] THEN
   REWRITE_TAC[c1092mcs_kE; c1092mcs_deltaE; c1092mcs_E0; c1092mcbc_P; c1092mcbc_Q] THEN
   FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[c977cc_normal] o
     check (fun th -> can (term_match [] `c977cc_normal x y`) (concl th))) THEN
-  CONV_TAC REAL_RING);;
+  CONV_TAC REAL_RING));;
 
 (* Lean: coefficient_order *)
-let C1092MCBC_COEFFICIENT_ORDER = prove
+let C1092MCBC_COEFFICIENT_ORDER = par_future (fun () ->
+ prove
  (`forall d t d0 t0. c977cc_normal d t /\ c977cc_normal d0 t0 /\ t0 <= t
      ==> c1092mcbc_P d0 t0 <= c1092mcbc_P d t /\ c1092mcbc_Q d0 t0 <= c1092mcbc_Q d t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1092MCBC_NORMAL_TAC THEN
@@ -112,10 +118,14 @@ let C1092MCBC_COEFFICIENT_ORDER = prove
   SUBGOAL_THEN `&0 <= c1092mcbc_P d t - c1092mcbc_P d0 t0 /\ &0 <= c1092mcbc_Q d t - c1092mcbc_Q d0 t0` MP_TAC THENL
    [CONJ_TAC THEN MATCH_MP_TAC C1092MCBC_NONNEG_OF_MUL THEN EXISTS_TAC `d + d0` THEN
     CONJ_TAC THEN C1092MCBC_LIN_TAC;
-    REAL_ARITH_TAC]);;
+    REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MCBC_FE_AFTER = par_force C1092MCBC_FE_AFTER
+and C1092MCBC_COEFFICIENT_ORDER = par_force C1092MCBC_COEFFICIENT_ORDER;;
 
 (* Lean: coefficient_bounds *)
-let C1092MCBC_COEFFICIENT_BOUNDS = prove
+let C1092MCBC_COEFFICIENT_BOUNDS = par_future (fun () ->
+ prove
  (`forall d t. c977cc_normal d t
      ==> &0 <= c1092mcbc_P d t /\ c1092mcbc_P d t < &213 / &1000 /\
          &1 <= c1092mcbc_Q d t /\ c1092mcbc_Q d t < &297 / &250 /\
@@ -156,10 +166,11 @@ let C1092MCBC_COEFFICIENT_BOUNDS = prove
    [NLIN_TAC [SQ_NONNEG `d - t:real`; SQ_NONNEG `d + t - &283 / &200`]; ALL_TAC] THEN
   C1092MCBC_LE_MUL_TAC `&283 / &200 - (d + t)` `(&13 / &25) * (&283 / &200 + (d + t)) - &1` THEN
   MP_TAC(SPEC `t:real` REAL_LE_SQUARE) THEN DISCH_TAC THEN
-  REPEAT CONJ_TAC THEN C1092MCBC_LIN_TAC);;
+  REPEAT CONJ_TAC THEN C1092MCBC_LIN_TAC));;
 
 (* Lean: coefficient_difference *)
-let C1092MCBC_COEFFICIENT_DIFFERENCE = prove
+let C1092MCBC_COEFFICIENT_DIFFERENCE = par_future (fun () ->
+ prove
  (`forall d t. c977cc_normal d t ==> &89 / &100 <= c1092mcbc_Q d t - c1092mcbc_P d t`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN C1092MCBC_NORMAL_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[REAL_POW_2]) THEN
@@ -167,4 +178,7 @@ let C1092MCBC_COEFFICIENT_DIFFERENCE = prove
   SUBGOAL_THEN `d + t <= &283 / &200` ASSUME_TAC THENL
    [NLIN_TAC [SQ_NONNEG `d - t:real`; SQ_NONNEG `d + t - &283 / &200`]; ALL_TAC] THEN
   C1092MCBC_LE_MUL_TAC `d + t - &1` `&283 / &200 - (d + t)` THEN
-  MP_TAC(SPEC `t:real` REAL_LE_SQUARE) THEN DISCH_TAC THEN C1092MCBC_LIN_TAC);;
+  MP_TAC(SPEC `t:real` REAL_LE_SQUARE) THEN DISCH_TAC THEN C1092MCBC_LIN_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MCBC_COEFFICIENT_BOUNDS = par_force C1092MCBC_COEFFICIENT_BOUNDS
+and C1092MCBC_COEFFICIENT_DIFFERENCE = par_force C1092MCBC_COEFFICIENT_DIFFERENCE;;

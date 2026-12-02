@@ -7,13 +7,15 @@
 needs "n12/geometry/p2_base.ml";;
 
 (* Lean: coordinate_bounds (private) *)
-let C849SHM_COORDINATE_BOUNDS = prove
+let C849SHM_COORDINATE_BOUNDS = par_future (fun () ->
+ prove
  (`forall p q. &0 <= p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 ==> p <= &1 /\ q <= &1`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THEN
-  NLIN_TAC [SQ_NONNEG `p:real`; SQ_NONNEG `q:real`; SQ_NONNEG `p - &1`; SQ_NONNEG `q - &1`]);;
+  NLIN_TAC [SQ_NONNEG `p:real`; SQ_NONNEG `q:real`; SQ_NONNEG `p - &1`; SQ_NONNEG `q - &1`]));;
 
 (* Lean: quartic (private) *)
-let C849SHM_QUARTIC = prove
+let C849SHM_QUARTIC = par_future (fun () ->
+ prove
  (`forall t. &0 <= t /\ t <= &2 / &5
        ==> &0 < &1 / &50 - (&19 / &250) * t - (&16 / &25) * t pow 2 +
                 (&819 / &250) * t pow 3 - (&99 / &50) * t pow 4`,
@@ -24,13 +26,18 @@ let C849SHM_QUARTIC = prove
   NLIN_FACTS_TAC [SQ_NONNEG `t - &1 / &5`]
    [`&0 <= (t - &1 / &5) pow 2 *
            (&21260 + &42300 * (t - &1 / &5) - &49500 * (t - &1 / &5) pow 2)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* 0 < e from 0 < e * d and 0 < d *)
-let C849SHM_POS_CANCEL = prove
+let C849SHM_POS_CANCEL = par_future (fun () ->
+ prove
  (`forall e d. &0 < d /\ &0 < e * d ==> &0 < e`,
   REPEAT STRIP_TAC THEN MP_TAC(SPECL [`&0`; `e:real`; `d:real`] REAL_LT_RMUL_EQ) THEN
-  ASM_REWRITE_TAC[REAL_MUL_LZERO]);;
+  ASM_REWRITE_TAC[REAL_MUL_LZERO]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C849SHM_COORDINATE_BOUNDS = par_force C849SHM_COORDINATE_BOUNDS
+and C849SHM_QUARTIC = par_force C849SHM_QUARTIC
+and C849SHM_POS_CANCEL = par_force C849SHM_POS_CANCEL;;
 
 (* Lean: half_angle_margin (private) *)
 let C849SHM_HALF_ANGLE_MARGIN = prove
@@ -65,7 +72,8 @@ let C849SHM_HALF_ANGLE_MARGIN = prove
   MATCH_MP_TAC REAL_POW_LT THEN NLIN_TAC [SQ_NONNEG `t:real`]);;
 
 (* Lean: lowerV_b_neg *)
-let C849SHM_LOWERV_B_NEG = prove
+let C849SHM_LOWERV_B_NEG = par_future (fun () ->
+ prove
  (`forall p q c s. &0 < p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 /\
              &0 < c /\ &0 <= s /\ s <= (&4 / &5) * c /\ c * q - s * p <= &0
              ==> &0 < (c * p + s * q) * (&1 - (&7 / &10) * (p + q)) +
@@ -90,10 +98,11 @@ let C849SHM_LOWERV_B_NEG = prove
                        (&7 / &10) * q pow 2))`;
     `&0 <= ((&4 / &5) * c - s) *
            --(q - (&7 / &20) * p pow 2 - (&61 / &100) * p * q - (&7 / &10) * q pow 2)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: lowerU_b_pos *)
-let C849SHM_LOWERU_B_POS = prove
+let C849SHM_LOWERU_B_POS = par_future (fun () ->
+ prove
  (`forall p q c s. &0 <= p /\ &3 / &7 <= q /\ p pow 2 + q pow 2 = &1 /\
              &0 < c /\ s <= (&4 / &5) * c
              ==> &0 < (c * p + s * q) + (c * q - s * p) +
@@ -114,10 +123,11 @@ let C849SHM_LOWERU_B_POS = prove
                        (&27 / &20) * q pow 2))`;
     `&0 <= ((&4 / &5) * c - s) *
         --(q - p - (&7 / &10) * p pow 2 + (&3 / &4) * p * q - (&27 / &20) * q pow 2)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: lowerU_a_pos *)
-let C849SHM_LOWERU_A_POS = prove
+let C849SHM_LOWERU_A_POS = par_future (fun () ->
+ prove
  (`forall p q c s. &0 <= p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 /\
              &0 < c /\ &0 <= s /\ c pow 2 + s pow 2 = &1 /\
              &3 * c <= &7 * s /\ s <= (&4 / &5) * c
@@ -138,4 +148,8 @@ let C849SHM_LOWERU_A_POS = prove
     `p * (s * ((&7 / &20) * c + (&92 / &125) * s) - &1 / &20) <= p * (&21 / &50)`;
     `q * (&27 / &20 - c * ((&7 / &20) * c + (&92 / &125) * s)) <= q * (&22 / &25)`;
     `(&21 / &50) * p + (&22 / &25) * q < &1`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C849SHM_LOWERV_B_NEG = par_force C849SHM_LOWERV_B_NEG
+and C849SHM_LOWERU_B_POS = par_force C849SHM_LOWERU_B_POS
+and C849SHM_LOWERU_A_POS = par_force C849SHM_LOWERU_A_POS;;

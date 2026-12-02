@@ -33,17 +33,26 @@ let excl_case = new_definition
  `excl_case id <=> forall i. i < 577 /\ MEM (EL i COVER_IDS) EXPECTED_IDS /\ EL i COVER_IDS = id
                        ==> excl_fam (set_of_list (EL i ROWS))`;;
 
-let EXCL_FAM_ALT = prove
+let EXCL_FAM_ALT = par_future (fun () ->
+ prove
  (`forall fam. excl_fam fam <=> ~(exists c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = fam)`,
-  REWRITE_TAC[excl_fam; NOT_EXISTS_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[excl_fam; NOT_EXISTS_THM] THEN MESON_TAC[]));;
 
-let ID_LOOKUP = el_lookups COVER_IDS;;
-let LENGTH_COVER_IDS = (REWRITE_CONV[COVER_IDS; LENGTH] THENC NUM_REDUCE_CONV) `LENGTH COVER_IDS`;;
+let ID_LOOKUP = par_future (fun () ->
+ el_lookups COVER_IDS);;
+let LENGTH_COVER_IDS = par_future (fun () ->
+ (REWRITE_CONV[COVER_IDS; LENGTH] THENC NUM_REDUCE_CONV) `LENGTH COVER_IDS`);;
 
 (* Lean: rowAt_mem *)
-let RI_ROWAT_MEM = prove
+let RI_ROWAT_MEM = par_future (fun () ->
+ prove
  (`forall i. i < 577 ==> MEM (EL i ROWS) ROWS`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC MEM_EL THEN ASM_REWRITE_TAC[LENGTH_ROWS]);;
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC MEM_EL THEN ASM_REWRITE_TAC[LENGTH_ROWS]));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let EXCL_FAM_ALT = par_force EXCL_FAM_ALT
+and ID_LOOKUP = par_force ID_LOOKUP
+and LENGTH_COVER_IDS = par_force LENGTH_COVER_IDS
+and RI_ROWAT_MEM = par_force RI_ROWAT_MEM;;
 
 (* the retained indices are exactly the rows with an expected id *)
 let RI_RETAINED_INDEX_EQ =
@@ -54,26 +63,35 @@ let RI_RETAINED_INDEX_EQ =
   let th = (RAND_CONV (K r) THENC filter_by_conv cc) tm in
   TRANS th (SYM RI_RETAINED_INDEX);;
 
-let RI_RETAINED = prove
+let RI_RETAINED = par_future (fun () ->
+ prove
  (`forall j. MEM j RI_RETAINED_INDEX <=> j < 577 /\ MEM (EL j COVER_IDS) EXPECTED_IDS`,
   REWRITE_TAC[GSYM RI_RETAINED_INDEX_EQ; MEM_FILTER; MEM_RANGELIST; LE_0; ADD_CLAUSES] THEN
-  MESON_TAC[]);;
+  MESON_TAC[]));;
 
-let MAP_DISTINCT_INJ = prove
+let MAP_DISTINCT_INJ = par_future (fun () ->
+ prove
  (`forall (f:num->num) l. PAIRWISE (\x y. ~(x = y)) (MAP f l)
      ==> forall i j. MEM i l /\ MEM j l /\ f i = f j ==> i = j`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; PAIRWISE; MEM; GSYM ALL_MEM; MEM_MAP] THEN
-  BETA_TAC THEN ASM_MESON_TAC[]);;
+  BETA_TAC THEN ASM_MESON_TAC[]));;
 
-let RI_RET_MAP = prove
+let RI_RET_MAP = par_future (fun () ->
+ prove
  (`MAP (\i. EL i COVER_IDS) RI_RETAINED_INDEX = EXPECTED_IDS`,
   REWRITE_TAC[RI_RETAINED_INDEX; MAP] THEN BETA_TAC THEN
-  REWRITE_TAC(Array.to_list ID_LOOKUP) THEN REWRITE_TAC[EXPECTED_IDS]);;
+  REWRITE_TAC(Array.to_list ID_LOOKUP) THEN REWRITE_TAC[EXPECTED_IDS]));;
 
-let RI_EXPECTED_DISTINCT = prove
+let RI_EXPECTED_DISTINCT = par_future (fun () ->
+ prove
  (`PAIRWISE (\x y:num. ~(x = y)) EXPECTED_IDS`,
   REWRITE_TAC[EXPECTED_IDS; PAIRWISE; ALL] THEN CONV_TAC(DEPTH_CONV BETA_CONV THENC NUM_REDUCE_CONV) THEN
-  REWRITE_TAC[]);;
+  REWRITE_TAC[]));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let RI_RETAINED = par_force RI_RETAINED
+and MAP_DISTINCT_INJ = par_force MAP_DISTINCT_INJ
+and RI_RET_MAP = par_force RI_RET_MAP
+and RI_EXPECTED_DISTINCT = par_force RI_EXPECTED_DISTINCT;;
 
 (* Lean: retained_id_injective (as indices of the original table) *)
 let RI_RETAINED_ID_INJECTIVE = prove

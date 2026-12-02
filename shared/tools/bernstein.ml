@@ -61,9 +61,9 @@ let bern_leaf t ptm n u v =
 
 (* |- !t. a <= t /\ t <= b ==> &0 <= p(t) *)
 let POLY_NONNEG_ON t ptm a b =
-  nlin_atoms := [t];
+  nlin_atoms () := [t];
   let pp = poly_of_term ptm in
-  if length !nlin_atoms > 1 then failwith "POLY_NONNEG_ON: not univariate" else
+  if length !(nlin_atoms ()) > 1 then failwith "POLY_NONNEG_ON: not univariate" else
   let deg = itlist (fun (m,_) d -> max d (match m with [] -> 0 | [_,k] -> k | _ -> 0)) pp 0 in
   let p = List.init (deg+1) (fun k ->
             try assoc (if k = 0 then [] else [0,k]) pp with Failure _ -> num 0) in
@@ -103,9 +103,9 @@ let ARC_PARAM = prove
 (* |- !c s. &0 <= c /\ &0 <= s /\ c * c + s * s = &1 ==> &0 <= P(c,s) *)
 let ARC_NONNEG ptm =
   let c = `c:real` and s = `s:real` and t = `t:real` in
-  nlin_atoms := [c; s];
+  nlin_atoms () := [c; s];
   let pp = poly_of_term ptm in
-  if length !nlin_atoms > 2 then failwith "ARC_NONNEG: other atoms" else
+  if length !(nlin_atoms ()) > 2 then failwith "ARC_NONNEG: other atoms" else
   let deg_m m = itlist (fun (_,k) a -> a + k) m 0 in
   let k = itlist (fun (m,_) d -> max d (deg_m m)) pp 0 in
   let pw v m = try assoc v m with Failure _ -> 0 in

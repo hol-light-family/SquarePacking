@@ -63,7 +63,8 @@ let CCSM_SUPPORT_POINT = prove
   MATCH_MP_TAC(REAL_ARITH `X = Y + d * t ==> K <= X ==> &0 <= Y - K + d * t`) THEN
   CONV_TAC REAL_RING);;
 
-let CCSM_SUPPORT_LOWER = prove
+let CCSM_SUPPORT_LOWER = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny K.
      c * c + s * s = &1 /\ &0 < a /\
      (forall x y. linside c s u v a x y ==> K <= nx * x + ny * y)
@@ -86,9 +87,10 @@ let CCSM_SUPPORT_LOWER = prove
   ASM_CASES_TAC `&0 <= k` THEN ASM_CASES_TAC `&0 <= h` THEN
   ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`;
                REAL_ARITH `~(&0 <= x) ==> abs x = --x`] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
-let CCSM_LOWER_AXES = prove
+let CCSM_LOWER_AXES = par_future (fun () ->
+ prove
  (`forall c s u v a.
      ABT_lower c s u v a (&1) (&0) = lcx c s u v a - (abs c + abs s) * a / &2 /\
      ABT_lower c s u v a (--(&1)) (&0) = --lcx c s u v a - (abs c + abs s) * a / &2 /\
@@ -97,9 +99,13 @@ let CCSM_LOWER_AXES = prove
   REWRITE_TAC[ABT_lower; tss_support_radius] THEN
   REWRITE_TAC[REAL_MUL_LZERO; REAL_MUL_LID; REAL_ADD_LID; REAL_ADD_RID; REAL_MUL_LNEG;
               REAL_NEG_NEG; REAL_NEG_0; REAL_SUB_RZERO; REAL_ABS_NEG] THEN
-  REPEAT GEN_TAC THEN REPEAT CONJ_TAC THEN CONV_TAC REAL_RING);;
+  REPEAT GEN_TAC THEN REPEAT CONJ_TAC THEN CONV_TAC REAL_RING));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCSM_SUPPORT_LOWER = par_force CCSM_SUPPORT_LOWER
+and CCSM_LOWER_AXES = par_force CCSM_LOWER_AXES;;
 
-let CCSM_OWALLS = prove
+let CCSM_OWALLS = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ lcont c s u v a
      ==> owalls (lcx c s u v a) (lcy c s u v a) c s a`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -116,13 +122,14 @@ let CCSM_OWALLS = prove
   REWRITE_TAC[owalls] THEN
   SPEC_TAC(`(abs c + abs s) * a / &2`,`r:real`) THEN
   SPEC_TAC(`lcx c s u v a`,`X:real`) THEN SPEC_TAC(`lcy c s u v a`,`Y:real`) THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
 
 (* ------------------------------------------------------------------------- *)
 (* Phase-1 side_region_hit (n12/phase1/singleton.ml), re-proved locally.       *)
 (* ------------------------------------------------------------------------- *)
 
-let CCSM_BOTTOM_ROW = prove
+let CCSM_BOTTOM_ROW = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l x0 bb.
         &1 < l /\ a * a + b * b = &1 /\ owalls c1 c2 a b l /\
         x0 <= c1 /\ c1 <= x0 + &1 /\ c2 <= bb /\ bb <= &457 / &500
@@ -134,9 +141,13 @@ let CCSM_BOTTOM_ROW = prove
   REWRITE_TAC[IN_OSQ] THEN
   MATCH_MP_TAC MONO_OR THEN CONJ_TAC THEN
   MATCH_MP_TAC(TAUT `(a <=> b) ==> a ==> b`) THEN BINOP_TAC THEN
-  AP_THM_TAC THEN AP_TERM_TAC THEN AP_TERM_TAC THEN REAL_ARITH_TAC);;
+  AP_THM_TAC THEN AP_TERM_TAC THEN AP_TERM_TAC THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCSM_OWALLS = par_force CCSM_OWALLS
+and CCSM_BOTTOM_ROW = par_force CCSM_BOTTOM_ROW;;
 
-let CCSM_SIDE_REGION_HIT = prove
+let CCSM_SIDE_REGION_HIT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l.
         &1 < l /\ a * a + b * b = &1 /\ owalls c1 c2 a b l /\
         c1 <= &457 / &500 /\ &1 <= c2 /\ c2 <= &2
@@ -147,19 +158,23 @@ let CCSM_SIDE_REGION_HIT = prove
                          `&457 / &500`] CCSM_BOTTOM_ROW)) THEN
   CONV_TAC(ONCE_DEPTH_CONV REAL_RAT_REDUCE_CONV) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN UNDISCH_TAC `a * a + b * b = &1` THEN
-                  RASM_ARITH_TAC; REWRITE_TAC[]]);;
+                  RASM_ARITH_TAC; REWRITE_TAC[]]));;
 
 (* Lean: wall096_nonnegative (private); the wall bound it yields *)
-let CCSM_NB096 =
-  ARC_NONNEG `c + s - (c * c * (&19 / &25) + s * s + (&24 / &25) * c * s)`;;
+let CCSM_NB096 = par_future (fun () ->
+ ARC_NONNEG `c + s - (c * c * (&19 / &25) + s * s + (&24 / &25) * c * s)`);;
 
 (* ------------------------------------------------------------------------- *)
 (* The seeds.                                                                *)
 (* ------------------------------------------------------------------------- *)
 
-let CCSM_NBS_TAC =
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC NB_SMALL THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV;;
+let CCSM_NBS_TAC = par_future (fun () ->
+ REPEAT STRIP_TAC THEN MATCH_MP_TAC NB_SMALL THEN ASM_REWRITE_TAC[] THEN
+  CONV_TAC REAL_RAT_REDUCE_CONV);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CCSM_SIDE_REGION_HIT = par_force CCSM_SIDE_REGION_HIT
+and CCSM_NB096 = par_force CCSM_NB096
+and CCSM_NBS_TAC = par_force CCSM_NBS_TAC;;
 
 let CCSM_NB096_TAC =
   REPEAT GEN_TAC THEN DISCH_TAC THEN FIRST_ASSUM(MP_TAC o MATCH_MP CCSM_NB096) THEN
@@ -194,7 +209,8 @@ let CCSM_REPL_TAC th =
   MATCH_MP_TAC th THEN ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC;;
 
 (* Lean: point182 *)
-let CCSM_POINT182 = prove
+let CCSM_POINT182 = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ a <= &1001 / &1000 /\
      lcont c s u v a /\ linside c s u v a (marker 0$1) (marker 0$2) /\
@@ -210,10 +226,11 @@ let CCSM_POINT182 = prove
     CCSM_REPL_TAC CCSMF_REPLACEMENT182_LEFT];
    ASM_CASES_TAC `lcy c s u v a <= &1` THENL
    [CCSM_P1 GEN_SEGMENT_DESC [`&91 / &50`; `&2`; `&1`; `&457 / &500`] CCSM_NBS_TAC;
-    CCSM_REPL_TAC CCSMF_REPLACEMENT182_RIGHT]]);;
+    CCSM_REPL_TAC CCSMF_REPLACEMENT182_RIGHT]]));;
 
 (* Lean: point196 *)
-let CCSM_POINT196 = prove
+let CCSM_POINT196 = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ a <= &1001 / &1000 /\
      lcont c s u v a /\ linside c s u v a (marker 0$1) (marker 0$2) /\
@@ -229,7 +246,10 @@ let CCSM_POINT196 = prove
     CCSM_REPL_TAC CCSMF_REPLACEMENT196_LEFT];
    ASM_CASES_TAC `lcy c s u v a <= &457 / &500` THENL
    [CCSM_P1 GEN_SEGMENT_HIT [`&49 / &25`; `&2`; `&19 / &25`; `&457 / &500`] CCSM_NBS_TAC;
-    CCSM_REPL_TAC CCSMF_REPLACEMENT196_RIGHT]]);;
+    CCSM_REPL_TAC CCSMF_REPLACEMENT196_RIGHT]]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCSM_POINT182 = par_force CCSM_POINT182
+and CCSM_POINT196 = par_force CCSM_POINT196;;
 
 (* Lean: forces *)
 let CCSM_FORCES = prove

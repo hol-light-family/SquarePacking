@@ -10,12 +10,14 @@ needs "n12/geometry/DiagonalWallSegment.ml";;
 needs "n12/geometry/ABTransverse.ml";;
 
 (* turnFrame (turnFrame (turnFrame q)) has the same interior (S12.turnFrame_inside) *)
-let DWC_TURN3_INSIDE = prove
+let DWC_TURN3_INSIDE = par_future (fun () ->
+ prove
  (`forall c s u v a x y. linside s (--c) (--v - a) u a x y <=> linside c s u v a x y`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
 (* Lean: wall_frame *)
-let DWC_WALL_FRAME = prove
+let DWC_WALL_FRAME = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\
      &0 < c /\ abs s <= c /\ a <= &1001 / &1000 /\
@@ -64,7 +66,10 @@ let DWC_WALL_FRAME = prove
     &0 <= c * (-- &2 * s - c)` MP_TAC THENL
   [REPEAT CONJ_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC;
    ALL_TAC] THEN
-  UNDISCH_TAC `c * c + s * s = &1` THEN REAL_ARITH_TAC);;
+  UNDISCH_TAC `c * c + s * s = &1` THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let DWC_TURN3_INSIDE = par_force DWC_TURN3_INSIDE
+and DWC_WALL_FRAME = par_force DWC_WALL_FRAME;;
 
 (* one separating-axis case of negative_pair_impossible *)
 let DWC_CASE_TAC nx ny swap radius =

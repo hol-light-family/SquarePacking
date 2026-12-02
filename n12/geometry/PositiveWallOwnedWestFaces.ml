@@ -28,7 +28,8 @@ let PWOWF_MISSING_TAC t =
   UNDISCH_TAC t THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC;;
 
 (* Lean: lower_face *)
-let PWOWF_LOWER_FACE = prove
+let PWOWF_LOWER_FACE = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c977cc_normal c s /\ linside c s u v a (&457 / &500) (&2) /\
      linside c s u v a (&1) (&12 / &5) /\ ~linside c s u v a (&1) (&2)
@@ -36,16 +37,21 @@ let PWOWF_LOWER_FACE = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN PWOWF_NORMAL_TAC THEN
   MAP_EVERY (fun t -> STRIP_ASSUME_TAC(REWRITE_RULE[linside] (ASSUME t)))
    [`linside c s u v a (&457 / &500) (&2)`; `linside c s u v a (&1) (&12 / &5)`] THEN
-  PWOWF_MISSING_TAC `~linside c s u v a (&1) (&2)`);;
+  PWOWF_MISSING_TAC `~linside c s u v a (&1) (&2)`));;
 
 (* Lean: sum_margin (private) *)
-let PWOWF_SUM_MARGIN = prove
+let PWOWF_SUM_MARGIN = par_future (fun () ->
+ prove
  (`forall d t. c977cc_normal d t ==> &1 + (&4 / &5) * d * t <= d + t`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN PWOWF_NORMAL_TAC THEN
-  PWOWF_PROD_TAC `d + t - &1` `&3 / &2 - (d + t)` THEN NLIN_TAC ~deg2:false []);;
+  PWOWF_PROD_TAC `d + t - &1` `&3 / &2 - (d + t)` THEN NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PWOWF_LOWER_FACE = par_force PWOWF_LOWER_FACE
+and PWOWF_SUM_MARGIN = par_force PWOWF_SUM_MARGIN;;
 
 (* Lean: upper_v *)
-let PWOWF_UPPER_V = prove
+let PWOWF_UPPER_V = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\
      c977cc_normal c s /\ &1 < a /\ lcont c s u v a /\
@@ -105,10 +111,11 @@ let PWOWF_UPPER_V = prove
   SUBGOAL_THEN `&21 / &25 < c pow 2` ASSUME_TAC THENL [NLIN_TAC ~deg2:false []; ALL_TAC] THEN
   PWOWF_PRODLT_TAC `c + s / &5 - &1` `&1 - s` THEN
   MATCH_MP_TAC(TAUT `false ==> p`) THEN
-  NLIN_TAC ~deg2:false [SQ_NONNEG `s - &1 / &2`]);;
+  NLIN_TAC ~deg2:false [SQ_NONNEG `s - &1 / &2`]));;
 
 (* Lean: tilt *)
-let PWOWF_TILT = prove
+let PWOWF_TILT = par_future (fun () ->
+ prove
  (`forall d t a lo. c977cc_normal d t /\ &1 < a /\ &2 * d - t <= lo /\
               lo + a <= &3 * d - (&457 / &500) * t
      ==> &0 < t /\ t < &43 / &250`,
@@ -118,4 +125,7 @@ let PWOWF_TILT = prove
   ASM_REWRITE_TAC[] THEN
   PWOWF_PRODLT_TAC `d + (&43 / &500) * t - &1` `d + &1` THEN
   PWOWF_PROD_TAC `t:real` `&1 - d` THEN
-  NLIN_TAC []);;
+  NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PWOWF_UPPER_V = par_force PWOWF_UPPER_V
+and PWOWF_TILT = par_force PWOWF_TILT;;

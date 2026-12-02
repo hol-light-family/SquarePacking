@@ -12,7 +12,8 @@ needs "n12/geometry/C84PairMargins.ml";;
 needs "n12/geometry/ABTransverse.ml";;
 
 (* support values of a square in a direction, via its face coordinates *)
-let C84MP_SUPPORT = prove
+let C84MP_SUPPORT = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny. c * c + s * s = &1
      ==> ABT_lower c s u v a nx ny =
          (nx * c + ny * s) * (u + a / &2) + (--nx * s + ny * c) * (v + a / &2) -
@@ -29,10 +30,11 @@ let C84MP_SUPPORT = prove
   MAP_EVERY UNDISCH_TAC [`c * c + s * s = &1`;
     `c * lcx c s u v a + s * lcy c s u v a = u + a / &2`;
     `--s * lcx c s u v a + c * lcy c s u v a = v + a / &2`] THEN
-  CONV_TAC REAL_RING);;
+  CONV_TAC REAL_RING));;
 
 (* the four separating-axis alternatives of two disjoint congruent squares *)
-let C84MP_AXES = prove
+let C84MP_AXES = par_future (fun () ->
+ prove
  (`forall cB sB uB vB a cW sW uW vW.
      cB * cB + sB * sB = &1 /\ cW * cW + sW * sW = &1 /\ &0 < a /\
      ldisj cB sB uB vB a cW sW uW vW a
@@ -55,7 +57,10 @@ let C84MP_AXES = prove
   MATCH_MP_TAC ABT_SEPARATED THENL
    [ALL_TAC; ALL_TAC; GEN_REWRITE_TAC LAND_CONV [REAL_ADD_SYM];
     GEN_REWRITE_TAC LAND_CONV [REAL_ADD_SYM]] THEN
-  ASM_SIMP_TAC[ABT_PARALLEL_RADIUS; ABT_TRANSVERSE_RADIUS]);;
+  ASM_SIMP_TAC[ABT_PARALLEL_RADIUS; ABT_TRANSVERSE_RADIUS]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C84MP_SUPPORT = par_force C84MP_SUPPORT
+and C84MP_AXES = par_force C84MP_AXES;;
 
 let C84MP_EQ_HINT p th =
   let r = rand(concl th) in

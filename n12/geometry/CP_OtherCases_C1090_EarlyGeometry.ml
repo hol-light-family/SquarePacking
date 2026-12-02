@@ -75,20 +75,25 @@ let c1090eg_input = new_definition
     (linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) (&113 / &50) (&3) \/
      (linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) (&8 / &5) (&3) /\ linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) (&87 / &50) (&3)))`;;
 
-let C1090EG_UNIT = `forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1`;;
+let C1090EG_UNIT = par_future (fun () ->
+ `forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1`);;
 
 (* apart, used as  h.apart i j _ _ _ <own, point> *)
-let C1090EG_FOREIGN = prove
+let C1090EG_FOREIGN = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa i j x y.
      c1090eg_input qc qs qu qv qa /\ i < 12 /\ j < 12 /\ ~(i = j) /\
      linside (qc j) (qs j) (qu j) (qv j) (qa j) x y
      ==> ~linside (qc i) (qs i) (qu i) (qv i) (qa i) x y`,
-  REWRITE_TAC[c1090eg_input] THEN MESON_TAC[]);;
+  REWRITE_TAC[c1090eg_input] THEN MESON_TAC[]));;
 
 let c1090eg_q i = map (fun f -> mk_comb(f, mk_small_numeral i))
   [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`];;
 let c1090eg_pull tms [c; s; u; v; a] =
   map (vsubst [c, `c:real`; s, `s:real`; u, `u:real`; v, `v:real`; a, `a:real`]) tms;;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1090EG_UNIT = par_force C1090EG_UNIT
+and C1090EG_FOREIGN = par_force C1090EG_FOREIGN;;
 let c1090eg_pullx = c1090eg_pull [`--c:real`; `s:real`; `u - &4 * c`; `--v - a - &4 * s`; `a:real`];;
 let c1090eg_pully = c1090eg_pull [`c:real`; `--s:real`; `u - &4 * s`; `&4 * c - v - a`; `a:real`];;
 let c1090eg_pullsw = c1090eg_pull [`s:real`; `c:real`; `u:real`; `--v - a`; `a:real`];;
@@ -131,40 +136,50 @@ let C1090EG_APPLY_TAC th tp js =
     REWRITE_TAC[]];;
 
 (* Lean: singleton_bar *)
-let C1090EG_SINGLETON_BAR = prove
+let C1090EG_SINGLETON_BAR = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa x. c1090eg_input qc qs qu qv qa /\ &28 / &25 <= x /\ x <= &87 / &50
      ==> linside (qc 0) (qs 0) (qu 0) (qv 0) (qa 0) x (&1)`,
   REWRITE_TAC[c1090eg_input] THEN REPEAT STRIP_TAC THEN
   MATCH_MP_TAC OO_HORIZONTAL_SEGMENT THEN
   MAP_EVERY EXISTS_TAC [`&28 / &25`; `&87 / &50`] THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
 
 (* Lean: left_bar *)
-let C1090EG_LEFT_BAR = prove
+let C1090EG_LEFT_BAR = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa
      ==> forall y. &5 / &4 <= y ==> y <= &7 / &4 ==> linside (qc 8) (qs 8) (qu 8) (qv 8) (qa 8) (&1) y`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1090EG_SQUARE_TAC 8 THEN
-  MATCH_MP_TAC C1090MLS_ACTUAL_SEGMENT THEN C1090EG_UNFOLD_TAC THEN ASM_REWRITE_TAC[]);;
+  MATCH_MP_TAC C1090MLS_ACTUAL_SEGMENT THEN C1090EG_UNFOLD_TAC THEN ASM_REWRITE_TAC[]));;
 
 (* Lean: bottom_advance *)
-let C1090EG_BOTTOM_ADVANCE = prove
+let C1090EG_BOTTOM_ADVANCE = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa
      ==> linside (qc 9) (qs 9) (qu 9) (qv 9) (qa 9) (&14 / &5) (&1) /\
          forall x. &113 / &50 <= x /\ x <= &14 / &5 ==> linside (qc 9) (qs 9) (qu 9) (qv 9) (qa 9) x (&1)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1090EG_SQUARE_TAC 9 THEN
   C1090EG_UNFOLD_TAC THEN
-  C1090EG_APPLY_TAC C1089CB_REACH (c1090eg_q 9) [0; 5] THEN SIMP_TAC[]);;
+  C1090EG_APPLY_TAC C1089CB_REACH (c1090eg_q 9) [0; 5] THEN SIMP_TAC[]));;
 
 (* Lean: right_advance *)
-let C1090EG_RIGHT_ADVANCE = prove
+let C1090EG_RIGHT_ADVANCE = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa
      ==> linside (qc 10) (qs 10) (qu 10) (qv 10) (qa 10) (&3) (&64 / &25)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1090EG_SQUARE_TAC 10 THEN
   C1090EG_UNFOLD_TAC THEN
-  C1090EG_APPLY_TAC WUMR_POINT (c1090eg_pullx (c1090eg_q 10)) [5; 6]);;
+  C1090EG_APPLY_TAC WUMR_POINT (c1090eg_pullx (c1090eg_q 10)) [5; 6]));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C1090EG_SINGLETON_BAR = par_force C1090EG_SINGLETON_BAR
+and C1090EG_LEFT_BAR = par_force C1090EG_LEFT_BAR
+and C1090EG_BOTTOM_ADVANCE = par_force C1090EG_BOTTOM_ADVANCE
+and C1090EG_RIGHT_ADVANCE = par_force C1090EG_RIGHT_ADVANCE;;
 
 (* Lean: right_bar *)
-let C1090EG_RIGHT_BAR = prove
+let C1090EG_RIGHT_BAR = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa y. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa /\
      &113 / &50 <= y /\ y <= &64 / &25
      ==> linside (qc 10) (qs 10) (qu 10) (qv 10) (qa 10) (&3) y`,
@@ -173,10 +188,11 @@ let C1090EG_RIGHT_BAR = prove
   C1090EG_UNFOLD_TAC THEN
   MATCH_MP_TAC OO_VERTICAL_SEGMENT THEN
   MAP_EVERY EXISTS_TAC [`&113 / &50`; `&64 / &25`] THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
 
 (* Lean: southwest_south *)
-let C1090EG_SOUTHWEST_SOUTH = prove
+let C1090EG_SOUTHWEST_SOUTH = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa
      ==> linside (qc 4) (qs 4) (qu 4) (qv 4) (qa 4) (&2) (&3 / &2)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1090EG_SQUARE_TAC 4 THEN
@@ -184,10 +200,11 @@ let C1090EG_SOUTHWEST_SOUTH = prove
   DISCH_THEN(fun th -> MAP_EVERY (fun y -> ASSUME_TAC (CONV_RULE REAL_RAT_REDUCE_CONV (SPEC y th)))
                          [`&8 / &5`; `&3 / &2`]) THEN
   C1090EG_UNFOLD_TAC THEN
-  C1090EG_APPLY_TAC C981CP_POINT (c1090eg_pully (c1090eg_pullx (c1090eg_q 4))) [7; 5; 8]);;
+  C1090EG_APPLY_TAC C981CP_POINT (c1090eg_pully (c1090eg_pullx (c1090eg_q 4))) [7; 5; 8]));;
 
 (* Lean: southwest_west *)
-let C1090EG_SOUTHWEST_WEST = prove
+let C1090EG_SOUTHWEST_WEST = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa
      ==> linside (qc 4) (qs 4) (qu 4) (qv 4) (qa 4) (&3 / &2) (&2)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1090EG_SQUARE_TAC 4 THEN
@@ -196,7 +213,11 @@ let C1090EG_SOUTHWEST_WEST = prove
         `qa:num->real`; x] C1090EG_SINGLETON_BAR)))))
     [`&8 / &5`; `&3 / &2`] THEN
   C1090EG_UNFOLD_TAC THEN
-  C1090EG_APPLY_TAC C981CP_POINT (c1090eg_pullsw (c1090eg_pully (c1090eg_pullx (c1090eg_q 4)))) [5; 7; 0]);;
+  C1090EG_APPLY_TAC C981CP_POINT (c1090eg_pullsw (c1090eg_pully (c1090eg_pullx (c1090eg_q 4)))) [5; 7; 0]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1090EG_RIGHT_BAR = par_force C1090EG_RIGHT_BAR
+and C1090EG_SOUTHWEST_SOUTH = par_force C1090EG_SOUTHWEST_SOUTH
+and C1090EG_SOUTHWEST_WEST = par_force C1090EG_SOUTHWEST_WEST;;
 
 (* Lean: southeast_g8 *)
 let C1090EG_SOUTHEAST_G8 = prove

@@ -47,23 +47,34 @@ let CC1084_DEC_CONV =
                        else failwith "") THENC
   REWRITE_CONV[];;
 
-let CC1084_CUT_TAC =
-  REWRITE_TAC[MEM] THEN
+let CC1084_CUT_TAC = par_future (fun () ->
+ REWRITE_TAC[MEM] THEN
   REPEAT(GEN_TAC THEN DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN SUBST1_TAC)) THEN
-  CONV_TAC CC1084_DEC_CONV;;
+  CONV_TAC CC1084_DEC_CONV);;
 
 (* ------------------------------------------------------------------------- *)
 (* Domains.                                                                  *)
 (* ------------------------------------------------------------------------- *)
 
 (* Lean: southDomain, rightDomain, bottomDomain, topDomain (private) *)
-let CC1084_SOUTH_DOMAIN = ro_combined CC1084_F 7;;
-let CC1084_RIGHT_DOMAIN = ro_combined CC1084_F 20;;
-let CC1084_BOTTOM_DOMAIN = cdom_cache (ro_combined CC1084_F 18) `[{2,12}; {6,15}]`;;
-let CC1084_TOP_DOMAIN = cdom_cache (ro_combined CC1084_F 22) `[{3,14}; {7,17}]`;;
+let CC1084_SOUTH_DOMAIN = par_future (fun () ->
+ ro_combined CC1084_F 7);;
+let CC1084_RIGHT_DOMAIN = par_future (fun () ->
+ ro_combined CC1084_F 20);;
+let CC1084_BOTTOM_DOMAIN = par_future (fun () ->
+ cdom_cache (ro_combined CC1084_F 18) `[{2,12}; {6,15}]`);;
+let CC1084_TOP_DOMAIN = par_future (fun () ->
+ cdom_cache (ro_combined CC1084_F 22) `[{3,14}; {7,17}]`);;
 (* Lean: northDomain (private) *)
-let CC1084_NORTH_DOMAIN =
-  ro_transformed CC1084_F 1024 (false, true, true) 5 RO_HALFTURN RO_HALFTURN (mlh_halfturned_allowed 5);;
+let CC1084_NORTH_DOMAIN = par_future (fun () ->
+ ro_transformed CC1084_F 1024 (false, true, true) 5 RO_HALFTURN RO_HALFTURN (mlh_halfturned_allowed 5));;
+(* the 6 computations above are independent and run in parallel (par.ml) *)
+let CC1084_CUT_TAC = par_force CC1084_CUT_TAC
+and CC1084_SOUTH_DOMAIN = par_force CC1084_SOUTH_DOMAIN
+and CC1084_RIGHT_DOMAIN = par_force CC1084_RIGHT_DOMAIN
+and CC1084_BOTTOM_DOMAIN = par_force CC1084_BOTTOM_DOMAIN
+and CC1084_TOP_DOMAIN = par_force CC1084_TOP_DOMAIN
+and CC1084_NORTH_DOMAIN = par_force CC1084_NORTH_DOMAIN;;
 
 (* Lean: southChoices, northChoices, Pattern (private) *)
 let cc1084_south_choices = new_definition
@@ -78,17 +89,20 @@ let cc1084_pattern = new_definition
 let cc1084_mem_all v th = mk_comb(mk_comb(`MEM:(num->bool)->(num->bool)list->bool`, v), rand (concl th));;
 
 (* Lean: south_filtered (private) *)
-let CC1084_SOUTH_FILTERED = prove
+let CC1084_SOUTH_FILTERED = par_future (fun () ->
+ prove
  (mk_forall(`a:num->bool`, mk_imp(cc1084_mem_all `a:num->bool` CC1084_SOUTH_DOMAIN,
     `DISJOINT a {6,15} ==> MEM a cc1084_south_choices`)),
-  REWRITE_TAC[cc1084_south_choices] THEN CC1084_CUT_TAC);;
+  REWRITE_TAC[cc1084_south_choices] THEN CC1084_CUT_TAC));;
 (* Lean: north_filtered (private) *)
-let CC1084_NORTH_FILTERED = prove
+let CC1084_NORTH_FILTERED = par_future (fun () ->
+ prove
  (mk_forall(`n:num->bool`, mk_imp(cc1084_mem_all `n:num->bool` CC1084_NORTH_DOMAIN,
     `DISJOINT n {7,17} ==> MEM n cc1084_north_choices`)),
-  REWRITE_TAC[cc1084_north_choices] THEN CC1084_CUT_TAC);;
+  REWRITE_TAC[cc1084_north_choices] THEN CC1084_CUT_TAC));;
 (* Lean: patterns_checked (private) *)
-let CC1084_PATTERNS_CHECKED = prove
+let CC1084_PATTERNS_CHECKED = par_future (fun () ->
+ prove
  (list_mk_forall([`a:num->bool`; `n:num->bool`; `r:num->bool`],
     mk_imp(`MEM a cc1084_south_choices`, mk_imp(`MEM n cc1084_north_choices`,
     mk_imp(cc1084_mem_all `r:num->bool` CC1084_RIGHT_DOMAIN,
@@ -99,14 +113,22 @@ let CC1084_PATTERNS_CHECKED = prove
   DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN SUBST1_TAC) THEN
   DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN SUBST1_TAC) THEN
   DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN SUBST1_TAC) THEN
-  CONV_TAC CC1084_DEC_CONV);;
+  CONV_TAC CC1084_DEC_CONV));;
 
 (* ------------------------------------------------------------------------- *)
 (* Owner facts under the hypothesis  NPACK .. /\ IMAGE .. = cc1084_family.   *)
 (* ------------------------------------------------------------------------- *)
 
-let CC1084_VARS = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`];;
-let CC1084_HYP = `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = cc1084_family`;;
+let CC1084_VARS = par_future (fun () ->
+ [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`]);;
+let CC1084_HYP = par_future (fun () ->
+ `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = cc1084_family`);;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let CC1084_SOUTH_FILTERED = par_force CC1084_SOUTH_FILTERED
+and CC1084_NORTH_FILTERED = par_force CC1084_NORTH_FILTERED
+and CC1084_PATTERNS_CHECKED = par_force CC1084_PATTERNS_CHECKED
+and CC1084_VARS = par_force CC1084_VARS
+and CC1084_HYP = par_force CC1084_HYP;;
 let CC1084_HH = ASSUME CC1084_HYP;;
 let CC1084_NP = CONJUNCT1 CC1084_HH;;
 let cc1084_mp th = MP (SPECL CC1084_VARS th) CC1084_HH;;

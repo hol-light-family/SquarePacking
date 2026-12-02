@@ -27,7 +27,8 @@ let C1092MTFF_STEP t keep =
    [REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN C1092MTFF_KEEP_TAC keep; ALL_TAC];;
 
 (* Lean: southeast_caps *)
-let C1092MTFF_SOUTHEAST_CAPS = prove
+let C1092MTFF_SOUTHEAST_CAPS = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\
      &1 < a /\ &0 < c /\ &0 < s /\ s <= c /\
@@ -43,10 +44,11 @@ let C1092MTFF_SOUTHEAST_CAPS = prove
     UNDISCH_TAC `&0 < s` THEN REAL_ARITH_TAC; DISCH_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   C1092MTFF_STEP `u + a <= c - (&13 / &50) * s` [`~linside c s u v a (&1) (--(&13 / &50))`] THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* Lean: southeast_outer_cap *)
-let C1092MTFF_SOUTHEAST_OUTER_CAP = prove
+let C1092MTFF_SOUTHEAST_OUTER_CAP = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\
      &0 < c /\ &0 < s /\ s <= c /\
@@ -65,10 +67,11 @@ let C1092MTFF_SOUTHEAST_OUTER_CAP = prove
   NLIN_FACTS_TAC []
    [`&0 < (&4 * c - &7 * s) * (&4 * c + &7 * s)`;
     `&0 <= (s - &1 / &2) * (s + &1 / &2)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: vertex_above_bar (private) *)
-let C1092MTFF_VERTEX_ABOVE_BAR = prove
+let C1092MTFF_VERTEX_ABOVE_BAR = par_future (fun () ->
+ prove
  (`forall c s u v a cB sB uB vB aB X Y.
      c * c + s * s = &1 /\ &0 < a /\
      lclosed c s u v a X Y /\ linside c s u v a (&7 / &20) (--(&7 / &20)) /\
@@ -110,10 +113,15 @@ let C1092MTFF_VERTEX_ABOVE_BAR = prove
   DISCH_TAC THEN UNDISCH_TAC `ldisj c s u v a cB sB uB vB aB` THEN
   REWRITE_TAC[ldisj] THEN
   DISCH_THEN(MP_TAC o SPECL [`(&1 - t) * X + t * &7 / &20`; `--(&1)`]) THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092MTFF_SOUTHEAST_CAPS = par_force C1092MTFF_SOUTHEAST_CAPS
+and C1092MTFF_SOUTHEAST_OUTER_CAP = par_force C1092MTFF_SOUTHEAST_OUTER_CAP
+and C1092MTFF_VERTEX_ABOVE_BAR = par_force C1092MTFF_VERTEX_ABOVE_BAR;;
 
 (* Lean: southeast_floor *)
-let C1092MTFF_SOUTHEAST_FLOOR = prove
+let C1092MTFF_SOUTHEAST_FLOOR = par_future (fun () ->
+ prove
  (`forall c s u v a cB sB uB vB aB.
      c * c + s * s = &1 /\ &0 < a /\
      &1 < a /\ &0 < c /\ &0 < s /\ s <= c /\ s < &1 / &2 /\
@@ -162,10 +170,11 @@ let C1092MTFF_SOUTHEAST_FLOOR = prove
                 `c * u - s * v`; `s * u + c * v`] C1092MTFF_VERTEX_ABOVE_BAR) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN CONJ_TAC THEN RASM_ARITH_TAC;
-    DISCH_TAC THEN RASM_ARITH_TAC]);;
+    DISCH_TAC THEN RASM_ARITH_TAC]));;
 
 (* Lean: southeast_outer_small *)
-let C1092MTFF_SOUTHEAST_OUTER_SMALL = prove
+let C1092MTFF_SOUTHEAST_OUTER_SMALL = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\
      &1 < a /\ &0 < c /\ &0 < s /\ s <= c /\
@@ -207,4 +216,7 @@ let C1092MTFF_SOUTHEAST_OUTER_SMALL = prove
       (&19 / &50) * (s pow 2 - (&7 / &25) pow 2)`
     ASSUME_TAC THENL
    [UNDISCH_TAC `c * c + s * s = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MTFF_SOUTHEAST_FLOOR = par_force C1092MTFF_SOUTHEAST_FLOOR
+and C1092MTFF_SOUTHEAST_OUTER_SMALL = par_force C1092MTFF_SOUTHEAST_OUTER_SMALL;;

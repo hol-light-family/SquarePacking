@@ -24,11 +24,11 @@ needs "n12/geometry/C981TwoTipRows.ml";;
 needs "n12/geometry/DoubleAuxWallCenter.ml";;
 
 (* Lean: Placement, placements  (transform, roles, double) *)
-let C981DWE_PLACEMENTS =
-  [| ((false, false, true), [5; 10; 9], false);
+let C981DWE_PLACEMENTS = par_future (fun () ->
+ [| ((false, false, true), [5; 10; 9], false);
      ((false, false, true), [5; 10; 9], true);
      ((false, true, false), [7; 8; 11], false);
-     ((true, true, false), [7; 11; 8], true) |];;
+     ((true, true, false), [7; 11; 8], true) |]);;
 
 (* Lean: insidePoints, outsidePoints *)
 let c981dwe_inside_points double j =
@@ -43,8 +43,12 @@ let c981dwe_outside_points double j =
   | 1 -> if double then [(`&3`, `&8 / &5`)] else [(`&3`, `&87 / &50`)]
   | _ -> [(`&87 / &50`, `&3`)];;
 
-let C981DWE_SQ = map (fun n -> map (fun f -> mk_var(f ^ n, `:real`)) ["c"; "s"; "u"; "v"; "a"])
-                     ["A"; "R"; "T"];;
+let C981DWE_SQ = par_future (fun () ->
+ map (fun n -> map (fun f -> mk_var(f ^ n, `:real`)) ["c"; "s"; "u"; "v"; "a"])
+                     ["A"; "R"; "T"]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981DWE_PLACEMENTS = par_force C981DWE_PLACEMENTS
+and C981DWE_SQ = par_force C981DWE_SQ;;
 
 (* ------------------------------------------------------------------------- *)
 (* The geometry of one placement (Lean center, the `point` and `original`    *)
@@ -149,12 +153,17 @@ let c981dwe_excludes vtm =
 (* Lean: coveredIds *)
 let c981dwe_covered_ids = new_definition
  `c981dwe_covered_ids = [1; 20; 21; 23; 51; 112]`;;
-let C981DWE_COVERED = [1; 20; 21; 23; 51; 112];;
+let C981DWE_COVERED = par_future (fun () ->
+ [1; 20; 21; 23; 51; 112]);;
 
 (* Lean: covered_count *)
-let C981DWE_COVERED_COUNT = prove
+let C981DWE_COVERED_COUNT = par_future (fun () ->
+ prove
  (`LENGTH c981dwe_covered_ids = 6`,
-  REWRITE_TAC[c981dwe_covered_ids; LENGTH] THEN CONV_TAC NUM_REDUCE_CONV);;
+  REWRITE_TAC[c981dwe_covered_ids; LENGTH] THEN CONV_TAC NUM_REDUCE_CONV));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981DWE_COVERED = par_force C981DWE_COVERED
+and C981DWE_COVERED_COUNT = par_force C981DWE_COVERED_COUNT;;
 
 (* Lean: covered_checked  (Check holds at every covered representative) *)
 let C981DWE_COVERED_CHECKED =

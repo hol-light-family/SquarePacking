@@ -27,16 +27,18 @@ let ocepo_input = new_definition
     ~linside c s u v a (&37 / &50) (&1)`;;
 
 (* Lean: Input.reframe *)
-let OCEPO_INPUT_REFRAME = prove
+let OCEPO_INPUT_REFRAME = par_future (fun () ->
+ prove
  (`forall c s u v a cr sr ur vr ar.
      ocepo_input c s u v a /\ ar = a /\
      (forall x y. linside cr sr ur vr ar x y <=> linside c s u v a x y)
      ==> ocepo_input cr sr ur vr ar`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ocepo_input] THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* Lean: projection (private) *)
-let OCEPO_PROJECTION = prove
+let OCEPO_PROJECTION = par_future (fun () ->
+ prove
  (`forall c s p q R. c pow 2 + s pow 2 = &1 /\ &0 < R /\ p pow 2 + q pow 2 < R pow 2
      ==> p * c + q * s < R`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -49,7 +51,10 @@ let OCEPO_PROJECTION = prove
   MP_TAC(SPEC `q * c - p * s` REAL_LE_POW_2) THEN
   UNDISCH_TAC `(p * c + q * s) pow 2 + (q * c - p * s) pow 2 = p pow 2 + q pow 2` THEN
   UNDISCH_TAC `p pow 2 + q pow 2 < R pow 2` THEN
-  REWRITE_TAC[REAL_POW_2] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[REAL_POW_2] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCEPO_INPUT_REFRAME = par_force OCEPO_INPUT_REFRAME
+and OCEPO_PROJECTION = par_force OCEPO_PROJECTION;;
 
 let OCEPO_MISS_TAC tm =
   UNDISCH_TAC tm THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC;;
@@ -68,7 +73,8 @@ let OCEPO_SHORT_TAC c s p q =
    [ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV; DISCH_TAC];;
 
 (* Lean: nonnegative_impossible *)
-let OCEPO_NONNEGATIVE_IMPOSSIBLE = prove
+let OCEPO_NONNEGATIVE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\
      ocepo_input c s u v a /\ &0 < c /\ &0 <= s /\ s <= c ==> false`,
@@ -99,10 +105,11 @@ let OCEPO_NONNEGATIVE_IMPOSSIBLE = prove
   SUBGOAL_THEN `--(&27 / &100) * s - (&1 / &25) * c <= v` ASSUME_TAC THENL
    [OCEPO_CONTRA_TAC `~linside c s u v a (&27 / &100) (--(&1 / &25))`; ALL_TAC] THEN
   OCEPO_PROJ_TAC `c:real` `s:real` `&37 / &25` `&127 / &100` `&2` THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: nonpositive_impossible *)
-let OCEPO_NONPOSITIVE_IMPOSSIBLE = prove
+let OCEPO_NONPOSITIVE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a t.
      c * c + s * s = &1 /\ &0 < a /\
      ocepo_input c s u v a /\ s = --t /\ &0 < c /\ &0 <= t /\ t <= c ==> false`,
@@ -133,7 +140,10 @@ let OCEPO_NONPOSITIVE_IMPOSSIBLE = prove
   SUBGOAL_THEN `(&27 / &100) * t - (&1 / &25) * c <= v` ASSUME_TAC THENL
    [OCEPO_CONTRA_TAC `~linside c (--t) u v a (&27 / &100) (--(&1 / &25))`; ALL_TAC] THEN
   OCEPO_PROJ_TAC `c:real` `t:real` `&77 / &50` `&117 / &100` `&2` THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCEPO_NONNEGATIVE_IMPOSSIBLE = par_force OCEPO_NONNEGATIVE_IMPOSSIBLE
+and OCEPO_NONPOSITIVE_IMPOSSIBLE = par_force OCEPO_NONPOSITIVE_IMPOSSIBLE;;
 
 (* Lean: impossible *)
 let OCEPO_IMPOSSIBLE = prove

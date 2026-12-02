@@ -114,7 +114,7 @@ let en_load_queries () =
   Hashtbl.reset EN_QDATA;
   List.iter (fun l -> match en_split ' ' l with
       [nm; m; k; ow; ins; outs] ->
-        Hashtbl.add EN_QDATA (int_of_string m, int_of_string k, en_set ow) (nm, en_pts ins, en_pts outs)
+        locked_add EN_QDATA (int_of_string m, int_of_string k, en_set ow) (nm, en_pts ins, en_pts outs)
     | _ -> failwith ("entry_queries: " ^ l)) (en_lines "n12/data/cert/entry_queries.txt");;
 en_load_queries ();;
 
@@ -137,17 +137,17 @@ let EN_CASES = Hashtbl.create 10;;
 let en_load_cases () =
   Hashtbl.reset EN_CASES;
   List.iter (fun l -> match en_split ' ' l with
-      "F" :: c :: [ms] -> Hashtbl.add EN_CASES c (Rfam (map int_of_string (en_split ',' ms)))
+      "F" :: c :: [ms] -> locked_add EN_CASES c (Rfam (map int_of_string (en_split ',' ms)))
     | ["S"; c; nm; m; k; lo; hi; al] ->
-        Hashtbl.add EN_CASES c (Rsingle (nm, int_of_string m, int_of_string k, int_of_string lo, int_of_string hi, en_sets al))
-    | ["P"; c; nm; a; b] -> Hashtbl.add EN_CASES c (Rprod (nm, a, b))
-    | ["R"; c; nm; src; ow; _; _] -> Hashtbl.add EN_CASES c (Rremove (nm, src, en_set ow))
-    | ["A"; c; nm; a; b] -> Hashtbl.add EN_CASES c (Rrefine (nm, a, b))
-    | ["E"; c; nm; src; al] -> Hashtbl.add EN_CASES c (Renlarge (nm, src, en_sets al))
-    | "C" :: c :: nm :: d :: p :: ws -> Hashtbl.add EN_CASES c (Rpoint (nm, d, en_pt p, map en_witness ws))
-    | ["K"; c; l] -> Hashtbl.add EN_CASES c (Rknown (en_split ',' l))
+        locked_add EN_CASES c (Rsingle (nm, int_of_string m, int_of_string k, int_of_string lo, int_of_string hi, en_sets al))
+    | ["P"; c; nm; a; b] -> locked_add EN_CASES c (Rprod (nm, a, b))
+    | ["R"; c; nm; src; ow; _; _] -> locked_add EN_CASES c (Rremove (nm, src, en_set ow))
+    | ["A"; c; nm; a; b] -> locked_add EN_CASES c (Rrefine (nm, a, b))
+    | ["E"; c; nm; src; al] -> locked_add EN_CASES c (Renlarge (nm, src, en_sets al))
+    | "C" :: c :: nm :: d :: p :: ws -> locked_add EN_CASES c (Rpoint (nm, d, en_pt p, map en_witness ws))
+    | ["K"; c; l] -> locked_add EN_CASES c (Rknown (en_split ',' l))
     | ["O"; c; k; d; m; tgt; ins; outs] ->
-        Hashtbl.add EN_CASES c (Rowner (int_of_string k, d, int_of_string m, tgt, en_pts ins, en_pts outs))
+        locked_add EN_CASES c (Rowner (int_of_string k, d, int_of_string m, tgt, en_pts ins, en_pts outs))
     | _ -> failwith ("entry_cases: " ^ l)) (en_lines "n12/data/cert/entry_cases.txt");;
 en_load_cases ();;
 (* records of a case, in file order *)
@@ -160,7 +160,7 @@ let en_recs c = rev (Hashtbl.find_all EN_CASES c);;
 
 let EN_QFAIL = ref ([] : (int * int * int list) list);;
 let en_lq (m, k, owned) =
-  try Hashtbl.find LQ_TABLE (m, k, owned) with Not_found ->
+  try locked_find LQ_TABLE (m, k, owned) with Not_found ->
   let p1 = filter (fun (_, m', k', o', _, _) -> m' = m && k' = k && o' = owned) LOCAL_QUERIES in
   let ex = map (fun (_, uin, uout) -> (-1, m, k, owned, uin, uout)) (rev (Hashtbl.find_all EN_QDATA (m, k, owned))) in
   let rec go l = match l with
@@ -169,7 +169,7 @@ let en_lq (m, k, owned) =
                         (String.concat "," (map string_of_int owned)))
     | q :: r -> (try query_theorem q with Failure _ -> go r) in
   let th = go (p1 @ ex) in
-  Hashtbl.replace LQ_TABLE (m, k, owned) th; th;;
+  locked_replace LQ_TABLE (m, k, owned) th; th;;
 
 let rec en_subsets lo hi l =       (* sorted subsets of l with lo <= size <= hi *)
   let rec all n l = if n = 0 then [[]] else match l with
@@ -220,7 +220,7 @@ let en_refine tha thb =
   let case_x x =
     if keep x then DISCH (ante x) (mem_lit x al') else
     let h = ASSUME (ante x) in
-    let y0 = genvar `:num->bool` in
+    let y0 = hd (genvars [ante x; al'; bl] [`:num->bool`]) in
     let body = subst [y0, yv] (snd (dest_exists (ante x))) in
     let hb = ASSUME body in
     let memb = CONV_RULE (REWRITE_CONV[MEM]) (CONJUNCT1 hb) in
@@ -401,19 +401,19 @@ let EN_OWNERS = Hashtbl.create 100;;    (* (case, k) -> (mask, domain name, Lean
 let EN_FAMILY = Hashtbl.create 10;;     (* case -> (ri, fam term) *)
 let EN_TIMES = Hashtbl.create 10;;
 
-let en_dom k = Hashtbl.find EN_DOM k;;
-let en_hdom k = Hashtbl.find EN_HDOM k;;
-let en_point k = Hashtbl.find EN_POINT k;;
-let en_premises k = Hashtbl.find EN_PREMISES k;;
-let en_entry k = Hashtbl.find EN_ENTRY k;;
+let en_dom k = locked_find EN_DOM k;;
+let en_hdom k = locked_find EN_HDOM k;;
+let en_point k = locked_find EN_POINT k;;
+let en_premises k = locked_find EN_PREMISES k;;
+let en_entry k = locked_find EN_ENTRY k;;
 
 let en_family c =
-  try Hashtbl.find EN_FAMILY c with Not_found ->
+  try locked_find EN_FAMILY c with Not_found ->
   let f = match find (fun r -> match r with Rfam _ -> true | _ -> false) (en_recs c) with
       Rfam f -> List.sort compare f | _ -> failwith "en_family" in
   let ri = try index f (map row_masks (0--576)) with Failure _ -> failwith "en_family: row not found" in
   let fam = mk_comb(`set_of_list:(num)list->num->bool`, ROW_LIST ri) in
-  Hashtbl.replace EN_FAMILY c (ri, fam); (ri, fam);;
+  locked_replace EN_FAMILY c (ri, fam); (ri, fam);;
 
 let en_log s = Printf.printf "%s\n%!" s;;
 
@@ -443,7 +443,7 @@ let en_run_case c =
   en_case_queries c;
   let t1 = Unix.gettimeofday () in
   let recs = en_recs c in
-  let dom nm = try Hashtbl.find EN_DOM (c, nm) with Not_found -> failwith ("en: no domain " ^ nm) in
+  let dom nm = try locked_find EN_DOM (c, nm) with Not_found -> failwith ("en: no domain " ^ nm) in
   let known = ref [] in
   let tk = Hashtbl.create 10 in
   let tag r = match r with Rsingle _ -> "single" | Rprod _ -> "product" | Rremove _ -> "remove"
@@ -453,33 +453,33 @@ let en_run_case c =
     | Rrefine (nm, _, _) | Renlarge (nm, _, _) | Rpoint (nm, _, _, _) -> nm
     | Rowner (k, _, _, _, _, _) -> "owner" ^ string_of_int k | _ -> "-" in
   List.iter (fun r -> let ts = Unix.gettimeofday () in (try match r with
-      Rsingle (nm, m, k, lo, hi, al) -> Hashtbl.replace EN_HDOM (c, nm) (en_single fam (m, k, lo, hi, al))
+      Rsingle (nm, m, k, lo, hi, al) -> locked_replace EN_HDOM (c, nm) (en_single fam (m, k, lo, hi, al))
     | Rprod (nm, a, b) ->
-        Hashtbl.replace EN_DOM (c, nm) (pk_product (Hashtbl.find EN_HDOM (c, a)) (Hashtbl.find EN_HDOM (c, b)))
+        locked_replace EN_DOM (c, nm) (pk_product (locked_find EN_HDOM (c, a)) (locked_find EN_HDOM (c, b)))
     | Rremove (nm, src, ow) ->
         let th = dom src in
         let (_, m, _) = cdom_parts th in
         ignore (en_lq (m, 2, ow));
-        Hashtbl.replace EN_DOM (c, nm) (pk_remove th (mk_numset ow))
-    | Rrefine (nm, a, b) -> Hashtbl.replace EN_DOM (c, nm) (en_refine (dom a) (dom b))
-    | Renlarge (nm, src, al) -> Hashtbl.replace EN_DOM (c, nm) (cdom_cache (dom src) (en_al al))
+        locked_replace EN_DOM (c, nm) (pk_remove th (mk_numset ow))
+    | Rrefine (nm, a, b) -> locked_replace EN_DOM (c, nm) (en_refine (dom a) (dom b))
+    | Renlarge (nm, src, al) -> locked_replace EN_DOM (c, nm) (cdom_cache (dom src) (en_al al))
     | Rpoint (nm, d, p, ws) ->
         let th = en_cpoint fam (dom d) p ws in
         let (_, m, _) = cdom_parts (dom d) in
-        Hashtbl.replace EN_POINT (c, nm) th;
+        locked_replace EN_POINT (c, nm) th;
         known := (m, p, th) :: !known
     | Rknown names ->
-        List.iter (fun nm -> if not (Hashtbl.mem EN_POINT (c, nm)) then failwith ("en: known point " ^ nm)) names
+        List.iter (fun nm -> if not (locked_mem EN_POINT (c, nm)) then failwith ("en: known point " ^ nm)) names
     | Rowner (k, d, mask, tgt, ins, outs) ->
         let th = en_premises_thm fam (dom d) (rev !known) ins outs in
         let (_, m, _) = cdom_parts (dom d) in
         if m <> mask then failwith "en: owner mask" else
-        Hashtbl.replace EN_PREMISES (c, k) th;
-        Hashtbl.replace EN_OWNERS (c, k) (m, d, tgt);
+        locked_replace EN_PREMISES (c, k) th;
+        locked_replace EN_OWNERS (c, k) (m, d, tgt);
         let (hnp, hrow) = en_ctx fam in
         let pr = MP (SPECL EN_VARS th) (CONJ hnp hrow) in
         let all = end_itlist CONJ (en_square_facts fam m @ [pr]) in
-        Hashtbl.replace EN_ENTRY (c, k) (GENL EN_VARS (DISCH (en_hyp fam) all))
+        locked_replace EN_ENTRY (c, k) (GENL EN_VARS (DISCH (en_hyp fam) all))
     | Rfam _ -> ()
     with Failure msg -> failwith (Printf.sprintf "C%s %s %s: %s" c (tag r) (rname r) msg));
     let (n, t) = try Hashtbl.find tk (tag r) with Not_found -> (0, 0.0) in
@@ -488,7 +488,7 @@ let en_run_case c =
     Hashtbl.replace tk (tag r) (n + 1, t +. dt)) recs;
   Hashtbl.iter (fun k (n, t) -> en_log (Printf.sprintf "  C%s %s: %d in %.1fs" c k n t)) tk;
   let t2 = Unix.gettimeofday () in
-  Hashtbl.replace EN_TIMES c (t1 -. t0, t2 -. t1);
+  locked_replace EN_TIMES c (t1 -. t0, t2 -. t1);
   en_log (Printf.sprintf "C%s done: queries %.0fs, domains/points/premises %.0fs" c (t1 -. t0) (t2 -. t1));;
 
 let EN_CASE_IDS = ["701"; "713"; "717"; "973"; "978"; "979"];;
@@ -512,7 +512,7 @@ let en_entry_facts key =
    by REAL_ARITH from the side facts. *)
 let en_discharge key th =
   let (_, fam) = en_family (fst key) in
-  let (m, _, _) = Hashtbl.find EN_OWNERS key in
+  let (m, _, _) = locked_find EN_OWNERS key in
   let facts = en_entry_facts key in
   let th1 = SPECL (en_owner m) th in
   let th1 = SPEC_ALL th1 in

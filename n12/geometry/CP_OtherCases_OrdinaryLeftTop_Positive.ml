@@ -25,7 +25,8 @@ let OLTP_FACE_TAC t =
   DISCH_TAC THEN OLTP_NEG_TAC t;;
 
 (* Lean: positive_profile *)
-let OLTP_POSITIVE_PROFILE = prove
+let OLTP_POSITIVE_PROFILE = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ ocolti_input c s u v a /\
                &0 < c /\ &0 <= s /\ s <= c
      ==> oltp_profile c s u v a`,
@@ -72,10 +73,11 @@ let OLTP_POSITIVE_PROFILE = prove
     MP_TAC(SPECL [`c:real`; `s:real`] OLTSM_HIGHEIGHTELEVENTHS) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
     RASM_ARITH_TAC; ALL_TAC] THEN
-  REWRITE_TAC[oltp_profile] THEN RASM_ARITH_TAC);;
+  REWRITE_TAC[oltp_profile] THEN RASM_ARITH_TAC));;
 
 (* Lean: upper_point *)
-let OLTP_UPPER_POINT = prove
+let OLTP_UPPER_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a x. c * c + s * s = &1 /\ &0 < a /\ ocolti_input c s u v a /\
                  oltp_profile c s u v a /\ &7 / &25 <= x /\ x <= &2 / &5
      ==> linside c s u v a x (&1)`,
@@ -91,7 +93,10 @@ let OLTP_UPPER_POINT = prove
     STRIP_ASSUME_TAC THENL
    [REPEAT CONJ_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   UNDISCH_TAC `linside c s u v a (&0) (&13 / &50)` THEN
-  REWRITE_TAC[linside] THEN STRIP_TAC THEN RASM_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN STRIP_TAC THEN RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OLTP_POSITIVE_PROFILE = par_force OLTP_POSITIVE_PROFILE
+and OLTP_UPPER_POINT = par_force OLTP_UPPER_POINT;;
 
 (* Lean: upper_points *)
 let OLTP_UPPER_POINTS = prove

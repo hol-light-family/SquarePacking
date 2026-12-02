@@ -34,7 +34,8 @@ let c981sc_cap = new_definition
     (x + &13 / &50) pow 2 + (y + &1) pow 2 <= &1`;;
 
 (* Lean: arc828 *)
-let C981SC_ARC828 = prove
+let C981SC_ARC828 = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s ==> &1 + (&207 / &250) * c * s <= c + s`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP C977CC_NORMAL_BOUNDS) THEN
@@ -46,10 +47,11 @@ let C981SC_ARC828 = prove
    MP_TAC(SPEC `c - s:real` REAL_LE_SQUARE) THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   C981SC_PROD `&0 <= (c + s - &1) * (&283 / &200 - (c + s))` THEN
   C981SC_PROD `&0 <= c * s` THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: left_support (private) *)
-let C981SC_LEFT_SUPPORT = prove
+let C981SC_LEFT_SUPPORT = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\
      linside c s u v a (&0) (--(&37 / &50)) /\
      (forall y. ~linside c s u v a (--(&1)) y)
@@ -77,10 +79,14 @@ let C981SC_LEFT_SUPPORT = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`c * (u + e) - s * (v + a - e)`;
                                 `s * (u + e) + c * (v + a - e)`]) THEN
   ASM_SIMP_TAC[TSS_INSIDE_FACE] THEN ANTS_TAC THENL
-  [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]);;
+  [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981SC_ARC828 = par_force C981SC_ARC828
+and C981SC_LEFT_SUPPORT = par_force C981SC_LEFT_SUPPORT;;
 
 (* Lean: positive_tip *)
-let C981SC_POSITIVE_TIP = prove
+let C981SC_POSITIVE_TIP = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
      linside c s u v a (--(&13 / &50)) (&0) /\
@@ -143,10 +149,11 @@ let C981SC_POSITIVE_TIP = prove
   C981SC_PROD `&0 <= (c - &43 / &15 * s) * (c - &43 / &15 * s)` THEN
   C981SC_PROD `&0 < s * s` THEN
   C981SC_PROD `&0 < (a - &1) * (c + s)` THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: negative_cap *)
-let C981SC_NEGATIVE_CAP = prove
+let C981SC_NEGATIVE_CAP = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ &0 < c /\ s <= &0 /\ --s <= c /\
      linside c s u v a (--(&13 / &50)) (&0) /\
@@ -184,4 +191,7 @@ let C981SC_NEGATIVE_CAP = prove
    SUBGOAL_THEN `&1 * &1 < X * X` MP_TAC THENL
    [MATCH_MP_TAC REAL_LT_MUL2 THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
    ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  REWRITE_TAC[linside] THEN ASM_REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981SC_POSITIVE_TIP = par_force C981SC_POSITIVE_TIP
+and C981SC_NEGATIVE_CAP = par_force C981SC_NEGATIVE_CAP;;

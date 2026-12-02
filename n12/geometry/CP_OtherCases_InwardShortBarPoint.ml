@@ -20,13 +20,14 @@ let OCISBP_KEEP_TAC keep =
        not (mem (rand(rator(rand t))) keep)) then ALL_TAC else NO_TAC)) THEN
   REPEAT(POP_ASSUM MP_TAC) THEN REWRITE_TAC[linside] THEN REAL_ARITH_TAC;;
 
-let OCISBP_LIN_TAC =
-  REPEAT(FIRST_X_ASSUM(fun th ->
+let OCISBP_LIN_TAC = par_future (fun () ->
+ REPEAT(FIRST_X_ASSUM(fun th ->
     if is_forall(concl th) then ALL_TAC else NO_TAC)) THEN
-  REPEAT(POP_ASSUM MP_TAC) THEN REWRITE_TAC[linside] THEN REAL_ARITH_TAC;;
+  REPEAT(POP_ASSUM MP_TAC) THEN REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
 
 (* Lean: positive (private) *)
-let OCISBP_POSITIVE = prove
+let OCISBP_POSITIVE = par_future (fun () ->
+ prove
  (`forall c s u v a.
       c * c + s * s = &1 /\ &0 < a /\
       &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
@@ -76,10 +77,11 @@ let OCISBP_POSITIVE = prove
   MP_TAC(SPEC `s - &5 / &14` REAL_LE_SQUARE) THEN DISCH_TAC THEN
   SUBGOAL_THEN `&0 < &1 / &20 - &3 / &20 * c * s + &21 / &100 * s * s` ASSUME_TAC THENL
    [RASM_ARITH_TAC; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: negative (private; stated with s = --t, t >= 0) *)
-let OCISBP_NEGATIVE = prove
+let OCISBP_NEGATIVE = par_future (fun () ->
+ prove
  (`forall c s u v a.
       c * c + s * s = &1 /\ &0 < a /\
       &1 < a /\ &0 < c /\ s <= &0 /\ --s <= c /\
@@ -100,7 +102,11 @@ let OCISBP_NEGATIVE = prove
    [OCISBP_KEEP_TAC [`&1`]; ALL_TAC] THEN
   SUBGOAL_THEN `u + a <= c * &7 / &20 - s` ASSUME_TAC THENL
    [OCISBP_KEEP_TAC [`&7 / &20`]; ALL_TAC] THEN
-  OCISBP_KEEP_TAC []);;
+  OCISBP_KEEP_TAC []));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let OCISBP_LIN_TAC = par_force OCISBP_LIN_TAC
+and OCISBP_POSITIVE = par_force OCISBP_POSITIVE
+and OCISBP_NEGATIVE = par_force OCISBP_NEGATIVE;;
 
 (* Lean: point *)
 let OCISBP_POINT = prove

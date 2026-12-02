@@ -21,7 +21,8 @@ let C849SM_BOUNDS_DEF = new_definition
     &7 / &5 <= c + s /\ c + s <= &10 / &7 /\ c - s <= &1 / &5`;;
 
 (* Lean: bounds *)
-let C849SM_BOUNDS = prove
+let C849SM_BOUNDS = par_future (fun () ->
+ prove
  (`forall c s a. &0 < c /\ &0 <= s /\ s <= c /\ c pow 2 + s pow 2 = &1 /\
            &1 < a /\ a <= s + c / &2 ==> c849sm_bounds c s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[C849SM_BOUNDS_DEF] THEN
@@ -40,27 +41,34 @@ let C849SM_BOUNDS = prove
   NLIN_FACTS_TAC [SQ_NONNEG `c + s - &7 / &5`; SQ_NONNEG `c - s`;
                   SQ_NONNEG `c + s - &10 / &7`]
    [`&7 / &5 <= c + s`; `c + s <= &10 / &7`] THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* Lean: frame (private) *)
-let C849SM_FRAME = prove
+let C849SM_FRAME = par_future (fun () ->
+ prove
  (`forall p q. &0 <= p /\ &0 <= q /\ p pow 2 + q pow 2 = &1
          ==> p <= &1 /\ q <= &1 /\ &1 <= p + q /\ p + q <= &10 / &7 /\ p * q <= &1 / &2`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN
   NLIN_TAC [SQ_NONNEG `p:real`; SQ_NONNEG `q:real`; SQ_NONNEG `p - &1`;
             SQ_NONNEG `q - &1`; SQ_NONNEG `p + q - &1`; SQ_NONNEG `p - q`;
-            SQ_NONNEG `p + q - &10 / &7`]);;
+            SQ_NONNEG `p + q - &10 / &7`]));;
 
 (* Lean: weighted (private) *)
-let C849SM_WEIGHTED = prove
+let C849SM_WEIGHTED = par_future (fun () ->
+ prove
  (`forall c s f g. &0 <= c /\ &0 <= s /\ s <= c /\ c + s <= &10 / &7 /\
              f <= g /\ f + g <= &11 / &8 ==> c * f + s * g < &1`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   NLIN_FACTS_TAC [] [`&0 <= (c - s) * (g - f)`; `&0 <= (c + s) * (&11 / &8 - (f + g))`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C849SM_BOUNDS = par_force C849SM_BOUNDS
+and C849SM_FRAME = par_force C849SM_FRAME
+and C849SM_WEIGHTED = par_force C849SM_WEIGHTED;;
 
 (* Lean: lowerV_b_pos *)
-let C849SM_LOWERV_B_POS = prove
+let C849SM_LOWERV_B_POS = par_future (fun () ->
+ prove
  (`forall p q c s. &0 <= p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 /\ c pow 2 + s pow 2 = &1 /\
              &0 <= c /\ &0 <= s /\ q <= p /\ &0 <= c * q - s * p
              ==> &0 < &1 + (c * p + s * q) + (c * q - s * p) +
@@ -73,10 +81,11 @@ let C849SM_LOWERV_B_POS = prove
    [`&0 <= c * p`; `&0 <= s * q`; `&0 <= c * p + s * q`; `c * p + s * q <= &1`;
     `&0 <= (c * p + s * q) * (&10 / &7 - (p + q))`;
     `&0 <= (c * q - s * p) * (p - q)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: lowerV_b_neg *)
-let C849SM_LOWERV_B_NEG = prove
+let C849SM_LOWERV_B_NEG = par_future (fun () ->
+ prove
  (`forall p q c s. &0 <= p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 /\
              &0 <= c /\ &0 <= s /\ q <= p /\ s <= c /\ c + s <= &10 / &7
              ==> &0 < &1 + (c * p + s * q) + (c * q - s * p) * (p - (&37 / &50) * q) -
@@ -97,10 +106,11 @@ let C849SM_LOWERV_B_NEG = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; DISCH_TAC] THEN
   NLIN_TAC ~deg2:false
    [C849SM_EQ_HINT `c:real` (ASSUME `p pow 2 + q pow 2 = &1`);
-    C849SM_EQ_HINT `s:real` (ASSUME `p pow 2 + q pow 2 = &1`)]);;
+    C849SM_EQ_HINT `s:real` (ASSUME `p pow 2 + q pow 2 = &1`)]));;
 
 (* Lean: lowerU_b_pos *)
-let C849SM_LOWERU_B_POS = prove
+let C849SM_LOWERU_B_POS = par_future (fun () ->
+ prove
  (`forall p q c s. &0 <= p /\ &3 / &7 <= q /\ p pow 2 + q pow 2 = &1 /\
              &0 <= c /\ &0 <= s /\ s <= c /\ c + s <= &10 / &7
              ==> &0 < &1 + (c * p + s * q) + (c * q - s * p) +
@@ -122,10 +132,11 @@ let C849SM_LOWERU_B_POS = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; DISCH_TAC] THEN
   NLIN_TAC ~deg2:false
    [C849SM_EQ_HINT `c:real` (ASSUME `p pow 2 + q pow 2 = &1`);
-    C849SM_EQ_HINT `s:real` (ASSUME `p pow 2 + q pow 2 = &1`)]);;
+    C849SM_EQ_HINT `s:real` (ASSUME `p pow 2 + q pow 2 = &1`)]));;
 
 (* Lean: lowerV_a_pos *)
-let C849SM_LOWERV_A_POS = prove
+let C849SM_LOWERV_A_POS = par_future (fun () ->
+ prove
  (`forall p q c s. &0 <= p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 /\ c849sm_bounds c s /\
              &0 <= c * q - s * p
              ==> &0 < &1 + (c * p + s * q) - (&27 / &20) * (p + q) + (c * q - s * p) * c`,
@@ -134,10 +145,11 @@ let C849SM_LOWERV_A_POS = prove
                   SQ_NONNEG `(&13 / &20) * p + (&3 / &4) * q - &1`]
    [`&0 <= p * (c - &7 / &10)`; `&0 <= q * (s - &3 / &5)`;
     `&0 <= (c * q - s * p) * c`; `(&13 / &20) * p + (&3 / &4) * q < &1`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: lowerV_a_neg *)
-let C849SM_LOWERV_A_NEG = prove
+let C849SM_LOWERV_A_NEG = par_future (fun () ->
+ prove
  (`forall p q c s. &0 <= p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 /\ c849sm_bounds c s
              ==> &0 < &1 + (c * p + s * q) - (&27 / &20) * (p + q) +
                       (&13 / &20) * (c * q - s * p) * (c - s)`,
@@ -150,10 +162,11 @@ let C849SM_LOWERV_A_NEG = prove
     `&27 / &20 - s - (&13 / &20) * c * (c - s) <= &33 / &50`;
     `p * (&27 / &20 - c + (&13 / &20) * s * (c - s)) <= p * (&33 / &50)`;
     `q * (&27 / &20 - s - (&13 / &20) * c * (c - s)) <= q * (&33 / &50)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: lowerU_a_pos *)
-let C849SM_LOWERU_A_POS = prove
+let C849SM_LOWERU_A_POS = par_future (fun () ->
+ prove
  (`forall p q c s. &0 <= p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 /\ c pow 2 + s pow 2 = &1 /\
              c849sm_bounds c s
              ==> &0 < &1 + (c * p + s * q) - (&2 * q + (&3 / &5) * p) + (c * q - s * p) * c`,
@@ -165,4 +178,11 @@ let C849SM_LOWERU_A_POS = prove
     `p * (&3 / &5 - c + c * s) <= p * (&2 / &5)`;
     `q * (&1 - s + s pow 2) <= q * (&4 / &5)`;
     `(&2 / &5) * p + (&4 / &5) * q < &1`] THEN
-  NLIN_TAC ~deg2:false [C849SM_EQ_HINT `q:real` (ASSUME `c pow 2 + s pow 2 = &1`)]);;
+  NLIN_TAC ~deg2:false [C849SM_EQ_HINT `q:real` (ASSUME `c pow 2 + s pow 2 = &1`)]));;
+(* the 6 computations above are independent and run in parallel (par.ml) *)
+let C849SM_LOWERV_B_POS = par_force C849SM_LOWERV_B_POS
+and C849SM_LOWERV_B_NEG = par_force C849SM_LOWERV_B_NEG
+and C849SM_LOWERU_B_POS = par_force C849SM_LOWERU_B_POS
+and C849SM_LOWERV_A_POS = par_force C849SM_LOWERV_A_POS
+and C849SM_LOWERV_A_NEG = par_force C849SM_LOWERV_A_NEG
+and C849SM_LOWERU_A_POS = par_force C849SM_LOWERU_A_POS;;

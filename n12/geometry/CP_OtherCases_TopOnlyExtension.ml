@@ -29,7 +29,8 @@ let OCTOE_CU_TAC =
   [NLIN_TAC [SQ_NONNEG `s:real`; SQ_NONNEG `c - &1`]; ALL_TAC];;
 
 (* Lean: positive (private) *)
-let OCTOE_POSITIVE = prove
+let OCTOE_POSITIVE = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\
      &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
      linside c s u v a (&7 / &20) (&7 / &20) /\ linside c s u v a (&2 / &5) (&1) /\
@@ -38,10 +39,11 @@ let OCTOE_POSITIVE = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN OCTOE_CU_TAC THEN
   OCTOE_SHORT_TAC `&1 / &2` `&37 / &50` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[linside]) THEN REWRITE_TAC[linside] THEN
-  OCTOE_ARITH_TAC);;
+  OCTOE_ARITH_TAC));;
 
 (* Lean: negative (private) *)
-let OCTOE_NEGATIVE = prove
+let OCTOE_NEGATIVE = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\
      &1 < a /\ &0 < c /\ s <= &0 /\ --s <= c /\
      linside c s u v a (&7 / &20) (&7 / &20) /\ linside c s u v a (&2 / &5) (&1) /\
@@ -52,10 +54,14 @@ let OCTOE_NEGATIVE = prove
   OCTOE_SHORT_TAC `&1 / &2` `--(&13 / &50)` THEN
   OCTOE_SHORT_TAC `&1 / &2` `&37 / &50` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[linside]) THEN REWRITE_TAC[linside] THEN
-  OCTOE_ARITH_TAC);;
+  OCTOE_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCTOE_POSITIVE = par_force OCTOE_POSITIVE
+and OCTOE_NEGATIVE = par_force OCTOE_NEGATIVE;;
 
 (* Lean: point *)
-let OCTOE_POINT = prove
+let OCTOE_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\
      linside c s u v a (&7 / &20) (&7 / &20) /\ linside c s u v a (&2 / &5) (&1) /\
      ~linside c s u v a (&0) (&13 / &50) /\ ~linside c s u v a (&0) (&1) /\
@@ -75,14 +81,18 @@ let OCTOE_POINT = prove
   [MATCH_MP_TAC OCTOE_POSITIVE; MATCH_MP_TAC OCTOE_NEGATIVE] THEN
   ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THEN TRY RASM_ARITH_TAC THEN
-  UNDISCH_TAC `abs s1 <= c1` THEN RASM_ARITH_TAC);;
+  UNDISCH_TAC `abs s1 <= c1` THEN RASM_ARITH_TAC));;
 
 (* Lean: S12 inside_translated_iff (helper) *)
-let OCTOE_INSIDE_TRANSLATED = prove
+let OCTOE_INSIDE_TRANSLATED = par_future (fun () ->
+ prove
  (`forall c s u v a x y p q.
      linside c s (u - (c * x + s * y)) (v - (--s * x + c * y)) a p q <=>
      linside c s u v a (x + p) (y + q)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCTOE_POINT = par_force OCTOE_POINT
+and OCTOE_INSIDE_TRANSLATED = par_force OCTOE_INSIDE_TRANSLATED;;
 
 (* Lean: point_original *)
 let OCTOE_POINT_ORIGINAL = prove

@@ -35,7 +35,7 @@ let c715mq_small_checked fam k w sigs =
   if hi > 2 then failwith "c715mq_small_checked: upper > 2" else
   let sigs = map (fun (m, kq, ow) -> (m, kq, List.sort compare ow)) sigs in
   List.iter (fun (m, kq, ow) ->
-      if not (Hashtbl.mem LQ_TABLE (m, kq, ow)) then failwith "c715mq_small_checked: unchecked query")
+      if not (locked_mem LQ_TABLE (m, kq, ow)) then failwith "c715mq_small_checked: unchecked query")
     sigs;
   let al = map (List.sort compare) w.dallowed in
   List.iter (fun s ->
@@ -184,95 +184,140 @@ let c715mq_mergedF_hints = [
       [(nlin_rat "3", nlin_rat "113/50"); (nlin_rat "47/20", nlin_rat "33/20"); (nlin_rat "2", nlin_rat "113/50")])];;
 
 (* Lean: mergedFQuery1 *)
-let C715MQ_MERGEDF_QUERY1 = slq_new (el 0 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY1 = par_future (fun () ->
+ slq_new (el 0 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery2 *)
-let C715MQ_MERGEDF_QUERY2 = slq_new (el 1 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY2 = par_future (fun () ->
+ slq_new (el 1 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery4 *)
-let C715MQ_MERGEDF_QUERY4 = slq_new (el 2 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY4 = par_future (fun () ->
+ slq_new (el 2 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery8 *)
-let C715MQ_MERGEDF_QUERY8 = slq_new (el 3 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY8 = par_future (fun () ->
+ slq_new (el 3 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery16 *)
-let C715MQ_MERGEDF_QUERY16 = slq_new (el 4 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY16 = par_future (fun () ->
+ slq_new (el 4 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery64 *)
-let C715MQ_MERGEDF_QUERY64 = slq_new (el 5 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY64 = par_future (fun () ->
+ slq_new (el 5 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery256 *)
-let C715MQ_MERGEDF_QUERY256 = slq_new (el 6 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY256 = par_future (fun () ->
+ slq_new (el 6 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery3 *)
-let C715MQ_MERGEDF_QUERY3 = slq_new (el 7 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY3 = par_future (fun () ->
+ slq_new (el 7 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery5 *)
-let C715MQ_MERGEDF_QUERY5 = slq_new (el 8 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY5 = par_future (fun () ->
+ slq_new (el 8 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery9 *)
-let C715MQ_MERGEDF_QUERY9 = slq_new (el 9 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY9 = par_future (fun () ->
+ slq_new (el 9 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery17 *)
-let C715MQ_MERGEDF_QUERY17 = slq_new (el 10 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY17 = par_future (fun () ->
+ slq_new (el 10 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery33 *)
-let C715MQ_MERGEDF_QUERY33 = slq_new (el 11 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY33 = par_future (fun () ->
+ slq_new (el 11 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery65 *)
-let C715MQ_MERGEDF_QUERY65 = slq_new (el 12 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY65 = par_future (fun () ->
+ slq_new (el 12 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery129 *)
-let C715MQ_MERGEDF_QUERY129 = slq_new (el 13 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY129 = par_future (fun () ->
+ slq_new (el 13 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery257 *)
-let C715MQ_MERGEDF_QUERY257 = slq_new (el 14 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY257 = par_future (fun () ->
+ slq_new (el 14 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery513 *)
-let C715MQ_MERGEDF_QUERY513 = slq_new (el 15 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY513 = par_future (fun () ->
+ slq_new (el 15 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery6 *)
-let C715MQ_MERGEDF_QUERY6 = slq_new (el 16 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY6 = par_future (fun () ->
+ slq_new (el 16 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery10 *)
-let C715MQ_MERGEDF_QUERY10 = slq_new (el 17 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY10 = par_future (fun () ->
+ slq_new (el 17 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery18 *)
-let C715MQ_MERGEDF_QUERY18 = slq_new (el 18 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY18 = par_future (fun () ->
+ slq_new (el 18 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery34 *)
-let C715MQ_MERGEDF_QUERY34 = slq_new (el 19 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY34 = par_future (fun () ->
+ slq_new (el 19 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery66 *)
-let C715MQ_MERGEDF_QUERY66 = slq_new (el 20 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY66 = par_future (fun () ->
+ slq_new (el 20 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery130 *)
-let C715MQ_MERGEDF_QUERY130 = slq_new (el 21 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY130 = par_future (fun () ->
+ slq_new (el 21 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery258 *)
-let C715MQ_MERGEDF_QUERY258 = slq_new (el 22 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY258 = par_future (fun () ->
+ slq_new (el 22 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery514 *)
-let C715MQ_MERGEDF_QUERY514 = slq_new (el 23 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY514 = par_future (fun () ->
+ slq_new (el 23 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery12 *)
-let C715MQ_MERGEDF_QUERY12 = slq_new (el 24 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY12 = par_future (fun () ->
+ slq_new (el 24 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery20 *)
-let C715MQ_MERGEDF_QUERY20 = slq_new (el 25 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY20 = par_future (fun () ->
+ slq_new (el 25 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery36 *)
-let C715MQ_MERGEDF_QUERY36 = slq_new (el 26 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY36 = par_future (fun () ->
+ slq_new (el 26 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery68 *)
-let C715MQ_MERGEDF_QUERY68 = slq_new (el 27 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY68 = par_future (fun () ->
+ slq_new (el 27 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery132 *)
-let C715MQ_MERGEDF_QUERY132 = slq_new (el 28 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY132 = par_future (fun () ->
+ slq_new (el 28 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery260 *)
-let C715MQ_MERGEDF_QUERY260 = slq_new (el 29 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY260 = par_future (fun () ->
+ slq_new (el 29 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery516 *)
-let C715MQ_MERGEDF_QUERY516 = slq_new (el 30 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY516 = par_future (fun () ->
+ slq_new (el 30 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery24 *)
-let C715MQ_MERGEDF_QUERY24 = slq_new (el 31 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY24 = par_future (fun () ->
+ slq_new (el 31 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery40 *)
-let C715MQ_MERGEDF_QUERY40 = slq_new (el 32 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY40 = par_future (fun () ->
+ slq_new (el 32 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery72 *)
-let C715MQ_MERGEDF_QUERY72 = slq_new (el 33 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY72 = par_future (fun () ->
+ slq_new (el 33 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery136 *)
-let C715MQ_MERGEDF_QUERY136 = slq_new (el 34 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY136 = par_future (fun () ->
+ slq_new (el 34 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery264 *)
-let C715MQ_MERGEDF_QUERY264 = slq_new (el 35 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY264 = par_future (fun () ->
+ slq_new (el 35 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery520 *)
-let C715MQ_MERGEDF_QUERY520 = slq_new (el 36 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY520 = par_future (fun () ->
+ slq_new (el 36 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery80 *)
-let C715MQ_MERGEDF_QUERY80 = slq_new (el 37 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY80 = par_future (fun () ->
+ slq_new (el 37 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery144 *)
-let C715MQ_MERGEDF_QUERY144 = slq_new (el 38 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY144 = par_future (fun () ->
+ slq_new (el 38 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery272 *)
-let C715MQ_MERGEDF_QUERY272 = slq_new (el 39 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY272 = par_future (fun () ->
+ slq_new (el 39 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery96 *)
-let C715MQ_MERGEDF_QUERY96 = slq_new (el 40 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY96 = par_future (fun () ->
+ slq_new (el 40 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery192 *)
-let C715MQ_MERGEDF_QUERY192 = slq_new (el 41 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY192 = par_future (fun () ->
+ slq_new (el 41 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery320 *)
-let C715MQ_MERGEDF_QUERY320 = slq_new (el 42 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY320 = par_future (fun () ->
+ slq_new (el 42 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery576 *)
-let C715MQ_MERGEDF_QUERY576 = slq_new (el 43 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY576 = par_future (fun () ->
+ slq_new (el 43 c715mq_mergedF_hints));;
 (* Lean: mergedFQuery384 *)
-let C715MQ_MERGEDF_QUERY384 = slq_new (el 44 c715mq_mergedF_hints);;
+let C715MQ_MERGEDF_QUERY384 = par_future (fun () ->
+ slq_new (el 44 c715mq_mergedF_hints));;
 
 (* Lean: mergedF *)
 let c715mq_mergedF = { dmask = 17408; dlower = 1; dupper = 2;
@@ -282,8 +327,8 @@ let c715mq_mergedF = { dmask = 17408; dlower = 1; dupper = 2;
 let c715mq_mergedF_signatures = [(17408, 0, [0]); (17408, 0, [1]); (17408, 0, [2]); (17408, 0, [3]); (17408, 0, [4]); (17408, 0, [6]); (17408, 0, [8]); (17408, 0, [0; 1]); (17408, 0, [0; 2]); (17408, 0, [0; 3]); (17408, 0, [0; 4]); (17408, 0, [0; 5]); (17408, 0, [0; 6]); (17408, 0, [0; 7]); (17408, 0, [0; 8]); (17408, 0, [0; 9]); (17408, 0, [1; 2]); (17408, 0, [1; 3]); (17408, 0, [1; 4]); (17408, 0, [1; 5]); (17408, 0, [1; 6]); (17408, 0, [1; 7]); (17408, 0, [1; 8]); (17408, 0, [1; 9]); (17408, 0, [2; 3]); (17408, 0, [2; 4]); (17408, 0, [2; 5]); (17408, 0, [2; 6]); (17408, 0, [2; 7]); (17408, 0, [2; 8]); (17408, 0, [2; 9]); (17408, 0, [3; 4]); (17408, 0, [3; 5]); (17408, 0, [3; 6]); (17408, 0, [3; 7]); (17408, 0, [3; 8]); (17408, 0, [3; 9]); (17408, 0, [4; 6]); (17408, 0, [4; 7]); (17408, 0, [4; 8]); (17408, 0, [5; 6]); (17408, 0, [6; 7]); (17408, 0, [6; 8]); (17408, 0, [6; 9]); (17408, 0, [7; 8])];;
 
 (* Lean: mergedF_checked *)
-let C715MQ_MERGEDF_CHECKED =
-  c715mq_small_checked `c715ri_family` 0 c715mq_mergedF c715mq_mergedF_signatures;;
+let C715MQ_MERGEDF_CHECKED = par_future (fun () ->
+ c715mq_small_checked `c715ri_family` 0 c715mq_mergedF c715mq_mergedF_signatures);;
 
 (* query hints (mask, kind, owned, inside points, outside points) of the
    Lean mergedGQuery* certificates, in Lean order *)
@@ -311,19 +356,26 @@ let c715mq_mergedG_hints = [
       [(nlin_rat "3", nlin_rat "12/5"); (nlin_rat "113/50", nlin_rat "2")])];;
 
 (* Lean: mergedGQuery1 *)
-let C715MQ_MERGEDG_QUERY1 = slq_new (el 0 c715mq_mergedG_hints);;
+let C715MQ_MERGEDG_QUERY1 = par_future (fun () ->
+ slq_new (el 0 c715mq_mergedG_hints));;
 (* Lean: mergedGQuery2 *)
-let C715MQ_MERGEDG_QUERY2 = slq_new (el 1 c715mq_mergedG_hints);;
+let C715MQ_MERGEDG_QUERY2 = par_future (fun () ->
+ slq_new (el 1 c715mq_mergedG_hints));;
 (* Lean: mergedGQuery4 *)
-let C715MQ_MERGEDG_QUERY4 = slq_new (el 2 c715mq_mergedG_hints);;
+let C715MQ_MERGEDG_QUERY4 = par_future (fun () ->
+ slq_new (el 2 c715mq_mergedG_hints));;
 (* Lean: mergedGQuery8 *)
-let C715MQ_MERGEDG_QUERY8 = slq_new (el 3 c715mq_mergedG_hints);;
+let C715MQ_MERGEDG_QUERY8 = par_future (fun () ->
+ slq_new (el 3 c715mq_mergedG_hints));;
 (* Lean: mergedGQuery16 *)
-let C715MQ_MERGEDG_QUERY16 = slq_new (el 4 c715mq_mergedG_hints);;
+let C715MQ_MERGEDG_QUERY16 = par_future (fun () ->
+ slq_new (el 4 c715mq_mergedG_hints));;
 (* Lean: mergedGQuery32 *)
-let C715MQ_MERGEDG_QUERY32 = slq_new (el 5 c715mq_mergedG_hints);;
+let C715MQ_MERGEDG_QUERY32 = par_future (fun () ->
+ slq_new (el 5 c715mq_mergedG_hints));;
 (* Lean: mergedGQuery128 *)
-let C715MQ_MERGEDG_QUERY128 = slq_new (el 6 c715mq_mergedG_hints);;
+let C715MQ_MERGEDG_QUERY128 = par_future (fun () ->
+ slq_new (el 6 c715mq_mergedG_hints));;
 
 (* Lean: mergedG *)
 let c715mq_mergedG = { dmask = 17408; dlower = 1; dupper = 1;
@@ -333,5 +385,60 @@ let c715mq_mergedG = { dmask = 17408; dlower = 1; dupper = 1;
 let c715mq_mergedG_signatures = [(17408, 1, [0]); (17408, 1, [1]); (17408, 1, [2]); (17408, 1, [3]); (17408, 1, [4]); (17408, 1, [5]); (17408, 1, [7])];;
 
 (* Lean: mergedG_checked *)
-let C715MQ_MERGEDG_CHECKED =
-  c715mq_small_checked `c715ri_family` 1 c715mq_mergedG c715mq_mergedG_signatures;;
+let C715MQ_MERGEDG_CHECKED = par_future (fun () ->
+ c715mq_small_checked `c715ri_family` 1 c715mq_mergedG c715mq_mergedG_signatures);;
+(* the 54 computations above are independent and run in parallel (par.ml) *)
+let C715MQ_MERGEDF_QUERY1 = par_force C715MQ_MERGEDF_QUERY1
+and C715MQ_MERGEDF_QUERY2 = par_force C715MQ_MERGEDF_QUERY2
+and C715MQ_MERGEDF_QUERY4 = par_force C715MQ_MERGEDF_QUERY4
+and C715MQ_MERGEDF_QUERY8 = par_force C715MQ_MERGEDF_QUERY8
+and C715MQ_MERGEDF_QUERY16 = par_force C715MQ_MERGEDF_QUERY16
+and C715MQ_MERGEDF_QUERY64 = par_force C715MQ_MERGEDF_QUERY64
+and C715MQ_MERGEDF_QUERY256 = par_force C715MQ_MERGEDF_QUERY256
+and C715MQ_MERGEDF_QUERY3 = par_force C715MQ_MERGEDF_QUERY3
+and C715MQ_MERGEDF_QUERY5 = par_force C715MQ_MERGEDF_QUERY5
+and C715MQ_MERGEDF_QUERY9 = par_force C715MQ_MERGEDF_QUERY9
+and C715MQ_MERGEDF_QUERY17 = par_force C715MQ_MERGEDF_QUERY17
+and C715MQ_MERGEDF_QUERY33 = par_force C715MQ_MERGEDF_QUERY33
+and C715MQ_MERGEDF_QUERY65 = par_force C715MQ_MERGEDF_QUERY65
+and C715MQ_MERGEDF_QUERY129 = par_force C715MQ_MERGEDF_QUERY129
+and C715MQ_MERGEDF_QUERY257 = par_force C715MQ_MERGEDF_QUERY257
+and C715MQ_MERGEDF_QUERY513 = par_force C715MQ_MERGEDF_QUERY513
+and C715MQ_MERGEDF_QUERY6 = par_force C715MQ_MERGEDF_QUERY6
+and C715MQ_MERGEDF_QUERY10 = par_force C715MQ_MERGEDF_QUERY10
+and C715MQ_MERGEDF_QUERY18 = par_force C715MQ_MERGEDF_QUERY18
+and C715MQ_MERGEDF_QUERY34 = par_force C715MQ_MERGEDF_QUERY34
+and C715MQ_MERGEDF_QUERY66 = par_force C715MQ_MERGEDF_QUERY66
+and C715MQ_MERGEDF_QUERY130 = par_force C715MQ_MERGEDF_QUERY130
+and C715MQ_MERGEDF_QUERY258 = par_force C715MQ_MERGEDF_QUERY258
+and C715MQ_MERGEDF_QUERY514 = par_force C715MQ_MERGEDF_QUERY514
+and C715MQ_MERGEDF_QUERY12 = par_force C715MQ_MERGEDF_QUERY12
+and C715MQ_MERGEDF_QUERY20 = par_force C715MQ_MERGEDF_QUERY20
+and C715MQ_MERGEDF_QUERY36 = par_force C715MQ_MERGEDF_QUERY36
+and C715MQ_MERGEDF_QUERY68 = par_force C715MQ_MERGEDF_QUERY68
+and C715MQ_MERGEDF_QUERY132 = par_force C715MQ_MERGEDF_QUERY132
+and C715MQ_MERGEDF_QUERY260 = par_force C715MQ_MERGEDF_QUERY260
+and C715MQ_MERGEDF_QUERY516 = par_force C715MQ_MERGEDF_QUERY516
+and C715MQ_MERGEDF_QUERY24 = par_force C715MQ_MERGEDF_QUERY24
+and C715MQ_MERGEDF_QUERY40 = par_force C715MQ_MERGEDF_QUERY40
+and C715MQ_MERGEDF_QUERY72 = par_force C715MQ_MERGEDF_QUERY72
+and C715MQ_MERGEDF_QUERY136 = par_force C715MQ_MERGEDF_QUERY136
+and C715MQ_MERGEDF_QUERY264 = par_force C715MQ_MERGEDF_QUERY264
+and C715MQ_MERGEDF_QUERY520 = par_force C715MQ_MERGEDF_QUERY520
+and C715MQ_MERGEDF_QUERY80 = par_force C715MQ_MERGEDF_QUERY80
+and C715MQ_MERGEDF_QUERY144 = par_force C715MQ_MERGEDF_QUERY144
+and C715MQ_MERGEDF_QUERY272 = par_force C715MQ_MERGEDF_QUERY272
+and C715MQ_MERGEDF_QUERY96 = par_force C715MQ_MERGEDF_QUERY96
+and C715MQ_MERGEDF_QUERY192 = par_force C715MQ_MERGEDF_QUERY192
+and C715MQ_MERGEDF_QUERY320 = par_force C715MQ_MERGEDF_QUERY320
+and C715MQ_MERGEDF_QUERY576 = par_force C715MQ_MERGEDF_QUERY576
+and C715MQ_MERGEDF_QUERY384 = par_force C715MQ_MERGEDF_QUERY384
+and C715MQ_MERGEDF_CHECKED = par_force C715MQ_MERGEDF_CHECKED
+and C715MQ_MERGEDG_QUERY1 = par_force C715MQ_MERGEDG_QUERY1
+and C715MQ_MERGEDG_QUERY2 = par_force C715MQ_MERGEDG_QUERY2
+and C715MQ_MERGEDG_QUERY4 = par_force C715MQ_MERGEDG_QUERY4
+and C715MQ_MERGEDG_QUERY8 = par_force C715MQ_MERGEDG_QUERY8
+and C715MQ_MERGEDG_QUERY16 = par_force C715MQ_MERGEDG_QUERY16
+and C715MQ_MERGEDG_QUERY32 = par_force C715MQ_MERGEDG_QUERY32
+and C715MQ_MERGEDG_QUERY128 = par_force C715MQ_MERGEDG_QUERY128
+and C715MQ_MERGEDG_CHECKED = par_force C715MQ_MERGEDG_CHECKED;;

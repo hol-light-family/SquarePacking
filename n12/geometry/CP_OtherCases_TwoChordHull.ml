@@ -46,7 +46,8 @@ let OCTCH_POSITIVE_POINT = prove
   REWRITE_TAC[linside] THEN RASM_ARITH_TAC);;
 
 (* Lean: positive_points (private) *)
-let OCTCH_POSITIVE_POINTS = prove
+let OCTCH_POSITIVE_POINTS = par_future (fun () ->
+ prove
  (`forall c s u v a.
       c * c + s * s = &1 /\ &0 < a /\
       &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
@@ -56,10 +57,11 @@ let OCTCH_POSITIVE_POINTS = prove
           linside c s u v a (&24 / &25) (&11 / &100)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN
   MATCH_MP_TAC OCTCH_POSITIVE_POINT THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
 
 (* Lean: negative_segment_impossible (private) *)
-let OCTCH_NEGATIVE_SEGMENT_IMPOSSIBLE = prove
+let OCTCH_NEGATIVE_SEGMENT_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a.
       c * c + s * s = &1 /\ &0 < a /\
       &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
@@ -122,7 +124,10 @@ let OCTCH_NEGATIVE_SEGMENT_IMPOSSIBLE = prove
     ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `&43 / &500 < &7 / &25 * c * s` ASSUME_TAC THENL
    [RASM_ARITH_TAC; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCTCH_POSITIVE_POINTS = par_force OCTCH_POSITIVE_POINTS
+and OCTCH_NEGATIVE_SEGMENT_IMPOSSIBLE = par_force OCTCH_NEGATIVE_SEGMENT_IMPOSSIBLE;;
 
 (* Lean: points *)
 let OCTCH_POINTS = prove

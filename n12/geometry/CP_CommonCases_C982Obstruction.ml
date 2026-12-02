@@ -36,19 +36,22 @@ let CCC982_NCONTRA_TAC n =
   MP_TAC(ASSUME n) THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC;;
 
 (* the origin is owned: the four anchor inequalities *)
-let CCC982_ORIGIN_TAC =
-  FIRST_ASSUM(fun th ->
+let CCC982_ORIGIN_TAC = par_future (fun () ->
+ FIRST_ASSUM(fun th ->
     if can (term_match [] `linside c s u v a (&0) (&0)`) (concl th)
-    then STRIP_ASSUME_TAC(REWRITE_RULE[linside] th) else NO_TAC);;
+    then STRIP_ASSUME_TAC(REWRITE_RULE[linside] th) else NO_TAC));;
 
 (* discharge the segment-avoidance premise of a SegmentSupport lemma from   *)
 (* the (inline) Avoid hypothesis                                            *)
-let CCC982_SEGMENT_TAC =
-  X_GEN_TAC `w:real` THEN DISCH_TAC THEN DISCH_TAC THEN
+let CCC982_SEGMENT_TAC = par_future (fun () ->
+ X_GEN_TAC `w:real` THEN DISCH_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM(fun th -> if is_forall(concl th) then
     MP_TAC(MP (MP (SPEC `w:real` th) (ASSUME `&0 <= w`)) (ASSUME `w <= &1`))
     else NO_TAC) THEN
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC;;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCC982_ORIGIN_TAC = par_force CCC982_ORIGIN_TAC
+and CCC982_SEGMENT_TAC = par_force CCC982_SEGMENT_TAC;;
 
 let CCC982_PREMISES_TAC =
   REPEAT CONJ_TAC THEN

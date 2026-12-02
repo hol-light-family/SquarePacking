@@ -38,25 +38,38 @@ let c983fmc_input = new_definition
     (forall x y. linside cK sK uK vK aK x y ==> --(&2) <= x) /\
     ldisj cK sK uK vK aK cW sW uW vW aW`;;
 
-let C983FMC_W = [`cW:real`; `sW:real`; `uW:real`; `vW:real`; `aW:real`];;
-let C983FMC_K = [`cK:real`; `sK:real`; `uK:real`; `vK:real`; `aK:real`];;
-let C983FMC_HYP =
-  "cW * cW + sW * sW = &1 /\\ &0 < aW /\\ cK * cK + sK * sK = &1 /\\ &0 < aK /\\ c983fmc_input cW sW uW vW aW cK sK uK vK aK";;
+let C983FMC_W = par_future (fun () ->
+ [`cW:real`; `sW:real`; `uW:real`; `vW:real`; `aW:real`]);;
+let C983FMC_K = par_future (fun () ->
+ [`cK:real`; `sK:real`; `uK:real`; `vK:real`; `aK:real`]);;
+let C983FMC_HYP = par_future (fun () ->
+ "cW * cW + sW * sW = &1 /\\ &0 < aW /\\ cK * cK + sK * sK = &1 /\\ &0 < aK /\\ c983fmc_input cW sW uW vW aW cK sK uK vK aK");;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C983FMC_W = par_force C983FMC_W
+and C983FMC_K = par_force C983FMC_K
+and C983FMC_HYP = par_force C983FMC_HYP;;
 let c983fmc_stmtv vars extra concl = parse_term (Printf.sprintf "!cW sW uW vW aW cK sK uK vK aK%s. %s ==> %s"
   vars (String.concat " /\\ " (C983FMC_HYP :: extra)) concl);;
 let c983fmc_stmt = c983fmc_stmtv "";;
-let C983FMC_ORIENT = ["&0 < cW"; "&0 <= sW"; "sW <= cW"; "~linside cW sW uW vW aW (&0) (&0)"];;
+let C983FMC_ORIENT = par_future (fun () ->
+ ["&0 < cW"; "&0 <= sW"; "sW <= cW"; "~linside cW sW uW vW aW (&0) (&0)"]);;
 
 (* open the hypotheses, keeping the Input assumption *)
-let C983FMC_OPEN_TAC =
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
+let C983FMC_OPEN_TAC = par_future (fun () ->
+ REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM(fun th -> if is_comb (concl th) && fst (strip_comb (concl th)) = `c983fmc_input`
-                        then STRIP_ASSUME_TAC (REWRITE_RULE[c983fmc_input] th) else NO_TAC);;
+                        then STRIP_ASSUME_TAC (REWRITE_RULE[c983fmc_input] th) else NO_TAC));;
 (* unfold the positive linside assumptions *)
-let C983FMC_UNFOLD_TAC =
-  RULE_ASSUM_TAC(fun th -> let t = concl th in
-    if is_comb t && fst (strip_comb t) = `linside` then REWRITE_RULE[linside] th else th);;
-let C983FMC_LIN = NLIN_TAC ~deg2:false [];;
+let C983FMC_UNFOLD_TAC = par_future (fun () ->
+ RULE_ASSUM_TAC(fun th -> let t = concl th in
+    if is_comb t && fst (strip_comb t) = `linside` then REWRITE_RULE[linside] th else th));;
+let C983FMC_LIN = par_future (fun () ->
+ NLIN_TAC ~deg2:false []);;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C983FMC_ORIENT = par_force C983FMC_ORIENT
+and C983FMC_OPEN_TAC = par_force C983FMC_OPEN_TAC
+and C983FMC_UNFOLD_TAC = par_force C983FMC_UNFOLD_TAC
+and C983FMC_LIN = par_force C983FMC_LIN;;
 let C983FMC_FACT t tac = SUBGOAL_THEN t ASSUME_TAC THENL [tac; ALL_TAC];;
 let C983FMC_MISS_TAC tm =
   UNDISCH_TAC tm THEN REWRITE_TAC[linside; TAUT `~p ==> false <=> p`] THEN
@@ -104,7 +117,8 @@ let C983FMC_ACTUAL_INPUT =
            REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP bx) THEN REAL_ARITH_TAC]);;
 
 (* Lean: missing_faces *)
-let C983FMC_MISSING_FACES = prove
+let C983FMC_MISSING_FACES = par_future (fun () ->
+ prove
  (c983fmc_stmt C983FMC_ORIENT
     "uW + aW <= &0 /\\ uW < --(&1) /\\ vW + aW <= sW /\\ (&7 / &13) * cW < sW",
   C983FMC_OPEN_TAC THEN C983FMC_UNFOLD_TAC THEN
@@ -116,13 +130,17 @@ let C983FMC_MISSING_FACES = prove
   C983FMC_FACT `vW + aW <= sW`
     (REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
      C983FMC_MISS_TAC `~linside cW sW uW vW aW (--(&1)) (&0)`) THEN
-  ASM_REWRITE_TAC[] THEN C983FMC_LIN);;
+  ASM_REWRITE_TAC[] THEN C983FMC_LIN));;
 
 (* Lean: singleton_bar *)
-let C983FMC_SINGLETON_BAR = prove
+let C983FMC_SINGLETON_BAR = par_future (fun () ->
+ prove
  (c983fmc_stmt [] "!y. --(&1) <= y ==> y <= --(&13 / &50) ==> linside cK sK uK vK aK (--(&1)) y",
   C983FMC_OPEN_TAC THEN MATCH_MP_TAC OCWPVG_VERTICAL_OWNED THEN
-  ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV);;
+  ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983FMC_MISSING_FACES = par_force C983FMC_MISSING_FACES
+and C983FMC_SINGLETON_BAR = par_force C983FMC_SINGLETON_BAR;;
 
 (* Lean: no_left_vertex *)
 let C983FMC_NO_LEFT_VERTEX = prove
@@ -205,7 +223,8 @@ let C983FMC_AUXILIARY_NOT_UPPER = prove
     C983FMC_LIN]);;
 
 (* Lean: auxiliary_lower *)
-let C983FMC_AUXILIARY_LOWER = prove
+let C983FMC_AUXILIARY_LOWER = par_future (fun () ->
+ prove
  (c983fmc_stmt C983FMC_ORIENT "--cW - (&13 / &50) * sW <= uW /\\ &1 < cW + (&13 / &50) * sW",
   C983FMC_OPEN_TAC THEN C983FMC_USE C983FMC_MISSING_FACES THEN
   SUBGOAL_THEN `~linside cW sW uW vW aW (--(&1)) (--(&13 / &50))` ASSUME_TAC THENL
@@ -222,10 +241,11 @@ let C983FMC_AUXILIARY_LOWER = prove
     C983FMC_UNFOLD_TAC THEN
     C983FMC_MISS_TAC `~linside cW sW uW vW aW (--(&1)) (--(&13 / &50))`;
     ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC);;
+  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC));;
 
 (* Lean: separator_cone *)
-let C983FMC_SEPARATOR_CONE = prove
+let C983FMC_SEPARATOR_CONE = par_future (fun () ->
+ prove
  (c983fmc_stmtv " nx ny" ["nx pow 2 + ny pow 2 = &1";
                 "ABT_upper cK sK uK vK aK nx ny <= ABT_lower cW sW uW vW aW nx ny"]
     "&0 < nx /\\ &0 < nx + ny",
@@ -234,7 +254,10 @@ let C983FMC_SEPARATOR_CONE = prove
                  ANTS_TAC THENL [REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC; STRIP_TAC] in
   sb C983FMC_K `--(&1)` `--(&13 / &50)` THEN sb C983FMC_W `&0` `--(&13 / &50)` THEN
   sb C983FMC_K `--(&1)` `--(&1)` THEN sb C983FMC_W `--(&7 / &20)` `--(&7 / &20)` THEN
-  CONJ_TAC THEN RASM_ARITH_TAC);;
+  CONJ_TAC THEN RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983FMC_AUXILIARY_LOWER = par_force C983FMC_AUXILIARY_LOWER
+and C983FMC_SEPARATOR_CONE = par_force C983FMC_SEPARATOR_CONE;;
 
 (* Lean: angle_window *)
 let C983FMC_ANGLE_WINDOW = prove

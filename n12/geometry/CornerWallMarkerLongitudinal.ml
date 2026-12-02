@@ -34,14 +34,16 @@ let CWML_H_DEF = new_definition
  `cwml_h (d:real) (t:real) (l:real) (r:real) = l * d - r * t + l * t + r * d`;;
 
 (* Lean: h_nonnegative *)
-let CWML_H_NONNEGATIVE = prove
+let CWML_H_NONNEGATIVE = par_future (fun () ->
+ prove
  (`forall d t l r. c977cc_normal d t /\ c977cc_normal l r ==> &0 <= cwml_h d t l r`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C977CSB_NORMAL_TAC THEN REWRITE_TAC[CWML_H_DEF] THEN
   NLIN_FACTS_TAC [] [`&0 <= d * (l - r)`; `&0 <= r * (d - t)`; `&0 <= l * t`; `&0 <= r * d`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: marker_support *)
-let CWML_MARKER_SUPPORT = prove
+let CWML_MARKER_SUPPORT = par_future (fun () ->
+ prove
  (`forall cW sW uW vW aW t l r.
      cW * cW + sW * sW = &1 /\ &0 < aW /\
      c977cc_normal cW t /\ c977cc_normal l r /\ sW = --t /\
@@ -60,7 +62,10 @@ let CWML_MARKER_SUPPORT = prove
    [`&0 <= (l * cW - r * t) * (((&33 / &20) * cW - (&47 / &20) * t) - (uW + aW))`;
     `&0 <= (l * t + r * cW) * (((&457 / &500) * t + &3 * cW) - (vW + aW))`] THEN
   NLIN_TAC ~deg2:false
-   [CWML_EQ_HINT `(&33 / &20) * l + &3 * r` (ASSUME `cW pow 2 + t pow 2 = &1`)]);;
+   [CWML_EQ_HINT `(&33 / &20) * l + &3 * r` (ASSUME `cW pow 2 + t pow 2 = &1`)]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWML_H_NONNEGATIVE = par_force CWML_H_NONNEGATIVE
+and CWML_MARKER_SUPPORT = par_force CWML_MARKER_SUPPORT;;
 
 (* Lean: bottom_axis_of_margin *)
 let CWML_BOTTOM_AXIS_OF_MARGIN = prove

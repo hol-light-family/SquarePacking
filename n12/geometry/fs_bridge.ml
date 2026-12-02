@@ -227,6 +227,11 @@ let fs_case_thm (cid, fam, doms, (sw, rx, ry), masks4, owned4, lb, rb) =
   let disj2 sa sb =
     let (_, _, lta, _, _) = sa and (_, _, ltb, _, _) = sb in
     MATCH_MP (SPEC `2` (SPECL SPECV AUXOWN_DISJ)) (end_itlist CONJ [hnp; lta; ltb; neq_sq sa sb]) in
+  (* memoised on the two masks (the search below asks for the same pairs often) *)
+  let disj2_tbl = Hashtbl.create 50 in
+  let disj2m mt mj =
+    try Hashtbl.find disj2_tbl (mt, mj) with Not_found ->
+    let th = disj2 (sq_of mt) (sq_of mj) in Hashtbl.add disj2_tbl (mt, mj) th; th in
   let forced m value =
     let goal = mk_eq(list_mk_comb(`auxown`, `2` :: sq_params (let (_,iv,_,_,_) = sq_of m in iv)), set_tm value) in
     let n = List.length dths in
@@ -245,8 +250,8 @@ let fs_case_thm (cid, fam, doms, (sw, rx, ry), masks4, owned4, lb, rb) =
           let rec check ch = match ch with
               [] -> None
             | (mt, eqt)::rest ->
-                let dth = disj2 (sq_of mt) (sq_of mj) in
-                let dth' = REWRITE_RULE[eqt; eqj] dth in
+                let dth = disj2m mt mj in
+                let dth' = disj_subst dth eqt eqj in
                 let v = disjoint_conv (concl dth') in
                 if rhs(concl v) = `false` then Some (CONTR goal (EQ_MP v dth')) else check rest in
           match check chosen with

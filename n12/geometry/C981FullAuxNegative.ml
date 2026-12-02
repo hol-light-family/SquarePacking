@@ -64,28 +64,37 @@ needs "n12/geometry/FullAuxWallPositiveTop.ml";;
 (* ------------------------------------------------------------------------- *)
 
 (* Lean: transform *)
-let C981FAN_T = (true, false, true);;
+let C981FAN_T = par_future (fun () ->
+ (true, false, true));;
 
 (* Lean: insidePoints, outsidePoints *)
-let C981FAN_INSIDE =
-  [3, [(`&1`, `&3`)];
+let C981FAN_INSIDE = par_future (fun () ->
+ [3, [(`&1`, `&3`)];
    5, [(`&2`, `&113 / &50`); (`&113 / &50`, `&2`); (`&47 / &20`, `&47 / &20`)];
    6, [(`&33 / &20`, `&47 / &20`); (`&1`, `&113 / &50`); (`&1`, `&12 / &5`)];
    7, [(`&33 / &20`, `&33 / &20`); (`&87 / &50`, `&2`); (`&2`, `&87 / &50`)];
    8, [(`&8 / &5`, `&1`)];
    9, [(`&1543 / &500`, `&2`); (`&3`, `&12 / &5`)];
    10, [(`&2`, `&1543 / &500`); (`&8 / &5`, `&3`)];
-   11, [(`&457 / &500`, `&2`); (`&1`, `&8 / &5`); (`&1`, `&87 / &50`)]];;
-let C981FAN_OUTSIDE =
-  [5, [(`&47 / &20`, `&33 / &20`); (`&33 / &20`, `&47 / &20`); (`&12 / &5`, `&3`)];
+   11, [(`&457 / &500`, `&2`); (`&1`, `&8 / &5`); (`&1`, `&87 / &50`)]]);;
+let C981FAN_OUTSIDE = par_future (fun () ->
+ [5, [(`&47 / &20`, `&33 / &20`); (`&33 / &20`, `&47 / &20`); (`&12 / &5`, `&3`)];
    7, [(`&47 / &20`, `&47 / &20`); (`&33 / &20`, `&47 / &20`); (`&47 / &20`, `&33 / &20`)];
-   9, [(`&3`, `&87 / &50`)]];;
+   9, [(`&3`, `&87 / &50`)]]);;
 (* Lean: TopCheck (the two alternatives for chart 10) *)
-let C981FAN_TOP = [(`&12 / &5`, `&3`); (`&113 / &50`, `&3`)];;
+let C981FAN_TOP = par_future (fun () ->
+ [(`&12 / &5`, `&3`); (`&113 / &50`, `&3`)]);;
 
-let C981FAN_IDX = [3; 5; 6; 7; 8; 9; 10; 11];;
+let C981FAN_IDX = par_future (fun () ->
+ [3; 5; 6; 7; 8; 9; 10; 11]);;
 let c981fan_q i = map (fun f -> mk_var(f ^ string_of_int i, `:real`)) ["c"; "s"; "u"; "v"; "a"];;
 let c981fan_lin q (x, y) = list_mk_comb(`linside`, q @ [x; y]);;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C981FAN_T = par_force C981FAN_T
+and C981FAN_INSIDE = par_force C981FAN_INSIDE
+and C981FAN_OUTSIDE = par_force C981FAN_OUTSIDE
+and C981FAN_TOP = par_force C981FAN_TOP
+and C981FAN_IDX = par_force C981FAN_IDX;;
 let C981FAN_PAIRS =
   List.concat (map (fun i -> map (fun j -> (i, j)) (filter (fun j -> i < j) C981FAN_IDX)) C981FAN_IDX);;
 
@@ -164,18 +173,23 @@ let c981fan_positive_bounds = c981fan_define
 (* Tools for the abstract proofs.                                            *)
 (* ------------------------------------------------------------------------- *)
 
-let C981FAN_LDISJ_SYM = prove
+let C981FAN_LDISJ_SYM = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB. ldisj cA sA uA vA aA cB sB uB vB aB
      ==> ldisj cB sB uB vB aB cA sA uA vA aA`,
-  REWRITE_TAC[ldisj] THEN MESON_TAC[]);;
+  REWRITE_TAC[ldisj] THEN MESON_TAC[]));;
 
-let C981FAN_PULLS = [LINSIDE_PULLX; LINSIDE_PULLY; LINSIDE_PULLSW];;
+let C981FAN_PULLS = par_future (fun () ->
+ [LINSIDE_PULLX; LINSIDE_PULLY; LINSIDE_PULLSW]);;
 
 (* the pulled 5-tuples, read off the LINSIDE_PULL* patterns *)
 let c981fan_pull th q =
   let l = lhs (snd (strip_forall (concl (SPECL q th)))) in
   let args = snd (strip_comb l) in
   [el 0 args; el 1 args; el 2 args; el 3 args; el 4 args];;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981FAN_LDISJ_SYM = par_force C981FAN_LDISJ_SYM
+and C981FAN_PULLS = par_force C981FAN_PULLS;;
 let c981fan_px = c981fan_pull LINSIDE_PULLX;;
 let c981fan_py = c981fan_pull LINSIDE_PULLY;;
 let c981fan_psw = c981fan_pull LINSIDE_PULLSW;;
@@ -266,29 +280,42 @@ let C981FAN_CLOSE th tuples =
 (* a fact proved by the atom tactic *)
 let C981FAN_HAVE tm = SUBGOAL_THEN tm ASSUME_TAC THENL [C981FAN_ATOM_TAC; ALL_TAC];;
 
-let C981FAN_SUBST_TAC =
-  REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th ->
+let C981FAN_SUBST_TAC = par_future (fun () ->
+ REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th ->
     let t = concl th in is_eq t && is_var (lhs t) && is_var (rhs t) &&
-                        type_of (lhs t) = `:real` && rhs t = `l:real`)));;
+                        type_of (lhs t) = `:real` && rhs t = `l:real`))));;
 
 (* unfold an assumption c981fan_ctx .. (kept), substitute the sides, add symmetric ldisj *)
-let C981FAN_UNFOLD_TAC =
-  FIRST_ASSUM(fun th -> if fst (strip_comb (concl th)) = fst (strip_comb C981FAN_CTX_TM)
+let C981FAN_UNFOLD_TAC = par_future (fun () ->
+ FIRST_ASSUM(fun th -> if fst (strip_comb (concl th)) = fst (strip_comb C981FAN_CTX_TM)
                           then MAP_EVERY ASSUME_TAC (CONJUNCTS (REWRITE_RULE[c981fan_ctx] th))
                           else NO_TAC) THEN
   REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th ->
     let t = concl th in is_eq t && is_var (lhs t) && is_var (rhs t) &&
                         type_of (lhs t) = `:real` && rhs t = `l:real`))) THEN
   W(fun (asl, _) -> MAP_EVERY (fun (_, th) ->
-      if c981fan_is_ldisj (concl th) then ASSUME_TAC (MATCH_MP C981FAN_LDISJ_SYM th) else ALL_TAC) asl);;
+      if c981fan_is_ldisj (concl th) then ASSUME_TAC (MATCH_MP C981FAN_LDISJ_SYM th) else ALL_TAC) asl));;
 
-let C981FAN_CTX_HYP = C981FAN_CTX_TM;;
+let C981FAN_CTX_HYP = par_future (fun () ->
+ C981FAN_CTX_TM);;
 let c981fan_goal tm = list_mk_forall(C981FAN_ARGS, mk_imp(C981FAN_CTX_TM, tm));;
 
-let C981FAN_A = [`cA:real`; `sA:real`; `uA:real`; `vA:real`; `aA:real`];;
-let C981FAN_D = [`cD:real`; `sD:real`; `uD:real`; `vD:real`; `aD:real`];;
-let C981FAN_B = [`cB:real`; `sB:real`; `uB:real`; `vB:real`; `aB:real`];;
-let C981FAN_LL = [`cL:real`; `sL:real`; `uL:real`; `vL:real`; `aL:real`];;
+let C981FAN_A = par_future (fun () ->
+ [`cA:real`; `sA:real`; `uA:real`; `vA:real`; `aA:real`]);;
+let C981FAN_D = par_future (fun () ->
+ [`cD:real`; `sD:real`; `uD:real`; `vD:real`; `aD:real`]);;
+let C981FAN_B = par_future (fun () ->
+ [`cB:real`; `sB:real`; `uB:real`; `vB:real`; `aB:real`]);;
+let C981FAN_LL = par_future (fun () ->
+ [`cL:real`; `sL:real`; `uL:real`; `vL:real`; `aL:real`]);;
+(* the 7 computations above are independent and run in parallel (par.ml) *)
+let C981FAN_SUBST_TAC = par_force C981FAN_SUBST_TAC
+and C981FAN_UNFOLD_TAC = par_force C981FAN_UNFOLD_TAC
+and C981FAN_CTX_HYP = par_force C981FAN_CTX_HYP
+and C981FAN_A = par_force C981FAN_A
+and C981FAN_D = par_force C981FAN_D
+and C981FAN_B = par_force C981FAN_B
+and C981FAN_LL = par_force C981FAN_LL;;
 let C981FAN_Q i = c981fan_q i;;
 let c981fan_ql i = match c981fan_q i with [c; s; u; v; _] -> [c; s; u; v; `l:real`] | _ -> failwith "ql";;
 let c981fan_fl q = match q with [c; s; u; v; _] -> [c; s; u; v; `l:real`] | _ -> failwith "fl";;
@@ -317,17 +344,21 @@ let C981FAN_UNPRED_TAC defth name =
            else NO_TAC)) THEN
   C981FAN_SUBST_TAC;;
 
-let C981FAN_UNFRAMES_TAC =
-  C981FAN_UNPRED_TAC c981fan_escaping "c981fan_escaping" THEN
-  C981FAN_UNPRED_TAC c981fan_canonical "c981fan_canonical";;
+let C981FAN_UNFRAMES_TAC = par_future (fun () ->
+ C981FAN_UNPRED_TAC c981fan_escaping "c981fan_escaping" THEN
+  C981FAN_UNPRED_TAC c981fan_canonical "c981fan_canonical");;
 
 (* Lean: canonical_exists (for an abstract OpenSquare) *)
-let C981FAN_CANONICAL_EXISTS = prove
+let C981FAN_CANONICAL_EXISTS = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a
      ==> exists c' s' u' v' a'. c981fan_canonical c' s' u' v' a' c s u v a`,
   REPEAT GEN_TAC THEN
   DISCH_THEN(MP_TAC o MATCH_MP CLF_CANONICAL_FRAME) THEN
-  REWRITE_TAC[c981fan_canonical] THEN MESON_TAC[]);;
+  REWRITE_TAC[c981fan_canonical] THEN MESON_TAC[]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981FAN_UNFRAMES_TAC = par_force C981FAN_UNFRAMES_TAC
+and C981FAN_CANONICAL_EXISTS = par_force C981FAN_CANONICAL_EXISTS;;
 
 let C981FAN_OBTAIN_TAC i names =
   MP_TAC(SPECL (c981fan_ql i) C981FAN_CANONICAL_EXISTS) THEN
@@ -458,38 +489,45 @@ let C981FAN_G_NEGATIVE_LEFT_FRAME_IMPOSSIBLE = prove
   C981FAN_CLOSE FAWNL_IMPOSSIBLE [C981FAN_LL_L; C981FAN_D_L; C981FAN_B_L; [`--sL`]]);;
 
 (* Lean: left_positive_residual *)
-let C981FAN_G_LEFT_POSITIVE_RESIDUAL = prove
+let C981FAN_G_LEFT_POSITIVE_RESIDUAL = par_future (fun () ->
+ prove
  (c981fan_goal `forall cL sL uL vL aL. c981fan_canonical cL sL uL vL aL c11 s11 u11 v11 a11 ==> &0 < sL`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   REWRITE_TAC[GSYM REAL_NOT_LE] THEN DISCH_TAC THEN
   FIRST_ASSUM(MP_TAC o SPECL C981FAN_LL o MATCH_MP C981FAN_G_NEGATIVE_LEFT_FRAME_IMPOSSIBLE) THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* Lean: positive_left_frame_impossible *)
-let C981FAN_G_POSITIVE_LEFT_FRAME_IMPOSSIBLE = prove
+let C981FAN_G_POSITIVE_LEFT_FRAME_IMPOSSIBLE = par_future (fun () ->
+ prove
  (c981fan_goal `forall cL sL uL vL aL. c981fan_canonical cL sL uL vL aL c11 s11 u11 v11 a11 /\ &0 <= sL ==> false`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   C981FAN_LEFT_SETUP_TAC THEN
-  C981FAN_CLOSE FAWPL_IMPOSSIBLE [C981FAN_LL_L; C981FAN_D_L; C981FAN_B_L]);;
+  C981FAN_CLOSE FAWPL_IMPOSSIBLE [C981FAN_LL_L; C981FAN_D_L; C981FAN_B_L]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981FAN_G_LEFT_POSITIVE_RESIDUAL = par_force C981FAN_G_LEFT_POSITIVE_RESIDUAL
+and C981FAN_G_POSITIVE_LEFT_FRAME_IMPOSSIBLE = par_force C981FAN_G_POSITIVE_LEFT_FRAME_IMPOSSIBLE;;
 
 (* Lean: excludes (abstract part) *)
-let C981FAN_G_EXCLUDES = prove
+let C981FAN_G_EXCLUDES = par_future (fun () ->
+ prove
  (c981fan_goal `false`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   C981FAN_UNFOLD_TAC THEN C981FAN_OBTAIN_TAC 11 C981FAN_LL THEN
   FIRST_ASSUM(MP_TAC o SPECL C981FAN_LL o MATCH_MP C981FAN_G_LEFT_POSITIVE_RESIDUAL) THEN
   ANTS_TAC THENL [FIRST_ASSUM ACCEPT_TAC; DISCH_TAC] THEN
   FIRST_ASSUM(MP_TAC o SPECL C981FAN_LL o MATCH_MP C981FAN_G_POSITIVE_LEFT_FRAME_IMPOSSIBLE) THEN
-  ASM_SIMP_TAC[REAL_LT_IMP_LE]);;
+  ASM_SIMP_TAC[REAL_LT_IMP_LE]));;
 
 (* ------------------------------------------------------------------------- *)
 (* The packing level.                                                        *)
 (* ------------------------------------------------------------------------- *)
 
-let C981FAN_LDISJ_PULLSW = prove
+let C981FAN_LDISJ_PULLSW = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB. ldisj cA sA uA vA aA cB sB uB vB aB
      ==> ldisj sA cA uA (--vA - aA) aA sB cB uB (--vB - aB) aB`,
-  REWRITE_TAC[ldisj; LINSIDE_PULLSW] THEN MESON_TAC[]);;
+  REWRITE_TAC[ldisj; LINSIDE_PULLSW] THEN MESON_TAC[]));;
 
 (* Lean: chart p i = transform.pull (owners p i) *)
 let c981fan_chart i = c981ttr_pull C981FAN_T (c981br_owner i);;
@@ -520,7 +558,12 @@ let c981fan_check vtm =
 (* |- !c1 c2 a b l. NPACK .. /\ IMAGE binarysum (FFP ..) = ccc981ri_family /\
         c981ow_vector c1 c2 a b l = v ==> c981fan_ctx (chart 3) .. (chart 11) l
    (Lean: side, box, apart, input, absent, center and checked.2.2 together) *)
-let C981FAN_CTX_CACHE = ref ([] : (term * thm) list);;
+let C981FAN_CTX_CACHE = par_future (fun () ->
+ ref ([] : (term * thm) list));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C981FAN_G_EXCLUDES = par_force C981FAN_G_EXCLUDES
+and C981FAN_LDISJ_PULLSW = par_force C981FAN_LDISJ_PULLSW
+and C981FAN_CTX_CACHE = par_force C981FAN_CTX_CACHE;;
 let c981fan_ctx_thm vtm =
   try assoc vtm !C981FAN_CTX_CACHE with Failure _ ->
   let hyp = C981BR_HYP vtm in
@@ -614,18 +657,36 @@ let c981fan_excludes vtm =
 
 (* Lean: data_checked, center_checked, representative3_checked, representative4_checked *)
 let C981FAN_REP3 = rand (concl (c981br_rep_el 3)) and C981FAN_REP4 = rand (concl (c981br_rep_el 4));;
-let C981FAN_DATA_CHECKED = c981fan_data_check C981FAN_REP4;;
-let C981FAN_CENTER_CHECKED = c981dwe_placement_check C981FAN_REP4 2;;
-let C981FAN_REPRESENTATIVE3_CHECKED = c981fan_check C981FAN_REP3;;
-let C981FAN_REPRESENTATIVE4_CHECKED = c981fan_check C981FAN_REP4;;
+let C981FAN_DATA_CHECKED = par_future (fun () ->
+ c981fan_data_check C981FAN_REP4);;
+let C981FAN_CENTER_CHECKED = par_future (fun () ->
+ c981dwe_placement_check C981FAN_REP4 2);;
+let C981FAN_REPRESENTATIVE3_CHECKED = par_future (fun () ->
+ c981fan_check C981FAN_REP3);;
+let C981FAN_REPRESENTATIVE4_CHECKED = par_future (fun () ->
+ c981fan_check C981FAN_REP4);;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C981FAN_DATA_CHECKED = par_force C981FAN_DATA_CHECKED
+and C981FAN_CENTER_CHECKED = par_force C981FAN_CENTER_CHECKED
+and C981FAN_REPRESENTATIVE3_CHECKED = par_force C981FAN_REPRESENTATIVE3_CHECKED
+and C981FAN_REPRESENTATIVE4_CHECKED = par_force C981FAN_REPRESENTATIVE4_CHECKED;;
 if not (C981FAN_DATA_CHECKED && C981FAN_CENTER_CHECKED && C981FAN_REPRESENTATIVE3_CHECKED &&
         C981FAN_REPRESENTATIVE4_CHECKED) then failwith "C981FAN: a Lean decide check fails";;
 
 (* Lean: representative3_excluded *)
-let C981FAN_REPRESENTATIVE3_EXCLUDED = c981br_rep_excluded 3 c981fan_excludes;;
+let C981FAN_REPRESENTATIVE3_EXCLUDED = par_future (fun () ->
+ c981br_rep_excluded 3 c981fan_excludes);;
 (* Lean: representative4_excluded *)
-let C981FAN_REPRESENTATIVE4_EXCLUDED = c981br_rep_excluded 4 c981fan_excludes;;
+let C981FAN_REPRESENTATIVE4_EXCLUDED = par_future (fun () ->
+ c981br_rep_excluded 4 c981fan_excludes);;
 
 (* the packing-level forms of the Lean theorems at representative 4 *)
-let C981FAN_ESCAPING_EXISTS_4 = c981fan_escaping_exists C981FAN_REP4;;
-let C981FAN_POSITIVE_BOUNDS_4 = c981fan_positive_bounds_thm C981FAN_REP4;;
+let C981FAN_ESCAPING_EXISTS_4 = par_future (fun () ->
+ c981fan_escaping_exists C981FAN_REP4);;
+let C981FAN_POSITIVE_BOUNDS_4 = par_future (fun () ->
+ c981fan_positive_bounds_thm C981FAN_REP4);;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C981FAN_REPRESENTATIVE3_EXCLUDED = par_force C981FAN_REPRESENTATIVE3_EXCLUDED
+and C981FAN_REPRESENTATIVE4_EXCLUDED = par_force C981FAN_REPRESENTATIVE4_EXCLUDED
+and C981FAN_ESCAPING_EXISTS_4 = par_force C981FAN_ESCAPING_EXISTS_4
+and C981FAN_POSITIVE_BOUNDS_4 = par_force C981FAN_POSITIVE_BOUNDS_4;;

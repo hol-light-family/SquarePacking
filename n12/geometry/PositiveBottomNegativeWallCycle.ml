@@ -34,19 +34,22 @@ let PBNWC_USE th tms =
   ANTS_TAC THENL [REPEAT CONJ_TAC THEN (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC);
                   DISCH_THEN(STRIP_ASSUME_TAC)];;
 
-let PBNWC_POS_OF_MUL = prove
+let PBNWC_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 <= k /\ &0 < k * y ==> &0 < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* Lean: defect (private) *)
-let PBNWC_DEFECT = prove
+let PBNWC_DEFECT = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s ==> s pow 2 / &2 <= &1 - c /\ &1 - c <= (&3 / &5) * s pow 2`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN PBNWC_NORMAL_TAC THEN
   PBNWC_PROD_TAC `&1 - c` `(&3 / &5) * c - &2 / &5` THEN
-  CONJ_TAC THEN NLIN_TAC ~deg2:false [SQ_NONNEG `&1 - c`]);;
+  CONJ_TAC THEN NLIN_TAC ~deg2:false [SQ_NONNEG `&1 - c`]));;
 
 (* Lean: quadratic_between (private) *)
-let PBNWC_QUADRATIC_BETWEEN = prove
+let PBNWC_QUADRATIC_BETWEEN = par_future (fun () ->
+ prove
  (`forall a b k low high x.
      &0 <= k /\ low <= x /\ x <= high /\
      &0 <= a + b * low - k * low pow 2 /\ &0 <= a + b * high - k * high pow 2
@@ -66,7 +69,11 @@ let PBNWC_QUADRATIC_BETWEEN = prove
      (high - x) * (a + b * low - k * low pow 2) + (x - low) * (a + b * high - k * high pow 2) +
      (k * (x - low)) * ((high - x) * (high - low))` SUBST1_TAC THENL
    [REAL_ARITH_TAC; RASM_ARITH_TAC]; ALL_TAC] THEN
-  NLIN_TAC ~deg2:true []);;
+  NLIN_TAC ~deg2:true []));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let PBNWC_POS_OF_MUL = par_force PBNWC_POS_OF_MUL
+and PBNWC_DEFECT = par_force PBNWC_DEFECT
+and PBNWC_QUADRATIC_BETWEEN = par_force PBNWC_QUADRATIC_BETWEEN;;
 
 (* Lean: parallel_endpoint (private) *)
 let PBNWC_PARALLEL_ENDPOINT = prove
@@ -92,7 +99,8 @@ let PBNWC_PARALLEL_ENDPOINT = prove
   NLIN_TAC ~deg2:false []);;
 
 (* Lean: margin *)
-let PBNWC_MARGIN = prove
+let PBNWC_MARGIN = par_future (fun () ->
+ prove
  (`forall p q d r c t. c977cc_normal p q /\ c977cc_normal d r /\ c977cc_normal c t
      ==> &0 <= p * (&1 - &2 * c - &3 * t) + &2 * t + (p * c - q * t) * r +
                p * (t * r + c * d) + p * max (t * d - c * r) (&0)`,
@@ -153,10 +161,11 @@ let PBNWC_MARGIN = prove
    DISCH_TAC] THEN
   PBNWC_PROD_TAC `p:real` `c:real` THEN
   PBNWC_PROD_TAC `p * c` `d - (&1 - (&3 / &5) * r pow 2)` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: singleton_upper *)
-let PBNWC_SINGLETON_UPPER = prove
+let PBNWC_SINGLETON_UPPER = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO.
      c977cc_normal cO sO /\ &1 < aO /\ &0 <= sO * uO + cO * vO /\ vO + aO <= cO - sO
      ==> &2 < uO + aO`,
@@ -170,7 +179,10 @@ let PBNWC_SINGLETON_UPPER = prove
     (sO * uO + cO * vO) + cO * (cO - sO - (vO + aO)) + (aO - &1) * (cO + sO) +
     (&1 - cO) * (cO - sO)` SUBST1_TAC THENL
   [UNDISCH_TAC `cO pow 2 + sO pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PBNWC_MARGIN = par_force PBNWC_MARGIN
+and PBNWC_SINGLETON_UPPER = par_force PBNWC_SINGLETON_UPPER;;
 
 (* Lean: own_transverse *)
 let PBNWC_OWN_TRANSVERSE = prove

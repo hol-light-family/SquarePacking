@@ -16,157 +16,232 @@ needs "n12/geometry/CP_OtherCases_C705716_InitialDomains.ml";;
 let c705716rd_named b = if b then C705716ID_INITIAL_NAMED_T else C705716ID_INITIAL_NAMED_F;;
 
 (* Lean: stage1Owner0 *)
-let C705716RD_STAGE1OWNER0 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER0 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 0) (c705716rd_named b)) 1
-    `[{2, 12}]`);;
+    `[{2, 12}]`));;
 (* Lean: stage1Owner1 *)
-let C705716RD_STAGE1OWNER1 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER1 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 1) (c705716rd_named b)) 2
-    `[{0, 10}]`);;
+    `[{0, 10}]`));;
 (* Lean: stage1Owner2 *)
-let C705716RD_STAGE1OWNER2 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER2 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 2) (c705716rd_named b)) 12
-    `[({}:num->bool); {18}; {6}; {6, 15}; {6, 18}; {8, 18}]`);;
+    `[({}:num->bool); {18}; {6}; {6, 15}; {6, 18}; {8, 18}]`));;
 (* Lean: stage1Owner3 *)
-let C705716RD_STAGE1OWNER3 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER3 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 3) (c705716rd_named b)) 16
-    `[{7, 17}]`);;
+    `[{7, 17}]`));;
 (* Lean: stage1Owner4 *)
-let C705716RD_STAGE1OWNER4 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER4 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 4) (c705716rd_named b)) 32
-    `[{9, 19}]`);;
+    `[{9, 19}]`));;
 (* Lean: stage1Owner5 *)
-let C705716RD_STAGE1OWNER5 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER5 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 5) (c705716rd_named b)) 192
-    `[({}:num->bool); {11}; {1, 11}; {3}; {3, 11}; {3, 14}]`);;
+    `[({}:num->bool); {11}; {1, 11}; {3}; {3, 11}; {3, 14}]`));;
 (* Lean: stage1Owner6 *)
-let C705716RD_STAGE1OWNER6 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER6 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 6) (c705716rd_named b)) (if b then 512 else 256)
-    (if b then `[{4, 15}; {4, 16}; {4, 15, 16}; {4, 18}; {4, 15, 18}; {4, 16, 18}; {6, 15}; {6, 16}; {6, 15, 16}; {6, 18}; {6, 15, 18}; {6, 16, 18}; {4, 6, 15}; {4, 6, 16}; {4, 6, 15, 16}; {4, 6, 18}; {4, 6, 15, 18}; {4, 6, 16, 18}; {8, 15}; {8, 16}; {8, 15, 16}; {8, 18}; {8, 15, 18}; {8, 16, 18}; {4, 8, 15}; {4, 8, 16}; {4, 8, 15, 16}; {4, 8, 18}; {4, 8, 15, 18}; {4, 8, 16, 18}; {6, 8, 15}; {6, 8, 16}; {6, 8, 15, 16}; {6, 8, 18}; {6, 8, 15, 18}; {6, 8, 16, 18}]` else `[{4, 13}; {4, 13, 15}; {1, 4, 13}; {1, 4, 13, 15}]`));;
+    (if b then `[{4, 15}; {4, 16}; {4, 15, 16}; {4, 18}; {4, 15, 18}; {4, 16, 18}; {6, 15}; {6, 16}; {6, 15, 16}; {6, 18}; {6, 15, 18}; {6, 16, 18}; {4, 6, 15}; {4, 6, 16}; {4, 6, 15, 16}; {4, 6, 18}; {4, 6, 15, 18}; {4, 6, 16, 18}; {8, 15}; {8, 16}; {8, 15, 16}; {8, 18}; {8, 15, 18}; {8, 16, 18}; {4, 8, 15}; {4, 8, 16}; {4, 8, 15, 16}; {4, 8, 18}; {4, 8, 15, 18}; {4, 8, 16, 18}; {6, 8, 15}; {6, 8, 16}; {6, 8, 15, 16}; {6, 8, 18}; {6, 8, 15, 18}; {6, 8, 16, 18}]` else `[{4, 13}; {4, 13, 15}; {1, 4, 13}; {1, 4, 13, 15}]`)));;
 (* Lean: stage1Owner7 *)
-let C705716RD_STAGE1OWNER7 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER7 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 7) (c705716rd_named b)) (if b then 3328 else 3584)
-    (if b then `[{5, 13}]` else `[{5, 16}]`));;
+    (if b then `[{5, 13}]` else `[{5, 16}]`)));;
 (* Lean: stage1Owner8 *)
-let C705716RD_STAGE1OWNER8 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER8 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 8) (c705716rd_named b)) 4096
-    (if b then `[{1, 11}; {1, 3, 11}]` else `[{1, 11}; {1, 11, 13}; {1, 3, 11}]`));;
+    (if b then `[{1, 11}; {1, 3, 11}]` else `[{1, 11}; {1, 11, 13}; {1, 3, 11}]`)));;
 (* Lean: stage1Owner9 *)
-let C705716RD_STAGE1OWNER9 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER9 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 9) (c705716rd_named b)) 8192
-    `[{6, 15}; {6, 15, 18}; {4, 6, 15}]`);;
+    `[{6, 15}; {6, 15, 18}; {4, 6, 15}]`));;
 (* Lean: stage1Owner10 *)
-let C705716RD_STAGE1OWNER10 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER10 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 10) (c705716rd_named b)) 16384
-    (if b then `[{8, 18}; {8, 16, 18}; {6, 8, 18}]` else `[{8, 18}; {6, 8, 18}]`));;
+    (if b then `[{8, 18}; {8, 16, 18}; {6, 8, 18}]` else `[{8, 18}; {6, 8, 18}]`)));;
 (* Lean: stage1Owner11 *)
-let C705716RD_STAGE1OWNER11 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE1OWNER11 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_named b) 11) (c705716rd_named b)) 32768
-    `[{3, 14}; {3, 11, 14}]`);;
+    `[{3, 14}; {3, 11, 14}]`));;
+(* the 12 computations above are independent and run in parallel (par.ml) *)
+let C705716RD_STAGE1OWNER0 = par_force C705716RD_STAGE1OWNER0
+and C705716RD_STAGE1OWNER1 = par_force C705716RD_STAGE1OWNER1
+and C705716RD_STAGE1OWNER2 = par_force C705716RD_STAGE1OWNER2
+and C705716RD_STAGE1OWNER3 = par_force C705716RD_STAGE1OWNER3
+and C705716RD_STAGE1OWNER4 = par_force C705716RD_STAGE1OWNER4
+and C705716RD_STAGE1OWNER5 = par_force C705716RD_STAGE1OWNER5
+and C705716RD_STAGE1OWNER6 = par_force C705716RD_STAGE1OWNER6
+and C705716RD_STAGE1OWNER7 = par_force C705716RD_STAGE1OWNER7
+and C705716RD_STAGE1OWNER8 = par_force C705716RD_STAGE1OWNER8
+and C705716RD_STAGE1OWNER9 = par_force C705716RD_STAGE1OWNER9
+and C705716RD_STAGE1OWNER10 = par_force C705716RD_STAGE1OWNER10
+and C705716RD_STAGE1OWNER11 = par_force C705716RD_STAGE1OWNER11;;
 (* Lean: stage1Named *)
 let c705716rd_stage1_named b = map (fun p -> if b then snd p else fst p)
   [C705716RD_STAGE1OWNER0; C705716RD_STAGE1OWNER1; C705716RD_STAGE1OWNER2; C705716RD_STAGE1OWNER3; C705716RD_STAGE1OWNER4; C705716RD_STAGE1OWNER5; C705716RD_STAGE1OWNER6; C705716RD_STAGE1OWNER7; C705716RD_STAGE1OWNER8; C705716RD_STAGE1OWNER9; C705716RD_STAGE1OWNER10; C705716RD_STAGE1OWNER11];;
 
 (* Lean: stage2Owner0 *)
-let C705716RD_STAGE2OWNER0 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER0 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 0) (c705716rd_stage1_named b)) 1
-    `[{2, 12}]`);;
+    `[{2, 12}]`));;
 (* Lean: stage2Owner1 *)
-let C705716RD_STAGE2OWNER1 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER1 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 1) (c705716rd_stage1_named b)) 2
-    `[{0, 10}]`);;
+    `[{0, 10}]`));;
 (* Lean: stage2Owner2 *)
-let C705716RD_STAGE2OWNER2 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER2 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 2) (c705716rd_stage1_named b)) 12
-    `[({}:num->bool)]`);;
+    `[({}:num->bool)]`));;
 (* Lean: stage2Owner3 *)
-let C705716RD_STAGE2OWNER3 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER3 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 3) (c705716rd_stage1_named b)) 16
-    `[{7, 17}]`);;
+    `[{7, 17}]`));;
 (* Lean: stage2Owner4 *)
-let C705716RD_STAGE2OWNER4 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER4 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 4) (c705716rd_stage1_named b)) 32
-    `[{9, 19}]`);;
+    `[{9, 19}]`));;
 (* Lean: stage2Owner5 *)
-let C705716RD_STAGE2OWNER5 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER5 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 5) (c705716rd_stage1_named b)) 192
-    `[({}:num->bool)]`);;
+    `[({}:num->bool)]`));;
 (* Lean: stage2Owner6 *)
-let C705716RD_STAGE2OWNER6 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER6 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 6) (c705716rd_stage1_named b)) (if b then 512 else 256)
-    (if b then `[{4, 16}]` else `[{4, 13}]`));;
+    (if b then `[{4, 16}]` else `[{4, 13}]`)));;
 (* Lean: stage2Owner7 *)
-let C705716RD_STAGE2OWNER7 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER7 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 7) (c705716rd_stage1_named b)) (if b then 3328 else 3584)
-    (if b then `[{5, 13}]` else `[{5, 16}]`));;
+    (if b then `[{5, 13}]` else `[{5, 16}]`)));;
 (* Lean: stage2Owner8 *)
-let C705716RD_STAGE2OWNER8 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER8 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 8) (c705716rd_stage1_named b)) 4096
-    `[{1, 11}]`);;
+    `[{1, 11}]`));;
 (* Lean: stage2Owner9 *)
-let C705716RD_STAGE2OWNER9 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER9 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 9) (c705716rd_stage1_named b)) 8192
-    (if b then `[{6, 15}; {4, 6, 15}]` else `[{6, 15}]`));;
+    (if b then `[{6, 15}; {4, 6, 15}]` else `[{6, 15}]`)));;
 (* Lean: stage2Owner10 *)
-let C705716RD_STAGE2OWNER10 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER10 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 10) (c705716rd_stage1_named b)) 16384
-    (if b then `[{8, 18}; {8, 16, 18}]` else `[{8, 18}]`));;
+    (if b then `[{8, 18}; {8, 16, 18}]` else `[{8, 18}]`)));;
 (* Lean: stage2Owner11 *)
-let C705716RD_STAGE2OWNER11 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE2OWNER11 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage1_named b) 11) (c705716rd_stage1_named b)) 32768
-    `[{3, 14}]`);;
+    `[{3, 14}]`));;
+(* the 12 computations above are independent and run in parallel (par.ml) *)
+let C705716RD_STAGE2OWNER0 = par_force C705716RD_STAGE2OWNER0
+and C705716RD_STAGE2OWNER1 = par_force C705716RD_STAGE2OWNER1
+and C705716RD_STAGE2OWNER2 = par_force C705716RD_STAGE2OWNER2
+and C705716RD_STAGE2OWNER3 = par_force C705716RD_STAGE2OWNER3
+and C705716RD_STAGE2OWNER4 = par_force C705716RD_STAGE2OWNER4
+and C705716RD_STAGE2OWNER5 = par_force C705716RD_STAGE2OWNER5
+and C705716RD_STAGE2OWNER6 = par_force C705716RD_STAGE2OWNER6
+and C705716RD_STAGE2OWNER7 = par_force C705716RD_STAGE2OWNER7
+and C705716RD_STAGE2OWNER8 = par_force C705716RD_STAGE2OWNER8
+and C705716RD_STAGE2OWNER9 = par_force C705716RD_STAGE2OWNER9
+and C705716RD_STAGE2OWNER10 = par_force C705716RD_STAGE2OWNER10
+and C705716RD_STAGE2OWNER11 = par_force C705716RD_STAGE2OWNER11;;
 (* Lean: stage2Named *)
 let c705716rd_stage2_named b = map (fun p -> if b then snd p else fst p)
   [C705716RD_STAGE2OWNER0; C705716RD_STAGE2OWNER1; C705716RD_STAGE2OWNER2; C705716RD_STAGE2OWNER3; C705716RD_STAGE2OWNER4; C705716RD_STAGE2OWNER5; C705716RD_STAGE2OWNER6; C705716RD_STAGE2OWNER7; C705716RD_STAGE2OWNER8; C705716RD_STAGE2OWNER9; C705716RD_STAGE2OWNER10; C705716RD_STAGE2OWNER11];;
 
 (* Lean: stage3Owner0 *)
-let C705716RD_STAGE3OWNER0 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER0 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 0) (c705716rd_stage2_named b)) 1
-    `[{2, 12}]`);;
+    `[{2, 12}]`));;
 (* Lean: stage3Owner1 *)
-let C705716RD_STAGE3OWNER1 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER1 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 1) (c705716rd_stage2_named b)) 2
-    `[{0, 10}]`);;
+    `[{0, 10}]`));;
 (* Lean: stage3Owner2 *)
-let C705716RD_STAGE3OWNER2 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER2 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 2) (c705716rd_stage2_named b)) 12
-    `[({}:num->bool)]`);;
+    `[({}:num->bool)]`));;
 (* Lean: stage3Owner3 *)
-let C705716RD_STAGE3OWNER3 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER3 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 3) (c705716rd_stage2_named b)) 16
-    `[{7, 17}]`);;
+    `[{7, 17}]`));;
 (* Lean: stage3Owner4 *)
-let C705716RD_STAGE3OWNER4 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER4 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 4) (c705716rd_stage2_named b)) 32
-    `[{9, 19}]`);;
+    `[{9, 19}]`));;
 (* Lean: stage3Owner5 *)
-let C705716RD_STAGE3OWNER5 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER5 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 5) (c705716rd_stage2_named b)) 192
-    `[({}:num->bool)]`);;
+    `[({}:num->bool)]`));;
 (* Lean: stage3Owner6 *)
-let C705716RD_STAGE3OWNER6 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER6 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 6) (c705716rd_stage2_named b)) (if b then 512 else 256)
-    (if b then `[{4, 16}]` else `[{4, 13}]`));;
+    (if b then `[{4, 16}]` else `[{4, 13}]`)));;
 (* Lean: stage3Owner7 *)
-let C705716RD_STAGE3OWNER7 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER7 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 7) (c705716rd_stage2_named b)) (if b then 3328 else 3584)
-    (if b then `[{5, 13}]` else `[{5, 16}]`));;
+    (if b then `[{5, 13}]` else `[{5, 16}]`)));;
 (* Lean: stage3Owner8 *)
-let C705716RD_STAGE3OWNER8 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER8 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 8) (c705716rd_stage2_named b)) 4096
-    `[{1, 11}]`);;
+    `[{1, 11}]`));;
 (* Lean: stage3Owner9 *)
-let C705716RD_STAGE3OWNER9 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER9 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 9) (c705716rd_stage2_named b)) 8192
-    `[{6, 15}]`);;
+    `[{6, 15}]`));;
 (* Lean: stage3Owner10 *)
-let C705716RD_STAGE3OWNER10 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER10 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 10) (c705716rd_stage2_named b)) 16384
-    `[{8, 18}]`);;
+    `[{8, 18}]`));;
 (* Lean: stage3Owner11 *)
-let C705716RD_STAGE3OWNER11 = (fun f -> (f false, f true)) (fun b ->
+let C705716RD_STAGE3OWNER11 = par_future (fun () ->
+ (fun f -> (f false, f true)) (fun b ->
   dc_cache_named (List.fold_left dt_refine (List.nth (c705716rd_stage2_named b) 11) (c705716rd_stage2_named b)) 32768
-    `[{3, 14}]`);;
+    `[{3, 14}]`));;
+(* the 12 computations above are independent and run in parallel (par.ml) *)
+let C705716RD_STAGE3OWNER0 = par_force C705716RD_STAGE3OWNER0
+and C705716RD_STAGE3OWNER1 = par_force C705716RD_STAGE3OWNER1
+and C705716RD_STAGE3OWNER2 = par_force C705716RD_STAGE3OWNER2
+and C705716RD_STAGE3OWNER3 = par_force C705716RD_STAGE3OWNER3
+and C705716RD_STAGE3OWNER4 = par_force C705716RD_STAGE3OWNER4
+and C705716RD_STAGE3OWNER5 = par_force C705716RD_STAGE3OWNER5
+and C705716RD_STAGE3OWNER6 = par_force C705716RD_STAGE3OWNER6
+and C705716RD_STAGE3OWNER7 = par_force C705716RD_STAGE3OWNER7
+and C705716RD_STAGE3OWNER8 = par_force C705716RD_STAGE3OWNER8
+and C705716RD_STAGE3OWNER9 = par_force C705716RD_STAGE3OWNER9
+and C705716RD_STAGE3OWNER10 = par_force C705716RD_STAGE3OWNER10
+and C705716RD_STAGE3OWNER11 = par_force C705716RD_STAGE3OWNER11;;
 (* Lean: stage3Named *)
 let c705716rd_stage3_named b = map (fun p -> if b then snd p else fst p)
   [C705716RD_STAGE3OWNER0; C705716RD_STAGE3OWNER1; C705716RD_STAGE3OWNER2; C705716RD_STAGE3OWNER3; C705716RD_STAGE3OWNER4; C705716RD_STAGE3OWNER5; C705716RD_STAGE3OWNER6; C705716RD_STAGE3OWNER7; C705716RD_STAGE3OWNER8; C705716RD_STAGE3OWNER9; C705716RD_STAGE3OWNER10; C705716RD_STAGE3OWNER11];;

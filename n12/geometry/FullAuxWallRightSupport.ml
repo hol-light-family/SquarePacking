@@ -21,12 +21,13 @@ let FAWRS_STEP th (asl,w as g) =
      REPEAT CONJ_TAC THEN TRY ASM_REAL_ARITH_TAC THEN ASM_MESON_TAC[]) in
   ASSUME_TAC (MP th ath) g;;
 
-let FAWRS_STRIP_TAC =
-  REPEAT(FIRST_X_ASSUM(fun th -> if is_conj(concl th) && is_real_rel(lhand(concl th))
-    then STRIP_ASSUME_TAC th else NO_TAC));;
+let FAWRS_STRIP_TAC = par_future (fun () ->
+ REPEAT(FIRST_X_ASSUM(fun th -> if is_conj(concl th) && is_real_rel(lhand(concl th))
+    then STRIP_ASSUME_TAC th else NO_TAC)));;
 
 (* Lean: upper_corner_wall (private) *)
-let FAWRS_UPPER_CORNER_WALL = prove
+let FAWRS_UPPER_CORNER_WALL = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ lcont c s u v a
      ==> c * (u + a) - s * (v + a) <= &4`,
   REPEAT GEN_TAC THEN REWRITE_TAC[lcont] THEN STRIP_TAC THEN
@@ -43,10 +44,14 @@ let FAWRS_UPPER_CORNER_WALL = prove
                   --s * (c * (u + a - e) - s * (v + a - e)) + c * (s * (u + a - e) + c * (v + a - e)) =
                   v + a - e` (fun th -> REWRITE_TAC[th] THEN ASM_REAL_ARITH_TAC) THEN
     CONJ_TAC THEN UNDISCH_TAC `c * c + s * s = &1` THEN CONV_TAC REAL_RING;
-    REAL_ARITH_TAC]);;
+    REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FAWRS_STRIP_TAC = par_force FAWRS_STRIP_TAC
+and FAWRS_UPPER_CORNER_WALL = par_force FAWRS_UPPER_CORNER_WALL;;
 
 (* Lean: positive_below (private) *)
-let FAWRS_POSITIVE_BELOW = prove
+let FAWRS_POSITIVE_BELOW = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR.
      cR * cR + sR * sR = &1 /\ &0 < aR /\
      c977cc_normal cA sA /\ c977cc_normal cR sR /\
@@ -140,10 +145,11 @@ let FAWRS_POSITIVE_BELOW = prove
     NLIN_FACTS_TAC []
      [`sR * (cA * sR - sA * cR) <= &0`;
       `&0 <= (cR * (cA * cR + sA * sR) - cA) * (uA - &2 * (cA + sA))`] THEN
-    RASM_ARITH_TAC]);;
+    RASM_ARITH_TAC]));;
 
 (* Lean: negative (private) *)
-let FAWRS_NEGATIVE = prove
+let FAWRS_NEGATIVE = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR t.
      cR * cR + sR * sR = &1 /\ &0 < aR /\
      c977cc_normal cA sA /\ c977cc_normal cR t /\ sR = --t /\
@@ -229,9 +235,14 @@ let FAWRS_NEGATIVE = prove
       `sA * (uA - &2 * (cA + sA)) <= &1 / &320`;
       `&0 <= t * ((cA - sA - &3 / &5 + sA pow 2 + (&2 / &5) * cA * sA) - sA * (uA - &2 * (cA + sA)))`;
       `cR * (cA * (uA - &2 * (cA + sA)) + (&2 / &5) * sA pow 2 - (&1 - cA) * (&1 - sA)) < &0`] THEN
-    NLIN_TAC []]);;
+    NLIN_TAC []]));;
 
-let FAWRS_FINISH_TAC = FIRST_ASSUM ACCEPT_TAC ORELSE FIRST_ASSUM CONTR_TAC;;
+let FAWRS_FINISH_TAC = par_future (fun () ->
+ FIRST_ASSUM ACCEPT_TAC ORELSE FIRST_ASSUM CONTR_TAC);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let FAWRS_POSITIVE_BELOW = par_force FAWRS_POSITIVE_BELOW
+and FAWRS_NEGATIVE = par_force FAWRS_NEGATIVE
+and FAWRS_FINISH_TAC = par_force FAWRS_FINISH_TAC;;
 
 (* Lean: canonical_bounds *)
 let FAWRS_CANONICAL_BOUNDS = prove
@@ -275,7 +286,8 @@ let FAWRS_CANONICAL_BOUNDS = prove
     FAWRS_FINISH_TAC]);;
 
 (* Lean: canonical *)
-let FAWRS_CANONICAL = prove
+let FAWRS_CANONICAL = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR.
      cR * cR + sR * sR = &1 /\ &0 < aR /\
      c977cc_normal cA sA /\ &0 < cR /\ --cR <= sR /\ sR <= cR /\
@@ -291,10 +303,11 @@ let FAWRS_CANONICAL = prove
      linside cR sR uR vR aR (&3) (&12 / &5) /\
      ldisj cA sA uA vA aA cR sR uR vR aR
      ==> uA - &2 * (cA + sA) < (&1 / &5) * sA pow 2`,
-  MESON_TAC[FAWRS_CANONICAL_BOUNDS]);;
+  MESON_TAC[FAWRS_CANONICAL_BOUNDS]));;
 
 (* Lean: quadratic_of_clearance *)
-let FAWRS_QUADRATIC_OF_CLEARANCE = prove
+let FAWRS_QUADRATIC_OF_CLEARANCE = par_future (fun () ->
+ prove
  (`forall c s e. c977cc_normal c s /\ &4 * s <= c /\
      c * e + (&2 / &5) * s pow 2 - (&1 - c) * (&1 - s) < &0
      ==> e < s pow 2 / &10`,
@@ -313,10 +326,11 @@ let FAWRS_QUADRATIC_OF_CLEARANCE = prove
     `&0 <= ((&2 / &5) + (&1 / &10) * c) * (&1 + c) - (&1 - s)`;
     `&0 <= (&1 - c) * (((&2 / &5) + (&1 / &10) * c) * (&1 + c) - (&1 - s))`;
     `c * e < c * (s pow 2 / &10)`] THEN
-  ASM_MESON_TAC[REAL_LT_LMUL_EQ; REAL_ARITH `&7 / &10 <= c ==> &0 < c`]);;
+  ASM_MESON_TAC[REAL_LT_LMUL_EQ; REAL_ARITH `&7 / &10 <= c ==> &0 < c`]));;
 
 (* Lean: bounds *)
-let FAWRS_BOUNDS = prove
+let FAWRS_BOUNDS = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR.
      cR * cR + sR * sR = &1 /\ &0 < aR /\
      c977cc_normal cA sA /\ &1 < aA /\ aA = aR /\ lcont cR sR uR vR aR /\
@@ -344,10 +358,15 @@ let FAWRS_BOUNDS = prove
      then RULE_ASSUM_TAC(REWRITE_RULE[GSYM th]) else NO_TAC)) THEN
   FAWRS_STEP(SPECL [`cA:real`; `sA:real`; `uA:real`; `vA:real`; `aA:real`;
                     `cr:real`; `sr:real`; `ur:real`; `vr:real`; `aA:real`] FAWRS_CANONICAL_BOUNDS) THEN
-  FAWRS_FINISH_TAC);;
+  FAWRS_FINISH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let FAWRS_CANONICAL = par_force FAWRS_CANONICAL
+and FAWRS_QUADRATIC_OF_CLEARANCE = par_force FAWRS_QUADRATIC_OF_CLEARANCE
+and FAWRS_BOUNDS = par_force FAWRS_BOUNDS;;
 
 (* Lean: excess *)
-let FAWRS_EXCESS = prove
+let FAWRS_EXCESS = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR.
      cR * cR + sR * sR = &1 /\ &0 < aR /\
      c977cc_normal cA sA /\ &1 < aA /\ aA = aR /\ lcont cR sR uR vR aR /\
@@ -362,10 +381,11 @@ let FAWRS_EXCESS = prove
      linside cR sR uR vR aR (&3) (&12 / &5) /\
      ldisj cA sA uA vA aA cR sR uR vR aR
      ==> uA - &2 * (cA + sA) < (&1 / &5) * sA pow 2`,
-  MESON_TAC[FAWRS_BOUNDS]);;
+  MESON_TAC[FAWRS_BOUNDS]));;
 
 (* Lean: original_bounds_of_missing *)
-let FAWRS_ORIGINAL_BOUNDS_OF_MISSING = prove
+let FAWRS_ORIGINAL_BOUNDS_OF_MISSING = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR.
      cA * cA + sA * sA = &1 /\ &0 < aA /\ cR * cR + sR * sR = &1 /\ &0 < aR /\
      &1 < aA /\ aA = aR /\ lcont cR sR uR vR aR /\
@@ -392,7 +412,10 @@ let FAWRS_ORIGINAL_BOUNDS_OF_MISSING = prove
   FIRST_X_ASSUM STRIP_ASSUME_TAC THEN
   FAWRS_STEP(SPECL [`cA:real`; `sA:real`; `uA:real`; `vA:real`; `aA:real`;
                     `cR:real`; `sR:real`; `uR:real`; `vR:real`; `aR:real`] FAWRS_BOUNDS) THEN
-  FAWRS_FINISH_TAC);;
+  FAWRS_FINISH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FAWRS_EXCESS = par_force FAWRS_EXCESS
+and FAWRS_ORIGINAL_BOUNDS_OF_MISSING = par_force FAWRS_ORIGINAL_BOUNDS_OF_MISSING;;
 
 (* Lean: original_bounds *)
 let FAWRS_ORIGINAL_BOUNDS = prove

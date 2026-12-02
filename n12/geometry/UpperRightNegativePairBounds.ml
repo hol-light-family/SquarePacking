@@ -18,7 +18,8 @@ let URNPB_EQ_HINT p th =
   TRANS th1 (REWRITE_CONV[REAL_SUB_REFL; REAL_MUL_RZERO] (rand(concl th1)));;
 
 (* Lean: plus *)
-let URNPB_PLUS = prove
+let URNPB_PLUS = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 <= e + f - &33 / &20 + (&13 / &20) * f pow 2 +
               e pow 2 * (c + (&13 / &20) * s pow 2 - (&1 / &20) * c * s) +
@@ -37,10 +38,11 @@ let URNPB_PLUS = prove
     `&0 <= (e * f) * ((s - &11 / &10 - (&1 / &20) * s pow 2 - (&13 / &20) * c * s) +
                       &11 / &10)`;
     `&1 + (&4 / &5) * e * f <= e + f`; `&0 <= e * (e - f)`] THEN
-  NLIN_TAC ~deg2:false [SQ_NONNEG `e:real`]);;
+  NLIN_TAC ~deg2:false [SQ_NONNEG `e:real`]));;
 
 (* Lean: minus *)
-let URNPB_MINUS = prove
+let URNPB_MINUS = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s /\ e * s <= f * c
      ==> &0 <= e + f - &33 / &20 + (&13 / &20) * f pow 2 +
               e pow 2 * (c - s + (&13 / &20) * s pow 2 + (&61 / &100) * c * s) +
@@ -77,10 +79,11 @@ let URNPB_MINUS = prove
      [`&0 <= s * (c - &9 / &10)`;
       `&4 / &5 <= c - s + (&13 / &20) * s pow 2 + (&61 / &100) * c * s`;
       `&0 <= e pow 2 * ((c - s + (&13 / &20) * s pow 2 + (&61 / &100) * c * s) - &4 / &5)`] THEN
-    NLIN_TAC ~deg2:false [SQ_NONNEG `e:real`]]);;
+    NLIN_TAC ~deg2:false [SQ_NONNEG `e:real`]]));;
 
 (* Lean: upper *)
-let URNPB_UPPER = prove
+let URNPB_UPPER = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s /\ e * s <= f * c
      ==> &0 <= e * f * (&1 - c) + s * (e + f - f pow 2 + e * f * (c - &44 / &25) -
               e pow 2 * s)`,
@@ -94,4 +97,8 @@ let URNPB_UPPER = prove
     `&0 <= e + f - f pow 2 + e * f * (c - &44 / &25) - e pow 2 * s`;
     `&0 <= (e * f) * (&1 - c)`;
     `&0 <= s * (e + f - f pow 2 + e * f * (c - &44 / &25) - e pow 2 * s)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let URNPB_PLUS = par_force URNPB_PLUS
+and URNPB_MINUS = par_force URNPB_MINUS
+and URNPB_UPPER = par_force URNPB_UPPER;;

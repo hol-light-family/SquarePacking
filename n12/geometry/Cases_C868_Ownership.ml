@@ -28,22 +28,40 @@ let c868ow_rat s = nlin_rat s;;
 
 (* Lean: domain1, domain2, domain16, domain4096, domain8192, domain16416,
    domain32768, domain256, domain512 (private) *)
-let C868OW_DOMAIN1 = mlh_direct C868OW_F 1;;
-let C868OW_DOMAIN2 = mlh_direct C868OW_F 3;;
-let C868OW_DOMAIN16 = mlh_halfturned C868OW_F 16 1;;
-let C868OW_DOMAIN4096 = mlh_direct C868OW_F 17;;
-let C868OW_DOMAIN8192 = mlh_direct C868OW_F 19;;
-let C868OW_DOMAIN16416 =
-  pk_product
+let C868OW_DOMAIN1 = par_future (fun () ->
+ mlh_direct C868OW_F 1);;
+let C868OW_DOMAIN2 = par_future (fun () ->
+ mlh_direct C868OW_F 3);;
+let C868OW_DOMAIN16 = par_future (fun () ->
+ mlh_halfturned C868OW_F 16 1);;
+let C868OW_DOMAIN4096 = par_future (fun () ->
+ mlh_direct C868OW_F 17);;
+let C868OW_DOMAIN8192 = par_future (fun () ->
+ mlh_direct C868OW_F 19);;
+let C868OW_DOMAIN16416 = par_future (fun () ->
+ pk_product
     (pk_hdom_seedhull C868OW_F 16416 0 9
        ([(num 3, c868ow_rat "9/4"); (num 3, c868ow_rat "11/4"); (num 3, c868ow_rat "9/4")],
         (num 3, c868ow_rat "113/50"), c868ow_rat "1/50", num 0))
     (ro_small_budget_seed C868OW_F 16416 1 9
        ([(num 3, c868ow_rat "9/4"); (num 3, c868ow_rat "11/4"); (num 3, c868ow_rat "9/4")],
-        (num 3, c868ow_rat "12/5"), c868ow_rat "3/10", num 0));;
-let C868OW_DOMAIN32768 = mlh_direct C868OW_F 24;;
-let C868OW_DOMAIN256 = mlh_direct C868OW_F 6;;
-let C868OW_DOMAIN512 = mlh_direct C868OW_F 8;;
+        (num 3, c868ow_rat "12/5"), c868ow_rat "3/10", num 0)));;
+let C868OW_DOMAIN32768 = par_future (fun () ->
+ mlh_direct C868OW_F 24);;
+let C868OW_DOMAIN256 = par_future (fun () ->
+ mlh_direct C868OW_F 6);;
+let C868OW_DOMAIN512 = par_future (fun () ->
+ mlh_direct C868OW_F 8);;
+(* the 9 computations above are independent and run in parallel (par.ml) *)
+let C868OW_DOMAIN1 = par_force C868OW_DOMAIN1
+and C868OW_DOMAIN2 = par_force C868OW_DOMAIN2
+and C868OW_DOMAIN16 = par_force C868OW_DOMAIN16
+and C868OW_DOMAIN4096 = par_force C868OW_DOMAIN4096
+and C868OW_DOMAIN8192 = par_force C868OW_DOMAIN8192
+and C868OW_DOMAIN16416 = par_force C868OW_DOMAIN16416
+and C868OW_DOMAIN32768 = par_force C868OW_DOMAIN32768
+and C868OW_DOMAIN256 = par_force C868OW_DOMAIN256
+and C868OW_DOMAIN512 = par_force C868OW_DOMAIN512;;
 
 (* Lean: domains *)
 let C868OW_DOMAINS =
@@ -51,13 +69,17 @@ let C868OW_DOMAINS =
    C868OW_DOMAIN16416; C868OW_DOMAIN32768; C868OW_DOMAIN256; C868OW_DOMAIN512];;
 
 (* Lean: domains_members, domains_distinct *)
-let C868OW_DOMAINS_MEMBERS =
-  let ms = map cdom_mask C868OW_DOMAINS in
+let C868OW_DOMAINS_MEMBERS = par_future (fun () ->
+ let ms = map cdom_mask C868OW_DOMAINS in
   if length (setify ms) <> length ms then failwith "C868OW: domains not distinct" else
-  end_itlist CONJ (map (fun m -> in_fam m C868OW_F) ms);;
+  end_itlist CONJ (map (fun m -> in_fam m C868OW_F) ms));;
 
 (* Lean: pointClaims *)
-let C868OW_POINT_CLAIMS = [(256,4); (256,13); (32768,14); (1,2); (2,10); (1,12); (2,0)];;
+let C868OW_POINT_CLAIMS = par_future (fun () ->
+ [(256,4); (256,13); (32768,14); (1,2); (2,10); (1,12); (2,0)]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C868OW_DOMAINS_MEMBERS = par_force C868OW_DOMAINS_MEMBERS
+and C868OW_POINT_CLAIMS = par_force C868OW_POINT_CLAIMS;;
 
 (* Lean: pointClaims_checked + forced_point  (index i of pointClaims):
    |- !c1 c2 a b l. NPACK .. /\ IMAGE binarysum (FFP ..) = c868_family
@@ -86,22 +108,29 @@ let c868_point_of_mem th =
 
 (* Lean: forced_inside  (index i of pointClaims):
    |- !c1 c2 a b l. NPACK .. /\ IMAGE .. = c868_family ==> linside (owner m) x_j y_j *)
-let C868OW_FORCED_INSIDE = Array.map c868_point_of_mem C868OW_FORCED_POINT;;
+let C868OW_FORCED_INSIDE = par_future (fun () ->
+ Array.map c868_point_of_mem C868OW_FORCED_POINT);;
 
 (* ------------------------------------------------------------------------- *)
 (* Toolkit for the C868 packing-level files: facts are theorems with the     *)
 (* single hypothesis C868_H; c868_gen discharges and generalises.            *)
 (* ------------------------------------------------------------------------- *)
 
-let C868_H = `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c868_family`;;
+let C868_H = par_future (fun () ->
+ `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c868_family`);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C868OW_FORCED_INSIDE = par_force C868OW_FORCED_INSIDE
+and C868_H = par_force C868_H;;
 let c868_mp th = MP (SPECL C868OW_VARS th) (ASSUME C868_H);;
 let c868_gen th = GENL C868OW_VARS (DISCH C868_H th);;
 let c868_own m =
   map (fun f -> list_mk_comb(f, C868OW_VARS @ [mk_small_numeral m])) [`ooc`; `oos`; `oou`; `oov`] @ [`l:real`];;
 let C868_NP = CONJUNCT1 (ASSUME C868_H);;
 let C868_SIDE = MP (SPECL C868OW_VARS OO_SIDE) C868_NP;;
-let C868_POS = MP (REAL_ARITH `&1 < l ==> &0 < l`) C868_SIDE;;
-let C868_SIDE_LE = MP (SPECL C868OW_VARS OO_SIDE_LE) C868_NP;;
+let C868_POS = par_future (fun () ->
+ MP (REAL_ARITH `&1 < l ==> &0 < l`) C868_SIDE);;
+let C868_SIDE_LE = par_future (fun () ->
+ MP (SPECL C868OW_VARS OO_SIDE_LE) C868_NP);;
 let c868_unit m = MP (SPECL (C868OW_VARS @ [mk_small_numeral m]) OO_UNIT) C868_NP;;
 let c868_box m = MP (SPECL (C868OW_VARS @ [mk_small_numeral m]) OO_BOX) C868_NP;;
 
@@ -116,6 +145,9 @@ let c868_forced_f i = c868_mp C868OW_FORCED_INSIDE.(i);;
 let c868_mask_of t =
   match strip_comb t with (f, args) when length args = 6 -> dest_small_numeral (el 5 args)
   | _ -> failwith "c868_mask_of";;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C868_POS = par_force C868_POS
+and C868_SIDE_LE = par_force C868_SIDE_LE;;
 
 (* automatic side conditions of geometry lemmas applied to owners *)
 let c868_auto t =

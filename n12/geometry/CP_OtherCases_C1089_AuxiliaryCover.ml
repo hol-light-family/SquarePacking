@@ -33,19 +33,24 @@ needs "n12/geometry/ContextTransport.ml";;
 let C1089AC_FAMILY_LIT = rhs (concl c1089sc_family);;
 
 (* Lean: exemption_count (k = 0, 1) *)
-let C1089AC_EXEMPTION_COUNT = map (fun k ->
+let C1089AC_EXEMPTION_COUNT = par_future (fun () ->
+ map (fun k ->
   let th = card_exempt C1089AC_FAMILY_LIT k in
-  REWRITE_RULE[GSYM c1089sc_family] th) [0; 1];;
+  REWRITE_RULE[GSYM c1089sc_family] th) [0; 1]);;
 
 (* Lean: mask_member (private) is C1089OD_MASK_MEMBER *)
 
-let C1089AC_VARS = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`];;
+let C1089AC_VARS = par_future (fun () ->
+ [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`]);;
 
 (* the aux point (x, y) terms of EL j (AUXPTS k) *)
 let c1089ac_pt k j =
   let th = (REWRITE_CONV[AUXPTS_EXPL.(k)] THENC ONCE_DEPTH_CONV EL_CONV)
              (mk_comb(mk_comb(`EL:num->(real^2)list->real^2`, mk_small_numeral j), mk_comb(`AUXPTS`, mk_small_numeral k))) in
   match dest_list (rand (rhs (concl th))) with [x; y] -> (x, y) | _ -> failwith "c1089ac_pt";;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1089AC_EXEMPTION_COUNT = par_force C1089AC_EXEMPTION_COUNT
+and C1089AC_VARS = par_force C1089AC_VARS;;
 
 (* Lean: transported_cover (producer at literal data) *)
 let c1089ac_transported_cover w (ja, jb, jc) trf kind perm i =
@@ -92,11 +97,16 @@ let c1089ac_transported_cover w (ja, jb, jc) trf kind perm i =
     REWRITE_TAC[IN_INSERT; NOT_IN_EMPTY; ARITH_EQ]);;
 
 (* Lean: swapGF, swapXGF, swapYGF, swapXYGF, reflectYG (value lists) *)
-let C1089AC_SWAPGF = [2;6;0;4;8;1;5;9;3;7];;
-let C1089AC_SWAPXGF = [6;2;8;4;0;9;5;1;7;3];;
-let C1089AC_SWAPYGF = [3;7;1;5;9;0;4;8;2;6];;
-let C1089AC_SWAPXYGF = [7;3;9;5;1;8;4;0;6;2];;
-let C1089AC_REFLECTYG = [1;0;4;3;2;7;6;5;9;8];;
+let C1089AC_SWAPGF = par_future (fun () ->
+ [2;6;0;4;8;1;5;9;3;7]);;
+let C1089AC_SWAPXGF = par_future (fun () ->
+ [6;2;8;4;0;9;5;1;7;3]);;
+let C1089AC_SWAPYGF = par_future (fun () ->
+ [3;7;1;5;9;0;4;8;2;6]);;
+let C1089AC_SWAPXYGF = par_future (fun () ->
+ [7;3;9;5;1;8;4;0;6;2]);;
+let C1089AC_REFLECTYG = par_future (fun () ->
+ [1;0;4;3;2;7;6;5;9;8]);;
 
 (* the points theorems: for every j < 10, t.apply (aux 1 j) = aux k (perm j)  (a conjunction over j) *)
 let c1089ac_points trf k perm =
@@ -110,17 +120,28 @@ let c1089ac_points trf k perm =
   prove(list_mk_conj (map one (0--9)),
     REWRITE_TAC[c1092ct_apx; c1092ct_apy; LET_DEF; LET_END_DEF] THEN
     CONV_TAC REAL_RAT_REDUCE_CONV);;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C1089AC_SWAPGF = par_force C1089AC_SWAPGF
+and C1089AC_SWAPXGF = par_force C1089AC_SWAPXGF
+and C1089AC_SWAPYGF = par_force C1089AC_SWAPYGF
+and C1089AC_SWAPXYGF = par_force C1089AC_SWAPXYGF
+and C1089AC_REFLECTYG = par_force C1089AC_REFLECTYG;;
 
 (* Lean: swapGF_points *)
-let C1089AC_SWAPGF_POINTS = c1089ac_points (true, false, false) 0 C1089AC_SWAPGF;;
+let C1089AC_SWAPGF_POINTS = par_future (fun () ->
+ c1089ac_points (true, false, false) 0 C1089AC_SWAPGF);;
 (* Lean: swapXGF_points *)
-let C1089AC_SWAPXGF_POINTS = c1089ac_points (true, true, false) 0 C1089AC_SWAPXGF;;
+let C1089AC_SWAPXGF_POINTS = par_future (fun () ->
+ c1089ac_points (true, true, false) 0 C1089AC_SWAPXGF);;
 (* Lean: swapYGF_points *)
-let C1089AC_SWAPYGF_POINTS = c1089ac_points (true, false, true) 0 C1089AC_SWAPYGF;;
+let C1089AC_SWAPYGF_POINTS = par_future (fun () ->
+ c1089ac_points (true, false, true) 0 C1089AC_SWAPYGF);;
 (* Lean: swapXYGF_points *)
-let C1089AC_SWAPXYGF_POINTS = c1089ac_points (true, true, true) 0 C1089AC_SWAPXYGF;;
+let C1089AC_SWAPXYGF_POINTS = par_future (fun () ->
+ c1089ac_points (true, true, true) 0 C1089AC_SWAPXYGF);;
 (* Lean: reflectYG_points *)
-let C1089AC_REFLECTYG_POINTS = c1089ac_points (false, false, true) 1 C1089AC_REFLECTYG;;
+let C1089AC_REFLECTYG_POINTS = par_future (fun () ->
+ c1089ac_points (false, false, true) 1 C1089AC_REFLECTYG);;
 
 (* Lean: central_cover (producer; points (1, 8/5), (87/50, 1), (87/50, 2) = G 0, 2, 3) *)
 let c1089ac_central_cover trf kind perm i =
@@ -145,43 +166,74 @@ let c1089ac_cover producer trf kind perm i js pts =
           mk_imp(`NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c1089sc_family`, body)),
     REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP h) THEN
     REWRITE_TAC eqs THEN CONV_TAC(ONCE_DEPTH_CONV REAL_RAT_REDUCE_CONV) THEN MESON_TAC[]);;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C1089AC_SWAPGF_POINTS = par_force C1089AC_SWAPGF_POINTS
+and C1089AC_SWAPXGF_POINTS = par_force C1089AC_SWAPXGF_POINTS
+and C1089AC_SWAPYGF_POINTS = par_force C1089AC_SWAPYGF_POINTS
+and C1089AC_SWAPXYGF_POINTS = par_force C1089AC_SWAPXYGF_POINTS
+and C1089AC_REFLECTYG_POINTS = par_force C1089AC_REFLECTYG_POINTS;;
 
 let c1089ac_central = c1089ac_cover c1089ac_central_cover;;
 let c1089ac_wall = c1089ac_cover c1089ac_wall_cover;;
 
 (* Lean: southwest_f_cover *)
-let C1089AC_SOUTHWEST_F_COVER = c1089ac_central (true, false, false) 0 C1089AC_SWAPGF 4 [0; 2; 3]
-  [`&1`, `&87 / &50`; `&8 / &5`, `&1`; `&2`, `&87 / &50`];;
+let C1089AC_SOUTHWEST_F_COVER = par_future (fun () ->
+ c1089ac_central (true, false, false) 0 C1089AC_SWAPGF 4 [0; 2; 3]
+  [`&1`, `&87 / &50`; `&8 / &5`, `&1`; `&2`, `&87 / &50`]);;
 (* Lean: southwest_g_cover *)
-let C1089AC_SOUTHWEST_G_COVER = c1089ac_central (false, false, false) 1 (0--9) 4 [0; 2; 3]
-  [`&1`, `&8 / &5`; `&87 / &50`, `&1`; `&87 / &50`, `&2`];;
+let C1089AC_SOUTHWEST_G_COVER = par_future (fun () ->
+ c1089ac_central (false, false, false) 1 (0--9) 4 [0; 2; 3]
+  [`&1`, `&8 / &5`; `&87 / &50`, `&1`; `&87 / &50`, `&2`]);;
 (* Lean: southeast_f_cover *)
-let C1089AC_SOUTHEAST_F_COVER = c1089ac_central (true, true, false) 0 C1089AC_SWAPXGF 5 [0; 2; 3]
-  [`&2`, `&87 / &50`; `&12 / &5`, `&1`; `&3`, `&87 / &50`];;
+let C1089AC_SOUTHEAST_F_COVER = par_future (fun () ->
+ c1089ac_central (true, true, false) 0 C1089AC_SWAPXGF 5 [0; 2; 3]
+  [`&2`, `&87 / &50`; `&12 / &5`, `&1`; `&3`, `&87 / &50`]);;
 (* Lean: southeast_g_cover *)
-let C1089AC_SOUTHEAST_G_COVER = c1089ac_central (false, true, false) 1 RO_REFLECTXG 5 [0; 2; 3]
-  [`&113 / &50`, `&1`; `&113 / &50`, `&2`; `&3`, `&8 / &5`];;
+let C1089AC_SOUTHEAST_G_COVER = par_future (fun () ->
+ c1089ac_central (false, true, false) 1 RO_REFLECTXG 5 [0; 2; 3]
+  [`&113 / &50`, `&1`; `&113 / &50`, `&2`; `&3`, `&8 / &5`]);;
 (* Lean: northeast_f_cover *)
-let C1089AC_NORTHEAST_F_COVER = c1089ac_central (true, true, true) 0 C1089AC_SWAPXYGF 6 [0; 2; 3]
-  [`&2`, `&113 / &50`; `&12 / &5`, `&3`; `&3`, `&113 / &50`];;
+let C1089AC_NORTHEAST_F_COVER = par_future (fun () ->
+ c1089ac_central (true, true, true) 0 C1089AC_SWAPXYGF 6 [0; 2; 3]
+  [`&2`, `&113 / &50`; `&12 / &5`, `&3`; `&3`, `&113 / &50`]);;
 (* Lean: northeast_g_cover *)
-let C1089AC_NORTHEAST_G_COVER = c1089ac_central (false, true, true) 1 RO_HALFTURN 6 [0; 2; 3]
-  [`&113 / &50`, `&2`; `&113 / &50`, `&3`; `&3`, `&12 / &5`];;
+let C1089AC_NORTHEAST_G_COVER = par_future (fun () ->
+ c1089ac_central (false, true, true) 1 RO_HALFTURN 6 [0; 2; 3]
+  [`&113 / &50`, `&2`; `&113 / &50`, `&3`; `&3`, `&12 / &5`]);;
 (* Lean: northwest_f_cover *)
-let C1089AC_NORTHWEST_F_COVER = c1089ac_central (true, false, true) 0 C1089AC_SWAPYGF 7 [0; 2; 3]
-  [`&1`, `&113 / &50`; `&8 / &5`, `&3`; `&2`, `&113 / &50`];;
+let C1089AC_NORTHWEST_F_COVER = par_future (fun () ->
+ c1089ac_central (true, false, true) 0 C1089AC_SWAPYGF 7 [0; 2; 3]
+  [`&1`, `&113 / &50`; `&8 / &5`, `&3`; `&2`, `&113 / &50`]);;
 (* Lean: northwest_g_cover *)
-let C1089AC_NORTHWEST_G_COVER = c1089ac_central (false, false, true) 1 C1089AC_REFLECTYG 7 [0; 2; 3]
-  [`&1`, `&12 / &5`; `&87 / &50`, `&2`; `&87 / &50`, `&3`];;
+let C1089AC_NORTHWEST_G_COVER = par_future (fun () ->
+ c1089ac_central (false, false, true) 1 C1089AC_REFLECTYG 7 [0; 2; 3]
+  [`&1`, `&12 / &5`; `&87 / &50`, `&2`; `&87 / &50`, `&3`]);;
 (* Lean: bottom_f_cover *)
-let C1089AC_BOTTOM_F_COVER = c1089ac_wall (true, false, false) 0 C1089AC_SWAPGF 9 [0; 1; 3]
-  [`&8 / &5`, `&1`; `&2`, `&87 / &50`; `&12 / &5`, `&1`];;
+let C1089AC_BOTTOM_F_COVER = par_future (fun () ->
+ c1089ac_wall (true, false, false) 0 C1089AC_SWAPGF 9 [0; 1; 3]
+  [`&8 / &5`, `&1`; `&2`, `&87 / &50`; `&12 / &5`, `&1`]);;
 (* Lean: top_f_cover *)
-let C1089AC_TOP_F_COVER = c1089ac_wall (true, false, true) 0 C1089AC_SWAPYGF 11 [0; 1; 3]
-  [`&8 / &5`, `&3`; `&2`, `&113 / &50`; `&12 / &5`, `&3`];;
+let C1089AC_TOP_F_COVER = par_future (fun () ->
+ c1089ac_wall (true, false, true) 0 C1089AC_SWAPYGF 11 [0; 1; 3]
+  [`&8 / &5`, `&3`; `&2`, `&113 / &50`; `&12 / &5`, `&3`]);;
 (* Lean: right_g_cover *)
-let C1089AC_RIGHT_G_COVER = c1089ac_wall (false, true, false) 1 RO_REFLECTXG 10 [0; 1; 3]
-  [`&113 / &50`, `&2`; `&3`, `&8 / &5`; `&3`, `&12 / &5`];;
+let C1089AC_RIGHT_G_COVER = par_future (fun () ->
+ c1089ac_wall (false, true, false) 1 RO_REFLECTXG 10 [0; 1; 3]
+  [`&113 / &50`, `&2`; `&3`, `&8 / &5`; `&3`, `&12 / &5`]);;
 (* Lean: left_g_cover *)
-let C1089AC_LEFT_G_COVER = c1089ac_wall (false, false, false) 1 (0--9) 8 [0; 1; 3]
-  [`&1`, `&8 / &5`; `&1`, `&12 / &5`; `&87 / &50`, `&2`];;
+let C1089AC_LEFT_G_COVER = par_future (fun () ->
+ c1089ac_wall (false, false, false) 1 (0--9) 8 [0; 1; 3]
+  [`&1`, `&8 / &5`; `&1`, `&12 / &5`; `&87 / &50`, `&2`]);;
+(* the 12 computations above are independent and run in parallel (par.ml) *)
+let C1089AC_SOUTHWEST_F_COVER = par_force C1089AC_SOUTHWEST_F_COVER
+and C1089AC_SOUTHWEST_G_COVER = par_force C1089AC_SOUTHWEST_G_COVER
+and C1089AC_SOUTHEAST_F_COVER = par_force C1089AC_SOUTHEAST_F_COVER
+and C1089AC_SOUTHEAST_G_COVER = par_force C1089AC_SOUTHEAST_G_COVER
+and C1089AC_NORTHEAST_F_COVER = par_force C1089AC_NORTHEAST_F_COVER
+and C1089AC_NORTHEAST_G_COVER = par_force C1089AC_NORTHEAST_G_COVER
+and C1089AC_NORTHWEST_F_COVER = par_force C1089AC_NORTHWEST_F_COVER
+and C1089AC_NORTHWEST_G_COVER = par_force C1089AC_NORTHWEST_G_COVER
+and C1089AC_BOTTOM_F_COVER = par_force C1089AC_BOTTOM_F_COVER
+and C1089AC_TOP_F_COVER = par_force C1089AC_TOP_F_COVER
+and C1089AC_RIGHT_G_COVER = par_force C1089AC_RIGHT_G_COVER
+and C1089AC_LEFT_G_COVER = par_force C1089AC_LEFT_G_COVER;;

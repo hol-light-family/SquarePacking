@@ -32,16 +32,18 @@ let C696PC_USE th tms =
   ANTS_TAC THENL [REPEAT CONJ_TAC THEN (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC);
                   DISCH_THEN(STRIP_ASSUME_TAC)];;
 
-let C696PC_UPPER_PP = prove
+let C696PC_UPPER_PP = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny. &0 <= nx * c + ny * s /\ &0 <= --nx * s + ny * c
      ==> ABT_upper c s u v a nx ny =
          (nx * c + ny * s) * (u + a) + (--nx * s + ny * c) * (v + a)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[ABT_upper; tss_support_radius; lcx; lcy] THEN
-  ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN REAL_ARITH_TAC);;
+  ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN REAL_ARITH_TAC));;
 
 (* Lean: corner_faces *)
-let C696PC_CORNER_FACES = prove
+let C696PC_CORNER_FACES = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO.
      c977cc_normal cO sO /\ &1 < aO /\ lcont cO sO uO vO aO /\
      linside cO sO uO vO aO (&1) (&457 / &500) /\
@@ -85,10 +87,11 @@ let C696PC_CORNER_FACES = prove
   C696PC_PROD_TAC `sO:real` `(&2 * cO + (&457 / &500) * sO) - (uO + aO)` THEN
   C696PC_PRODLT_TAC `aO - &1` `cO + sO` THEN
   MATCH_MP_TAC C977CSUP_LT_BY_POS THEN EXISTS_TAC `cO:real` THEN
-  CONJ_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN NLIN_TAC ~deg2:false []);;
+  CONJ_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN NLIN_TAC ~deg2:false []));;
 
 (* Lean: relative (private) *)
-let C696PC_RELATIVE = prove
+let C696PC_RELATIVE = par_future (fun () ->
+ prove
  (`forall c s C TT. c977cc_normal c s /\ c977cc_normal C TT
      ==> &0 <= c * C - s * TT /\ &0 <= c * TT + s * C`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C696PC_NORMAL_TAC THEN
@@ -97,7 +100,11 @@ let C696PC_RELATIVE = prove
   CONJ_TAC THENL
   [NLIN_TAC ~deg2:false [];
    MATCH_MP_TAC REAL_LE_ADD THEN CONJ_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN
-   RASM_ARITH_TAC]);;
+   RASM_ARITH_TAC]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C696PC_UPPER_PP = par_force C696PC_UPPER_PP
+and C696PC_CORNER_FACES = par_force C696PC_CORNER_FACES
+and C696PC_RELATIVE = par_force C696PC_RELATIVE;;
 
 (* Lean: transverse *)
 let C696PC_TRANSVERSE = prove

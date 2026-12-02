@@ -56,13 +56,15 @@ let ooaux = new_definition
              (a (oidx c1 c2 a b l m)) (b (oidx c1 c2 a b l m)) l`;;
 
 (* Lean: ownerIndex is a Fin 12 *)
-let OIDX_LT = prove
+let OIDX_LT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l m. oidx c1 c2 a b l m < 12`,
   REPEAT GEN_TAC THEN REWRITE_TAC[oidx] THEN COND_CASES_TAC THENL
-   [FIRST_X_ASSUM(MP_TAC o SELECT_RULE) THEN SIMP_TAC[]; ARITH_TAC]);;
+   [FIRST_X_ASSUM(MP_TAC o SELECT_RULE) THEN SIMP_TAC[]; ARITH_TAC]));;
 
 (* Lean: ownerIndex_spec *)
-let OIDX_SPEC = prove
+let OIDX_SPEC = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l fam m. IMAGE binarysum (FFP c1 c2 a b l) = fam /\ m IN fam
      ==> ownmask (c1 (oidx c1 c2 a b l m)) (c2 (oidx c1 c2 a b l m))
                  (a (oidx c1 c2 a b l m)) (b (oidx c1 c2 a b l m)) l = m`,
@@ -73,30 +75,38 @@ let OIDX_SPEC = prove
   REWRITE_TAC[oidx; GSYM ownmask] THEN COND_CASES_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SELECT_RULE) THEN SIMP_TAC[];
     FIRST_X_ASSUM(MP_TAC o SPEC `j:num` o REWRITE_RULE[NOT_EXISTS_THM]) THEN
-    ASM_REWRITE_TAC[]]);;
+    ASM_REWRITE_TAC[]]));;
 
-let OWNED_BITSET = prove
+let OWNED_BITSET = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. bitset (ownmask c1 c2 a b l) = owned c1 c2 a b l`,
-  REWRITE_TAC[ownmask] THEN SIMP_TAC[BITSET_BINARYSUM; FINITE_OWNED]);;
+  REWRITE_TAC[ownmask] THEN SIMP_TAC[BITSET_BINARYSUM; FINITE_OWNED]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let OIDX_LT = par_force OIDX_LT
+and OIDX_SPEC = par_force OIDX_SPEC
+and OWNED_BITSET = par_force OWNED_BITSET;;
 
 (* Lean: markerCode_injective *)
-let OWNMASK_INJ = prove
+let OWNMASK_INJ = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l i j. NPACK c1 c2 a b l /\ i < 12 /\ j < 12 /\
        ownmask (c1 i) (c2 i) (a i) (b i) l = ownmask (c1 j) (c2 j) (a j) (b j) l
        ==> i = j`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC OWNED_INJ THEN
   MAP_EVERY EXISTS_TAC [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`] THEN
-  ASM_REWRITE_TAC[GSYM OWNED_BITSET]);;
+  ASM_REWRITE_TAC[GSYM OWNED_BITSET]));;
 
 (* the owner of a member mask: index, marker set, square facts *)
-let OIDX_OWNED = prove
+let OIDX_OWNED = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l fam m. IMAGE binarysum (FFP c1 c2 a b l) = fam /\ m IN fam
      ==> owned (c1 (oidx c1 c2 a b l m)) (c2 (oidx c1 c2 a b l m))
                (a (oidx c1 c2 a b l m)) (b (oidx c1 c2 a b l m)) l = bitset m`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM OWNED_BITSET] THEN
-  AP_TERM_TAC THEN MATCH_MP_TAC OIDX_SPEC THEN ASM_MESON_TAC[]);;
+  AP_TERM_TAC THEN MATCH_MP_TAC OIDX_SPEC THEN ASM_MESON_TAC[]));;
 
-let OIDX_INJ = prove
+let OIDX_INJ = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l fam m n. IMAGE binarysum (FFP c1 c2 a b l) = fam /\ m IN fam /\ n IN fam /\
        oidx c1 c2 a b l m = oidx c1 c2 a b l n ==> m = n`,
   REPEAT STRIP_TAC THEN
@@ -104,14 +114,20 @@ let OIDX_INJ = prove
                 `fam:num->bool`; `m:num`] OIDX_SPEC) THEN
   MP_TAC(SPECL [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`;
                 `fam:num->bool`; `n:num`] OIDX_SPEC) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN MESON_TAC[]));;
 
 (* centred square <-> 5-tuple, at a vector and at a point *)
-let PK_OSQ_LINSIDE = prove
+let PK_OSQ_LINSIDE = par_future (fun () ->
+ prove
  (`forall z c1 c2 a b l. z IN osq c1 c2 a b l <=>
       linside a b (a * c1 + b * c2 - l / &2) (--b * c1 + a * c2 - l / &2) l (z$1) (z$2)`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [GSYM VEC2_ETA] THEN
-  REWRITE_TAC[OSQ_LSQ]);;
+  REWRITE_TAC[OSQ_LSQ]));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let OWNMASK_INJ = par_force OWNMASK_INJ
+and OIDX_OWNED = par_force OIDX_OWNED
+and OIDX_INJ = par_force OIDX_INJ
+and PK_OSQ_LINSIDE = par_force PK_OSQ_LINSIDE;;
 
 let OO_OSQ = prove
  (`forall c1 c2 a b l m z.
@@ -244,22 +260,29 @@ let combown = new_definition
  `combown (x:num->bool) y = x UNION IMAGE (\n. n + 10) y`;;
 
 (* Lean: natCombinedOwners p i = combinedOwners (natAuxOwners p 0 i) (natAuxOwners p 1 i) *)
-let AUXOWN2_COMBOWN = prove
+let AUXOWN2_COMBOWN = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. auxown 2 c1 c2 a b l = combown (auxown 0 c1 c2 a b l) (auxown 1 c1 c2 a b l)`,
-  REWRITE_TAC[combown; AUXOWN2]);;
+  REWRITE_TAC[combown; AUXOWN2]));;
 
 (* Lean: nat_combined_disjoint *)
-let PK_COMBINED_DISJOINT = prove
+let PK_COMBINED_DISJOINT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l i j. NPACK c1 c2 a b l /\ i < 12 /\ j < 12 /\ ~(i = j)
      ==> DISJOINT (auxown 2 (c1 i) (c2 i) (a i) (b i) l) (auxown 2 (c1 j) (c2 j) (a j) (b j) l)`,
-  MESON_TAC[AUXOWN_DISJ]);;
+  MESON_TAC[AUXOWN_DISJ]));;
 
 (* Lean: nat_combined_exact (AuxExact (p.square i) 2 (natCombinedOwners p i)) *)
-let PK_COMBINED_EXACT = prove
+let PK_COMBINED_EXACT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l j. j < 20
      ==> (linside a b (a * c1 + b * c2 - l / &2) (--b * c1 + a * c2 - l / &2) l
                   (EL j (AUXPTS 2)$1) (EL j (AUXPTS 2)$2) <=> j IN auxown 2 c1 c2 a b l)`,
-  SIMP_TAC[auxown; IN_ELIM_THM; LEN_AUX.(2); PK_OSQ_LINSIDE]);;
+  SIMP_TAC[auxown; IN_ELIM_THM; LEN_AUX.(2); PK_OSQ_LINSIDE]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let AUXOWN2_COMBOWN = par_force AUXOWN2_COMBOWN
+and PK_COMBINED_DISJOINT = par_force PK_COMBINED_DISJOINT
+and PK_COMBINED_EXACT = par_force PK_COMBINED_EXACT;;
 
 (* ------------------------------------------------------------------------- *)
 (* Certified domains (Lean: S12.CertifiedDomain, OwnerBudget.HalfDomain).     *)
@@ -278,24 +301,28 @@ let hdom = new_definition
        ==> MEM (auxown k (c1 i) (c2 i) (a i) (b i) l) al`;;
 
 (* Lean: OriginalOwners.domain (d.sound at ownerIndex) *)
-let CDOM_OWNER = prove
+let CDOM_OWNER = par_future (fun () ->
+ prove
  (`forall fam m al c1 c2 a b l. cdom fam m al /\ NPACK c1 c2 a b l /\
        IMAGE binarysum (FFP c1 c2 a b l) = fam /\ m IN fam
        ==> MEM (ooaux c1 c2 a b l m) al`,
   REWRITE_TAC[cdom; ooaux] THEN REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-  ASM_REWRITE_TAC[OIDX_LT] THEN MATCH_MP_TAC OIDX_SPEC THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[OIDX_LT] THEN MATCH_MP_TAC OIDX_SPEC THEN ASM_MESON_TAC[]));;
 
 (* weakening of the allowed list (used for Lean's cached_domain) *)
-let CDOM_MONO = prove
+let CDOM_MONO = par_future (fun () ->
+ prove
  (`forall fam m al al'. cdom fam m al /\ ALL (\s. MEM s al') al ==> cdom fam m al'`,
-  REWRITE_TAC[cdom; GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[cdom; GSYM ALL_MEM] THEN MESON_TAC[]));;
 
-let HDOM_MONO = prove
+let HDOM_MONO = par_future (fun () ->
+ prove
  (`forall fam m k al al'. hdom fam m k al /\ ALL (\s. MEM s al') al ==> hdom fam m k al'`,
-  REWRITE_TAC[hdom; GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[hdom; GSYM ALL_MEM] THEN MESON_TAC[]));;
 
 (* the per-square local statement gives a domain, through the budget *)
-let PK_HDOM_OF_LOCAL = prove
+let PK_HDOM_OF_LOCAL = par_future (fun () ->
+ prove
  (`forall fam m k lo hi al. k < 2 /\ lo <= pklow m k /\ pkup fam m k <= hi /\
      (forall c1 c2 a b l. &1 < l /\ l <= &1001 / &1000 /\ a * a + b * b = &1 /\ owalls c1 c2 a b l /\
           owned c1 c2 a b l = bitset m /\
@@ -313,9 +340,10 @@ let PK_HDOM_OF_LOCAL = prove
   ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
    [REWRITE_TAC[GSYM OWNED_BITSET] THEN ASM_REWRITE_TAC[];
     ASM_MESON_TAC[LE_TRANS];
-    ASM_MESON_TAC[LE_TRANS]]);;
+    ASM_MESON_TAC[LE_TRANS]]));;
 
-let PK_CDOM_OF_LOCAL = prove
+let PK_CDOM_OF_LOCAL = par_future (fun () ->
+ prove
  (`forall fam m lo0 hi0 lo1 hi1 al.
      lo0 <= pklow m 0 /\ pkup fam m 0 <= hi0 /\ lo1 <= pklow m 1 /\ pkup fam m 1 <= hi1 /\
      (forall c1 c2 a b l. &1 < l /\ l <= &1001 / &1000 /\ a * a + b * b = &1 /\ owalls c1 c2 a b l /\
@@ -337,14 +365,15 @@ let PK_CDOM_OF_LOCAL = prove
   ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
    [REWRITE_TAC[GSYM OWNED_BITSET] THEN ASM_REWRITE_TAC[];
     ASM_MESON_TAC[LE_TRANS]; ASM_MESON_TAC[LE_TRANS];
-    ASM_MESON_TAC[LE_TRANS]; ASM_MESON_TAC[LE_TRANS]]);;
+    ASM_MESON_TAC[LE_TRANS]; ASM_MESON_TAC[LE_TRANS]]));;
 
 (* Lean: OwnerBudget.product / CertifiedDomain.ofProduct, as a theorem *)
-let PK_PRODUCT = prove
+let PK_PRODUCT = par_future (fun () ->
+ prove
  (`forall fam m al0 al1 al. hdom fam m 0 al0 /\ hdom fam m 1 al1 /\
      (forall x y. MEM x al0 /\ MEM y al1 ==> MEM (combown x y) al)
      ==> cdom fam m al`,
-  REWRITE_TAC[hdom; cdom; AUXOWN2_COMBOWN] THEN MESON_TAC[]);;
+  REWRITE_TAC[hdom; cdom; AUXOWN2_COMBOWN] THEN MESON_TAC[]));;
 
 (* ------------------------------------------------------------------------- *)
 (* OCaml support: literal number sets.                                       *)
@@ -372,9 +401,18 @@ let fam_unfold tm =
 let fam_defs tm = if is_const tm then [fam_unfold tm] else [];;
 
 (* |- t = set_of_list [sorted distinct elements] *)
-let SETLIT_TBL = Hashtbl.create 1000;;
+let SETLIT_TBL = par_future (fun () ->
+ Hashtbl.create 1000);;
+(* the 7 computations above are independent and run in parallel (par.ml) *)
+let CDOM_OWNER = par_force CDOM_OWNER
+and CDOM_MONO = par_force CDOM_MONO
+and HDOM_MONO = par_force HDOM_MONO
+and PK_HDOM_OF_LOCAL = par_force PK_HDOM_OF_LOCAL
+and PK_CDOM_OF_LOCAL = par_force PK_CDOM_OF_LOCAL
+and PK_PRODUCT = par_force PK_PRODUCT
+and SETLIT_TBL = par_force SETLIT_TBL;;
 let setlit_conv tm =
-  try Hashtbl.find SETLIT_TBL tm with Not_found ->
+  try locked_find SETLIT_TBL tm with Not_found ->
   let d = fam_unfold tm in
   let tm' = rhs (concl d) in
   let l = numset_of tm' in
@@ -384,7 +422,7 @@ let setlit_conv tm =
     TRY (X_GEN_TAC `x:num` THEN EQ_TAC THEN
          DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN SUBST1_TAC) THEN
          CONV_TAC(NUM_REDUCE_CONV THENC REWRITE_CONV[])))) in
-  Hashtbl.add SETLIT_TBL tm th; th;;
+  locked_add SETLIT_TBL tm th; th;;
 
 (* |- s = t  for two literal sets with the same elements *)
 let setlit_eq s t =
@@ -489,9 +527,9 @@ let pk_comb_row n =
   with Failure _ -> failwith (Printf.sprintf "no combined spec %d" n);;
 
 let pk_single_thm n =
-  try Hashtbl.find SPEC_TBL n with Not_found ->
+  try locked_find SPEC_TBL n with Not_found ->
     let (_,m0,k0,lo0,hi0,al0) = pk_single_row n in
-    let th = spec_theorem m0 k0 lo0 hi0 al0 in Hashtbl.replace SPEC_TBL n th; th;;
+    let th = spec_theorem m0 k0 lo0 hi0 al0 in locked_replace SPEC_TBL n th; th;;
 
 let le_tm a b = mk_binop `(<=):num->num->bool` a b;;
 let bound_tms k lo hi =
@@ -504,15 +542,15 @@ let bitset_tm m = mk_comb(`bitset`, mk_small_numeral m);;
    later files (re-proved on first use by query_theorem) *)
 let PK_XQ = Hashtbl.create 100;;
 let pk_lq (m, k, owned) =
-  try Hashtbl.find LQ_TABLE (m, k, owned) with Not_found ->
-  try let (uin, uout) = Hashtbl.find PK_XQ (m, k, owned) in
+  try locked_find LQ_TABLE (m, k, owned) with Not_found ->
+  try let (uin, uout) = locked_find PK_XQ (m, k, owned) in
       let th = query_theorem (-1, m, k, owned, uin, uout) in
-      Hashtbl.add LQ_TABLE (m, k, owned) th; th
+      locked_add LQ_TABLE (m, k, owned) th; th
   with Not_found -> lq_thm (m, k, owned);;
 
 let PK_COMB_TBL = Hashtbl.create 100;;
 let pk_comb_local n =
-  try Hashtbl.find PK_COMB_TBL n with Not_found ->
+  try locked_find PK_COMB_TBL n with Not_found ->
   let (_,m,f,g,allowed) = pk_comb_row n in
   let (_,mf,k0,lo0,hi0,_) = pk_single_row f and (_,mg,k1,lo1,hi1,_) = pk_single_row g in
   if mf <> m || mg <> m || k0 <> 0 || k1 <> 1 then failwith "pk_comb_local: bad spec" else
@@ -547,7 +585,7 @@ let pk_comb_local n =
     go dth in
   let th = cases d0 (fun thx -> cases d1 (fun thy -> qcase thx thy)) in
   let res = (m, (lo0, hi0, lo1, hi1), LQ_HYPS @ [ownp; l0; h0; l1; h1], th) in
-  Hashtbl.add PK_COMB_TBL n res; res;;
+  locked_add PK_COMB_TBL n res; res;;
 
 (* discharge the local hypotheses (given as a list, in order) from a conjunction *)
 let disch_conj hyps th =
@@ -693,32 +731,39 @@ let filter_eval_conv pc tm =
 (* ------------------------------------------------------------------------- *)
 
 (* Lean: OriginalOwners.auxiliary_exact *)
-let OO_AUX_EXACT = prove
+let OO_AUX_EXACT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l m j. j < 20
      ==> (linside (ooc c1 c2 a b l m) (oos c1 c2 a b l m) (oou c1 c2 a b l m) (oov c1 c2 a b l m) l
                   (EL j (AUXPTS 2)$1) (EL j (AUXPTS 2)$2) <=> j IN ooaux c1 c2 a b l m)`,
-  REWRITE_TAC[ooaux; ooc; oos; oou; oov] THEN SIMP_TAC[PK_COMBINED_EXACT]);;
+  REWRITE_TAC[ooaux; ooc; oos; oou; oov] THEN SIMP_TAC[PK_COMBINED_EXACT]));;
 
 (* Lean: OriginalOwners.auxiliary_disjoint *)
-let OO_AUX_DISJOINT = prove
+let OO_AUX_DISJOINT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l fam m n. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = fam /\
        m IN fam /\ n IN fam /\ ~(m = n)
        ==> DISJOINT (ooaux c1 c2 a b l m) (ooaux c1 c2 a b l n)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[ooaux] THEN MATCH_MP_TAC PK_COMBINED_DISJOINT THEN
-  ASM_REWRITE_TAC[OIDX_LT] THEN ASM_MESON_TAC[OIDX_INJ]);;
+  ASM_REWRITE_TAC[OIDX_LT] THEN ASM_MESON_TAC[OIDX_INJ]));;
 
 (* the point form of auxiliary_exact at a literal index:
    |- !c1 c2 a b l m. linside (ooc ..) .. l x_j y_j <=> j IN ooaux c1 c2 a b l m *)
-let OO_AUX_TBL = Hashtbl.create 20;;
+let OO_AUX_TBL = par_future (fun () ->
+ Hashtbl.create 20);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let OO_AUX_EXACT = par_force OO_AUX_EXACT
+and OO_AUX_DISJOINT = par_force OO_AUX_DISJOINT
+and OO_AUX_TBL = par_force OO_AUX_TBL;;
 let oo_aux_point j =
-  try Hashtbl.find OO_AUX_TBL j with Not_found ->
+  try locked_find OO_AUX_TBL j with Not_found ->
   let lt = EQT_ELIM(NUM_REDUCE_CONV(mk_binop `(<):num->num->bool` (mk_small_numeral j) `20`)) in
   let th = MP (SPEC (mk_small_numeral j) (SPECL [`c1:num->real`; `c2:num->real`; `a:num->real`;
                  `b:num->real`; `l:real`; `m:num`] OO_AUX_EXACT)) lt in
   let th = CONV_RULE (LAND_CONV (REWRITE_CONV[AUXPTS_EXPL.(2)] THENC ONCE_DEPTH_CONV EL_CONV THENC
                                  REWRITE_CONV[VECTOR_2])) th in
   let th = GENL [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`; `m:num`] th in
-  Hashtbl.add OO_AUX_TBL j th; th;;
+  locked_add OO_AUX_TBL j th; th;;
 
 let aux2_point j =
   let th = rand(concl(SPEC_ALL (oo_aux_point j))) in ignore th;
@@ -797,11 +842,16 @@ let marker_q k = let (x, y) = marker_xy k in (rat_of_term x, rat_of_term y);;
 let tr_q (sw, rx, ry) (x, y) =
   let (u, v) = if sw then (y, x) else (x, y) in
   ((if rx then num 4 -/ u else u), (if ry then num 4 -/ v else v));;
-let ALL_TRF = [(false,false,false); (false,false,true); (false,true,false); (false,true,true);
-               (true,false,false); (true,false,true); (true,true,false); (true,true,true)];;
+let ALL_TRF = par_future (fun () ->
+ [(false,false,false); (false,false,true); (false,true,false); (false,true,true);
+               (true,false,false); (true,false,true); (true,true,false); (true,true,true)]);;
 let qeq (x, y) (x', y') = x =/ x' && y =/ y';;
 let marker_action t i = let p = tr_q t (marker_q i) in find (fun k -> qeq (marker_q k) p) (0--15);;
-let BASE_SINGLETON = [(nlin_rat "28/25", num 1); (nlin_rat "87/50", num 1); (nlin_rat "187/100", nlin_rat "19/25")];;
+let BASE_SINGLETON = par_future (fun () ->
+ [(nlin_rat "28/25", num 1); (nlin_rat "87/50", num 1); (nlin_rat "187/100", nlin_rat "19/25")]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let ALL_TRF = par_force ALL_TRF
+and BASE_SINGLETON = par_force BASE_SINGLETON;;
 let seed_points m =
   let g = bits m in
   map marker_q g @
@@ -839,13 +889,13 @@ let oo_lin m th =
 let OO_SEED_TBL = Hashtbl.create 100;;
 (* all seed points of the owner of m:  [(point, hyp |- linside (owner m) x y)] *)
 let oo_seed_all m =
-  try Hashtbl.find OO_SEED_TBL m with Not_found ->
+  try locked_find OO_SEED_TBL m with Not_found ->
   let (hyp, iv, lt, own, sqth) = oo_ctx m in
   let ths = pk_seeds (sq_params iv) sqth (marker_facts own) (bits m) in
   let lins = map (fun th -> let th' = oo_lin m th in
                    let args = snd(strip_comb(concl th')) in
                    ((rat_of_term (el 5 args), rat_of_term (el 6 args)), th')) ths in
-  let res = (hyp, lins) in Hashtbl.add OO_SEED_TBL m res; res;;
+  let res = (hyp, lins) in locked_add OO_SEED_TBL m res; res;;
 
 (* Lean: OriginalOwners.seed at a literal point (x, y) of seedPoints (maskSupport m):
    |- !c1 c2 a b l fam. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = fam /\ m IN fam
@@ -1001,25 +1051,28 @@ let ooauxk_tm k m =
                           mk_comb(`a:num->real`, iv); mk_comb(`b:num->real`, iv); `l:real`]);;
 
 (* Lean: HalfDomain.sound at ownerIndex *)
-let HDOM_OWNER = prove
+let HDOM_OWNER = par_future (fun () ->
+ prove
  (`forall fam m k al c1 c2 a b l. hdom fam m k al /\ NPACK c1 c2 a b l /\
        IMAGE binarysum (FFP c1 c2 a b l) = fam /\ m IN fam
        ==> MEM (auxown k (c1 (oidx c1 c2 a b l m)) (c2 (oidx c1 c2 a b l m))
                          (a (oidx c1 c2 a b l m)) (b (oidx c1 c2 a b l m)) l) al`,
   REWRITE_TAC[hdom] THEN REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-  ASM_REWRITE_TAC[OIDX_LT] THEN MATCH_MP_TAC OIDX_SPEC THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[OIDX_LT] THEN MATCH_MP_TAC OIDX_SPEC THEN ASM_MESON_TAC[]));;
 
 (* Lean: nat_aux_exact at ownerIndex *)
-let OO_AUXK_EXACT = prove
+let OO_AUXK_EXACT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l m k j. j < LENGTH (AUXPTS k)
      ==> (linside (ooc c1 c2 a b l m) (oos c1 c2 a b l m) (oou c1 c2 a b l m) (oov c1 c2 a b l m) l
                   (EL j (AUXPTS k)$1) (EL j (AUXPTS k)$2) <=>
           j IN auxown k (c1 (oidx c1 c2 a b l m)) (c2 (oidx c1 c2 a b l m))
                         (a (oidx c1 c2 a b l m)) (b (oidx c1 c2 a b l m)) l)`,
-  SIMP_TAC[auxown; IN_ELIM_THM; OO_OSQ]);;
+  SIMP_TAC[auxown; IN_ELIM_THM; OO_OSQ]));;
 
 (* Lean: nat_aux_disjoint at two owner indices *)
-let OO_AUXK_DISJOINT = prove
+let OO_AUXK_DISJOINT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l fam k m n. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = fam /\
        m IN fam /\ n IN fam /\ ~(m = n)
        ==> DISJOINT (auxown k (c1 (oidx c1 c2 a b l m)) (c2 (oidx c1 c2 a b l m))
@@ -1027,12 +1080,18 @@ let OO_AUXK_DISJOINT = prove
                     (auxown k (c1 (oidx c1 c2 a b l n)) (c2 (oidx c1 c2 a b l n))
                               (a (oidx c1 c2 a b l n)) (b (oidx c1 c2 a b l n)) l)`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC AUXOWN_DISJ THEN
-  ASM_REWRITE_TAC[OIDX_LT] THEN ASM_MESON_TAC[OIDX_INJ]);;
+  ASM_REWRITE_TAC[OIDX_LT] THEN ASM_MESON_TAC[OIDX_INJ]));;
 
 (* |- !c1 c2 a b l m. linside (owner m) x_j y_j <=> j IN auxown k (owner index m ..) *)
-let OO_AUXK_TBL = Hashtbl.create 40;;
+let OO_AUXK_TBL = par_future (fun () ->
+ Hashtbl.create 40);;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let HDOM_OWNER = par_force HDOM_OWNER
+and OO_AUXK_EXACT = par_force OO_AUXK_EXACT
+and OO_AUXK_DISJOINT = par_force OO_AUXK_DISJOINT
+and OO_AUXK_TBL = par_force OO_AUXK_TBL;;
 let oo_auxk_point k j =
-  try Hashtbl.find OO_AUXK_TBL (k, j) with Not_found ->
+  try locked_find OO_AUXK_TBL (k, j) with Not_found ->
   let vars = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`; `m:num`] in
   let lt = EQT_ELIM ((REWRITE_CONV[LEN_AUX.(k)] THENC NUM_REDUCE_CONV)
              (mk_binop `(<):num->num->bool` (mk_small_numeral j)
@@ -1040,7 +1099,7 @@ let oo_auxk_point k j =
   let th = MP (SPECL (vars @ [mk_small_numeral k; mk_small_numeral j]) OO_AUXK_EXACT) lt in
   let th = CONV_RULE (LAND_CONV (REWRITE_CONV[AUXPTS_EXPL.(k)] THENC ONCE_DEPTH_CONV EL_CONV THENC
                                  REWRITE_CONV[VECTOR_2])) th in
-  let th = GENL vars th in Hashtbl.add OO_AUXK_TBL (k, j) th; th;;
+  let th = GENL vars th in locked_add OO_AUXK_TBL (k, j) th; th;;
 
 (* Lean: certified_domain_forced for one kind k < 2 (forced owners over half domains):
    pk_forced_half k fam [ |- hdom fam m_j k al_j ] m value

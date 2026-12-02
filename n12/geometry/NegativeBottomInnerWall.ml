@@ -12,7 +12,8 @@ needs "n12/geometry/NegativeBottomNextWall.ml";;
 let NBIW_STEP = NBNW_STEP;;
 
 (* Lean: negative_projection *)
-let NBIW_NEGATIVE_PROJECTION = prove
+let NBIW_NEGATIVE_PROJECTION = par_future (fun () ->
+ prove
  (`forall c s u v a t d r.
      s = --t /\ c977cc_normal c t /\ c977cc_normal d r /\ &1 < a /\
      c - t <= u /\ t * (u + a) <= c * v /\
@@ -71,17 +72,21 @@ let NBIW_NEGATIVE_PROJECTION = prove
       `&0 <= (c * d + t * r) * (u - (c - t))`;
       `&0 <= --(t * d - c * r) * ((t + (&457 / &500) * c) - v)`;
       `&0 < (a - &1) * (c * d + t * r)`] THEN
-    RASM_ARITH_TAC]);;
+    RASM_ARITH_TAC]));;
 
 (* the vertex (u + a, v + a) in face coordinates *)
-let NBIW_CORNER = prove
+let NBIW_CORNER = par_future (fun () ->
+ prove
  (`forall c s u v a p q. c * c + s * s = &1 /\ u <= p /\ p <= u + a /\ v <= q /\ q <= v + a
      ==> lclosed c s u v a (c * p - s * q) (s * p + c * q)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[lclosed] THEN
   SUBGOAL_THEN `c * (c * p - s * q) + s * (s * p + c * q) = p /\
                 --s * (c * p - s * q) + c * (s * p + c * q) = q`
     (fun th -> REWRITE_TAC[th] THEN ASM_REAL_ARITH_TAC) THEN
-  CONJ_TAC THEN UNDISCH_TAC `c * c + s * s = &1` THEN CONV_TAC REAL_RING);;
+  CONJ_TAC THEN UNDISCH_TAC `c * c + s * s = &1` THEN CONV_TAC REAL_RING));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let NBIW_NEGATIVE_PROJECTION = par_force NBIW_NEGATIVE_PROJECTION
+and NBIW_CORNER = par_force NBIW_CORNER;;
 
 (* Lean: positive_projection *)
 let NBIW_POSITIVE_PROJECTION = prove

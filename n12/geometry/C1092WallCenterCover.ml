@@ -11,7 +11,8 @@ needs "n12/geometry/C1092WallPolynomial.ml";;
 needs "n12/geometry/C1092WallCenterRegion.ml";;
 
 (* Lean: S12.triangle_nonavoidance *)
-let C1092WCC_TRIANGLE_NONAVOIDANCE = prove
+let C1092WCC_TRIANGLE_NONAVOIDANCE = par_future (fun () ->
+ prove
  (`forall c s u v a x0 y0 x1 y1 x2 y2 w0 w1 w2.
      c * c + s * s = &1 /\ &1 < a /\
      &0 <= w0 /\ &0 <= w1 /\ &0 <= w2 /\ w0 + w1 + w2 = &1 /\
@@ -27,10 +28,11 @@ let C1092WCC_TRIANGLE_NONAVOIDANCE = prove
                 `x0:real`; `y0:real`; `x1:real`; `y1:real`; `x2:real`; `y2:real`;
                 `w0:real`; `w1:real`; `w2:real`] TRIANGLE_NONAVOID) THEN
   ASM_SIMP_TAC[C1092WCR_OSQ_CENTRE] THEN DISCH_THEN MATCH_MP_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[REAL_POW_2]) THEN ASM_REWRITE_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[REAL_POW_2]) THEN ASM_REWRITE_TAC[]));;
 
 (* Lean: half_disk_inside *)
-let C1092WCC_HALF_DISK_INSIDE = prove
+let C1092WCC_HALF_DISK_INSIDE = par_future (fun () ->
+ prove
  (`forall c s u v a x y.
      c * c + s * s = &1 /\ &1 < a /\
      (x - lcx c s u v a) pow 2 + (y - lcy c s u v a) pow 2 <= &1 / &4
@@ -55,10 +57,11 @@ let C1092WCC_HALF_DISK_INSIDE = prove
   SUBGOAL_THEN `abs p <= &1 / &2 /\ abs q <= &1 / &2` MP_TAC THENL
   [CONJ_TAC THEN REWRITE_TAC[REAL_ABS_BOUNDS] THEN CONJ_TAC THEN
    NLIN_TAC [SQ_NONNEG `p:real`; SQ_NONNEG `q:real`]; ALL_TAC] THEN
-  UNDISCH_TAC `&1 < a` THEN REAL_ARITH_TAC);;
+  UNDISCH_TAC `&1 < a` THEN REAL_ARITH_TAC));;
 
 (* Lean: cap_two_disks *)
-let C1092WCC_CAP_TWO_DISKS = prove
+let C1092WCC_CAP_TWO_DISKS = par_future (fun () ->
+ prove
  (`forall d H h v w.
      &0 < d /\ &0 < H /\ h <= H /\ &0 <= v /\ H * v <= d * w /\ w <= h /\
      d pow 2 + H pow 2 <= &1 /\
@@ -126,10 +129,15 @@ let C1092WCC_CAP_TWO_DISKS = prove
    DISCH_TAC THEN
    MP_TAC(SPECL [`d pow 2`; `&1 / &4 - ((d - v) pow 2 + (H - w) pow 2)`]
      C1092WP_NONNEG_OF_MUL) THEN
-   ASM_REWRITE_TAC[] THEN REAL_ARITH_TAC]);;
+   ASM_REWRITE_TAC[] THEN REAL_ARITH_TAC]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092WCC_TRIANGLE_NONAVOIDANCE = par_force C1092WCC_TRIANGLE_NONAVOIDANCE
+and C1092WCC_HALF_DISK_INSIDE = par_force C1092WCC_HALF_DISK_INSIDE
+and C1092WCC_CAP_TWO_DISKS = par_force C1092WCC_CAP_TWO_DISKS;;
 
 (* Lean: cap_forces_point *)
-let C1092WCC_CAP_FORCES_POINT = prove
+let C1092WCC_CAP_FORCES_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a x y d H h.
      c * c + s * s = &1 /\ &1 < a /\
      &0 < d /\ &0 < H /\ h <= H /\ x <= lcx c s u v a /\
@@ -151,17 +159,21 @@ let C1092WCC_CAP_FORCES_POINT = prove
    MATCH_MP_TAC C1092WCC_HALF_DISK_INSIDE THEN ASM_REWRITE_TAC[] THEN
    UNDISCH_TAC `(d - (lcx c s u v a - x)) pow 2 + (H - (lcy c s u v a - y)) pow 2
                 <= &1 / &4` THEN
-   REAL_ARITH_TAC]);;
+   REAL_ARITH_TAC]));;
 
 (* barycentric coordinates with a common positive denominator *)
-let C1092WCC_BARY = prove
+let C1092WCC_BARY = par_future (fun () ->
+ prove
  (`forall A a b c x0 x1 x2 P. &0 < A /\ a * x0 + b * x1 + c * x2 = A * P
      ==> a / A * x0 + b / A * x1 + c / A * x2 = P`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `a / A * x0 + b / A * x1 + c / A * x2 = (a * x0 + b * x1 + c * x2) / A`
   SUBST1_TAC THENL
   [UNDISCH_TAC `&0 < A` THEN CONV_TAC REAL_FIELD; ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN UNDISCH_TAC `&0 < A` THEN CONV_TAC REAL_FIELD);;
+  ASM_REWRITE_TAC[] THEN UNDISCH_TAC `&0 < A` THEN CONV_TAC REAL_FIELD));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WCC_CAP_FORCES_POINT = par_force C1092WCC_CAP_FORCES_POINT
+and C1092WCC_BARY = par_force C1092WCC_BARY;;
 
 let C1092WCC_TRI_GOALS_TAC names =
   let bary = MATCH_MP_TAC C1092WCC_BARY THEN ASM_REWRITE_TAC[] THEN
@@ -174,7 +186,8 @@ let C1092WCC_TRI_GOALS_TAC names =
          ASM_REAL_ARITH_TAC];;
 
 (* Lean: below_triangles_forces_point *)
-let C1092WCC_BELOW_TRIANGLES_FORCES_POINT = prove
+let C1092WCC_BELOW_TRIANGLES_FORCES_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a x y.
      c * c + s * s = &1 /\ &1 < a /\
      &457 / &500 <= x /\ x < &33 / &20 /\
@@ -226,10 +239,11 @@ let C1092WCC_BELOW_TRIANGLES_FORCES_POINT = prove
    MP_TAC(SPECL [`c:real`; `s:real`; `u:real`; `v:real`; `a:real`;
                  `x:real`; `y:real`; `&33 / &20`; `&33 / &20`; `&33 / &20`; `&47 / &20`;
                  `NQ / den`; `ND / den`; `NF / den`] C1092WCC_TRIANGLE_NONAVOIDANCE) THEN
-   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN C1092WCC_TRI_GOALS_TAC ["NF"; "ND"; "NQ"; "den"]; ASM_REWRITE_TAC[]]]);;
+   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN C1092WCC_TRI_GOALS_TAC ["NF"; "ND"; "NQ"; "den"]; ASM_REWRITE_TAC[]]]));;
 
 (* Lean: target_cover_arithmetic *)
-let C1092WCC_TARGET_COVER_ARITHMETIC = prove
+let C1092WCC_TARGET_COVER_ARITHMETIC = par_future (fun () ->
+ prove
  (`forall i. i < 12 ==>
      &457 / &500 <= c1092wp_targetX i /\ c1092wp_targetX i <= &1 /\
      c1092wp_targetY i <= &2 /\
@@ -244,7 +258,10 @@ let C1092WCC_TARGET_COVER_ARITHMETIC = prove
      <= (&33 / &20 - c1092wp_targetX i) pow 2`,
   GEN_TAC THEN DISCH_TAC THEN C1092WP_ENUM_TAC `i:num` 12 THEN
   REWRITE_TAC[c1092wp_targetX; c1092wp_targetY; ARITH] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WCC_BELOW_TRIANGLES_FORCES_POINT = par_force C1092WCC_BELOW_TRIANGLES_FORCES_POINT
+and C1092WCC_TARGET_COVER_ARITHMETIC = par_force C1092WCC_TARGET_COVER_ARITHMETIC;;
 
 (* Lean: original_right_branch_point *)
 let C1092WCC_ORIGINAL_RIGHT_BRANCH_POINT = prove

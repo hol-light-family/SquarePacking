@@ -28,7 +28,8 @@ let CWPL_Y_DEF = new_definition
  `cwpl_y (d:real) (t:real) = (&457 / &500) * d pow 2 + t pow 2 + (&22 / &25) * d * t - t`;;
 
 (* Lean: marker_support *)
-let CWPL_MARKER_SUPPORT = prove
+let CWPL_MARKER_SUPPORT = par_future (fun () ->
+ prove
  (`forall cW sW uW vW aW t l r.
      cW * cW + sW * sW = &1 /\ &0 < aW /\
      c977cc_normal cW t /\ c977cc_normal l r /\ sW = --t /\
@@ -48,10 +49,11 @@ let CWPL_MARKER_SUPPORT = prove
   NLIN_FACTS_TAC []
    [`&0 <= (l * cW - r * t) * ((cW * &457 / &500 - t * &2) - uW)`;
     `&0 <= (l * t + r * cW) * ((t + (&72 / &25) * cW) - (vW + aW))`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: incoming *)
-let CWPL_INCOMING = prove
+let CWPL_INCOMING = par_future (fun () ->
+ prove
  (`forall cO sO (uO:real) vO aO cL sL uL vL aL.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      c977cc_normal cO sO /\ c977cc_normal cL sL /\ lcont cL sL uL vL aL /\
@@ -79,7 +81,10 @@ let CWPL_INCOMING = prove
    [`&0 <= cL * uL - sL * (vL + aL)`;
     `&0 <= (cO * cL + sO * sL) * (cL * uL - sL * (vL + aL))`;
     `&0 <= sL * ((cO * sL - sO * cL) * uL + (cO * cL + sO * sL) * vL - (vO + aO))`] THEN
-  NLIN_TAC ~deg2:false [CWPL_EQ_HINT `--cO * uL` (ASSUME `cL pow 2 + sL pow 2 = &1`)]);;
+  NLIN_TAC ~deg2:false [CWPL_EQ_HINT `--cO * uL` (ASSUME `cL pow 2 + sL pow 2 = &1`)]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWPL_MARKER_SUPPORT = par_force CWPL_MARKER_SUPPORT
+and CWPL_INCOMING = par_force CWPL_INCOMING;;
 
 (* Lean: bottom_axis_of_margin *)
 let CWPL_BOTTOM_AXIS_OF_MARGIN = prove

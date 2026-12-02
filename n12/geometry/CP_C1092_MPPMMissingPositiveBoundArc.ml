@@ -84,6 +84,22 @@ let c1092mpba_value = new_definition
     (a / &2) * (&1 + c1092sps_cosH z pow 2 + c1092sps_sinH z * c1092sps_cosH z) +
     A * c1092sps_sinH z + B * c1092sps_cosH z`;;
 
+(* the value over its denominator (1 + z^2)^2 *)
+let C1092MPBA_VALUE_POLY = par_future (fun () ->
+ prove
+ (`forall a A B x. c1092mpba_value a A B x =
+     ((a / &2) * ((&1 + x pow 2) pow 2 + (&1 - x pow 2) pow 2 + &2 * x * (&1 - x pow 2)) +
+      &2 * A * x * (&1 + x pow 2) + B * (&1 - x pow 2) * (&1 + x pow 2)) / (&1 + x pow 2) pow 2`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[c1092mpba_value; c1092sps_cosH; c1092sps_sinH] THEN
+  MP_TAC(SPEC `x:real` C1092SPS_HALF_DEN_NZ) THEN CONV_TAC REAL_FIELD));;
+
+let C1092MPBA_DENS = par_future (fun () ->
+ [`(&1 + q pow 2) pow 2`; `(&1 + z pow 2) pow 2`; `(&1 + r pow 2) pow 2`;
+                      `(r - q) * (&1 + r * q) * (&1 + z pow 2)`]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MPBA_VALUE_POLY = par_force C1092MPBA_VALUE_POLY
+and C1092MPBA_DENS = par_force C1092MPBA_DENS;;
+
 (* the exact chord identity of nonneg, with the weights alpha / beta *)
 let C1092MPBA_CHORD_IDENTITY = prove
  (`forall a A B q z r.
@@ -95,10 +111,19 @@ let C1092MPBA_CHORD_IDENTITY = prove
           (((z - q) * (&1 + z * q) * (&1 + r pow 2)) /
            ((r - q) * (&1 + r * q) * (&1 + z pow 2))) * c1092mpba_value a A B r) =
          &2 * a * (z - q) * (r - z) * c1092mpba_polynomial q z r`,
-  REPEAT GEN_TAC THEN
-  REWRITE_TAC[c1092mpba_value; c1092mpba_polynomial; c1092sps_cosH; c1092sps_sinH] THEN
+  (* REAL_FIELD directly took 467 s: instead the value is written over its
+     denominator (C1092MPBA_VALUE_POLY), each inverse becomes a variable w with
+     d * w = 1, and REAL_RING proves the polynomial consequence (18 s) *)
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[C1092MPBA_VALUE_POLY; c1092mpba_polynomial] THEN
   MAP_EVERY (fun v -> MP_TAC(SPEC v C1092SPS_HALF_DEN_NZ)) [`q:real`; `z:real`; `r:real`] THEN
-  CONV_TAC REAL_FIELD);;
+  REPEAT DISCH_TAC THEN
+  MAP_EVERY (fun d -> MP_TAC(SPEC d REAL_MUL_RINV)) C1092MPBA_DENS THEN
+  ASM_REWRITE_TAC[REAL_POW_EQ_0; REAL_ENTIRE; ARITH_EQ] THEN
+  REWRITE_TAC[real_div] THEN
+  MAP_EVERY (fun (d, w) -> SPEC_TAC(mk_comb(`inv:real->real`, d), w))
+    (zip C1092MPBA_DENS [`w1:real`; `w2:real`; `w3:real`; `w4:real`]) THEN
+  REPEAT GEN_TAC THEN CONV_TAC REAL_RING);;
 
 (* Lean: nonneg *)
 let C1092MPBA_NONNEG = prove

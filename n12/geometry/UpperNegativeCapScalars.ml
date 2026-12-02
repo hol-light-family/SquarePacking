@@ -80,7 +80,8 @@ let C868CSC_CHORD_SLOPE = prove
   NLIN_TAC []);;
 
 (* Lean: height *)
-let C868CSC_HEIGHT = prove
+let C868CSC_HEIGHT = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s /\
          &1 < (&18 / &25) * c + (&99 / &100) * s /\
          &1 < (&142 / &125) * c + (&1 / &20) * s
@@ -96,10 +97,11 @@ let C868CSC_HEIGHT = prove
     `&0 <= (s - &200 / &641) *
            ((&1 - (&51 / &100) * (&609 / &641) + (&1 / &100) * (s + &200 / &641)) -
             &47 / &100)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: edge *)
-let C868CSC_EDGE = prove
+let C868CSC_EDGE = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s /\
          &1 < (&18 / &25) * c + (&99 / &100) * s /\
          &1 < (&142 / &125) * c + (&1 / &20) * s
@@ -107,10 +109,11 @@ let C868CSC_EDGE = prove
   C868CSC_SETUP [C868CSC_ANGLE] THEN
   C868CSC_USE CCCP_BEFORE [`c:real`; `s:real`; `&299 / &349`; `&180 / &349`;
                            `&53 / &100`; `&21 / &20`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: left *)
-let C868CSC_LEFT = prove
+let C868CSC_LEFT = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s /\
          &1 < (&18 / &25) * c + (&99 / &100) * s /\
          &1 < (&142 / &125) * c + (&1 / &20) * s
@@ -120,10 +123,11 @@ let C868CSC_LEFT = prove
                            `&23 / &50`; `&269 / &250`] THEN
   NLIN_FACTS_TAC [] [`(&23 / &50) * c + (&269 / &250) * s <= &19 / &20`] THEN
   NLIN_FACTS_TAC [] [`&0 <= c * (&19 / &20 - ((&23 / &50) * c + (&269 / &250) * s))`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: top *)
-let C868CSC_TOP = prove
+let C868CSC_TOP = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s /\
          &1 < (&18 / &25) * c + (&99 / &100) * s /\
          &1 < (&142 / &125) * c + (&1 / &20) * s
@@ -136,10 +140,11 @@ let C868CSC_TOP = prove
    [REAL_ARITH_TAC; ASM_REWRITE_TAC[] THEN REAL_ARITH_TAC]; ALL_TAC] THEN
   C868CSC_USE CCCP_BEFORE [`c pow 2 - s pow 2`; `&2 * c * s`; `&8 / &17`; `&15 / &17`;
                            `&43 / &1000`; `&13 / &100`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: chord *)
-let C868CSC_CHORD = prove
+let C868CSC_CHORD = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s /\
          &1 < (&18 / &25) * c + (&99 / &100) * s /\
          &1 < (&142 / &125) * c + (&1 / &20) * s
@@ -159,4 +164,10 @@ let C868CSC_CHORD = prove
     `&0 <= (s - &200 / &641) *
            ((&357 / &400 - (&10071 / &20000) * (&609 / &641) +
              (&123 / &8000) * (s + &200 / &641)) - &2 / &5)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C868CSC_HEIGHT = par_force C868CSC_HEIGHT
+and C868CSC_EDGE = par_force C868CSC_EDGE
+and C868CSC_LEFT = par_force C868CSC_LEFT
+and C868CSC_TOP = par_force C868CSC_TOP
+and C868CSC_CHORD = par_force C868CSC_CHORD;;

@@ -19,12 +19,14 @@ let CNFU_EQ_HINT p th =
                     (AP_THM (AP_TERM `(-):real->real->real` th) r) in
   TRANS th1 (REWRITE_CONV[REAL_SUB_REFL; REAL_MUL_RZERO] (rand(concl th1)));;
 
-let CNFU_NONPOS_CANCEL = prove
+let CNFU_NONPOS_CANCEL = par_future (fun () ->
+ prove
  (`forall k x. &0 < k /\ &0 <= k * (&0 - x) ==> x <= &0`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* Lean: scalar_entrance (private) *)
-let CNFU_SCALAR_ENTRANCE = prove
+let CNFU_SCALAR_ENTRANCE = par_future (fun () ->
+ prove
  (`forall C S c t. c977cc_normal C S /\ c977cc_normal c t /\
      &0 < C * (&43 / &50 - c - t + (&7 / &50) * t pow 2 + c * t) +
           S * (--(t pow 2) + (&7 / &50) * c * t - c + t)
@@ -53,7 +55,10 @@ let CNFU_SCALAR_ENTRANCE = prove
   NLIN_FACTS_TAC []
    [`&0 <= C * --((&43 / &50 - c - t + (&7 / &50) * t pow 2 + c * t) +
                   (--(t pow 2) + (&7 / &50) * c * t - c + t))`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CNFU_NONPOS_CANCEL = par_force CNFU_NONPOS_CANCEL
+and CNFU_SCALAR_ENTRANCE = par_force CNFU_SCALAR_ENTRANCE;;
 
 (* Lean: mixed_margin (private) *)
 let CNFU_MIXED_MARGIN = prove

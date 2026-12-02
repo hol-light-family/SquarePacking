@@ -17,16 +17,22 @@ let CNFI_EQ_HINT p th =
                     (AP_THM (AP_TERM `(-):real->real->real` th) r) in
   TRANS th1 (REWRITE_CONV[REAL_SUB_REFL; REAL_MUL_RZERO] (rand(concl th1)));;
 
-let CNFI_LE_CANCEL = prove
+let CNFI_LE_CANCEL = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 <= k * (y - x) ==> x <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
-let CNFI_POS_CANCEL = prove
+let CNFI_POS_CANCEL = par_future (fun () ->
+ prove
  (`forall k x. &0 < k /\ &0 < k * (x - &2) ==> &2 < x`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CNFI_LE_CANCEL = par_force CNFI_LE_CANCEL
+and CNFI_POS_CANCEL = par_force CNFI_POS_CANCEL;;
 
 (* Lean: horizontal_nonpos (private) *)
-let CNFI_HORIZONTAL_NONPOS = prove
+let CNFI_HORIZONTAL_NONPOS = par_future (fun () ->
+ prove
  (`forall c t. c977cc_normal c t /\ t <= &63 / &100
          ==> &43 / &50 - c - t + (&7 / &50) * t pow 2 + c * t <= &0`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C977CSB_NORMAL_TAC THEN
@@ -43,13 +49,17 @@ let CNFI_HORIZONTAL_NONPOS = prove
   MATCH_MP_TAC CNFI_LE_CANCEL THEN EXISTS_TAC `&1 + c` THEN
   CONJ_TAC THENL [ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   NLIN_TAC ~deg2:false
-   [CNFI_EQ_HINT `t - &1 + (&7 / &50) * (&1 + c)` (ASSUME `c pow 2 + t pow 2 = &1`)]);;
+   [CNFI_EQ_HINT `t - &1 + (&7 / &50) * (&1 + c)` (ASSUME `c pow 2 + t pow 2 = &1`)]));;
 
 (* Lean: parallel_short (private) *)
-let CNFI_PARALLEL_SHORT = prove
+let CNFI_PARALLEL_SHORT = par_future (fun () ->
+ prove
  (`forall c t. c977cc_normal c t ==> (&43 / &50) * c + t / &2 <= &1`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN C977CSB_NORMAL_TAC THEN
-  NLIN_TAC [SQ_NONNEG `c - &43 / &50`; SQ_NONNEG `t - &1 / &2`]);;
+  NLIN_TAC [SQ_NONNEG `c - &43 / &50`; SQ_NONNEG `t - &1 / &2`]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CNFI_HORIZONTAL_NONPOS = par_force CNFI_HORIZONTAL_NONPOS
+and CNFI_PARALLEL_SHORT = par_force CNFI_PARALLEL_SHORT;;
 
 (* Lean: last_margin (private) *)
 let CNFI_LAST_MARGIN = prove

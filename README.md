@@ -106,10 +106,10 @@ with status 1 otherwise.  An error in one phrase does not stop the build, so a f
 still runs to the end.  There is no time limit; each case's README gives the time and memory
 it took.
 
-Some proof steps run on several OCaml domains (cores).  Each such step asks for a fixed
-number of domains, which is capped by `SQ_DOMAINS` if it is set, and otherwise by
-`Domain.recommended_domain_count ()` (normally the number of cores).  The log prints the cap
-as `parallel steps use at most k domains`.  Parallelism changes only the speed, not the
+Some proof steps run on several OCaml domains (cores), see `shared/tools/par.ml`.  The
+number of domains is `SQ_DOMAINS` if it is set, and otherwise
+`Domain.recommended_domain_count ()` (normally the number of cores).  The log prints it as
+`parallel steps use at most k domains`.  Parallelism changes only the speed, not the
 theorems proved.
 
 ## Adding a case

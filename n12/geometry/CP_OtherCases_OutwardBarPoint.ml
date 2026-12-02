@@ -111,7 +111,8 @@ let OCOBP_POSITIVE_FACES = prove
   REWRITE_TAC[ocobp_faces] THEN OCOBP_KEEP_TAC []);;
 
 (* Lean: positive_point *)
-let OCOBP_POSITIVE_POINT = prove
+let OCOBP_POSITIVE_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a.
       c * c + s * s = &1 /\ &0 < a /\
       &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
@@ -129,14 +130,18 @@ let OCOBP_POSITIVE_POINT = prove
   MP_TAC(SPECL [`c:real`; `s:real`] OCSPS_OUTWARD_LOWER_U) THEN
   MP_TAC(SPECL [`c:real`; `s:real`] OCSPS_OUTWARD_LOWER_V) THEN
   ASM_REWRITE_TAC[REAL_POW_2] THEN REPEAT DISCH_TAC THEN
-  OCOBP_KEEP_TAC []);;
+  OCOBP_KEEP_TAC []));;
 
 (* Lean: S12.inside_translated_iff (source/S12/Diagonal.lean) *)
-let OCOBP_INSIDE_TRANSLATED = prove
+let OCOBP_INSIDE_TRANSLATED = par_future (fun () ->
+ prove
  (`forall c s u v a x y p q.
       linside c s (u - (c * x + s * y)) (v - (--s * x + c * y)) a p q <=>
       linside c s u v a (x + p) (y + q)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCOBP_POSITIVE_POINT = par_force OCOBP_POSITIVE_POINT
+and OCOBP_INSIDE_TRANSLATED = par_force OCOBP_INSIDE_TRANSLATED;;
 
 (* Lean: positive_point_original *)
 let OCOBP_POSITIVE_POINT_ORIGINAL = prove

@@ -15,7 +15,8 @@
 needs "n12/geometry/CP_FiniteCases_C580581Entrance.ml";;
 needs "n12/geometry/Helpers.ml";;
 
-let FC580P_VARS = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`];;
+let FC580P_VARS = par_future (fun () ->
+ [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Domains.                                                                  *)
@@ -24,15 +25,22 @@ let FC580P_VARS = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`;
 let fc580p_rat s = nlin_rat s;;
 
 (* Lean: southwest, west, south, east, north, upper, lower (private) *)
-let FC580P_SOUTHWEST = Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 1);;
-let FC580P_WEST = Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 17);;
-let FC580P_SOUTH = Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 8);;
-let FC580P_EAST = Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 21);;
-let FC580P_NORTH = Array.init 2 (fun v ->
+let FC580P_SOUTHWEST = par_future (fun () ->
+ Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 1));;
+let FC580P_WEST = par_future (fun () ->
+ Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 17));;
+let FC580P_SOUTH = par_future (fun () ->
+ Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 8));;
+let FC580P_EAST = par_future (fun () ->
+ Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 21));;
+let FC580P_NORTH = par_future (fun () ->
+ Array.init 2 (fun v ->
   ro_transformed C580E_FAM.(v) 1024 (false, true, false) 13 RO_REFLECTXF RO_REFLECTXG
-    (mlh_reflected_allowed 13));;
-let FC580P_UPPER = Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 23);;
-let FC580P_LOWER = Array.init 2 (fun v ->
+    (mlh_reflected_allowed 13)));;
+let FC580P_UPPER = par_future (fun () ->
+ Array.init 2 (fun v -> ro_combined C580E_FAM.(v) 23));;
+let FC580P_LOWER = par_future (fun () ->
+ Array.init 2 (fun v ->
   if v = 0 then ro_combined C580E_FAM.(0) 19 else
   pk_product
     (ro_small_budget_seed C580E_FAM.(1) 8196 0 6
@@ -40,7 +48,16 @@ let FC580P_LOWER = Array.init 2 (fun v ->
         (fc580p_rat "12/5", num 1), fc580p_rat "3/10", num 0))
     (pk_hdom_seedhull C580E_FAM.(1) 8196 1 5
        ([(fc580p_rat "9/4", num 1); (fc580p_rat "11/4", num 1); (fc580p_rat "9/4", num 1)],
-        (fc580p_rat "113/50", num 1), fc580p_rat "1/50", num 0)));;
+        (fc580p_rat "113/50", num 1), fc580p_rat "1/50", num 0))));;
+(* the 8 computations above are independent and run in parallel (par.ml) *)
+let FC580P_VARS = par_force FC580P_VARS
+and FC580P_SOUTHWEST = par_force FC580P_SOUTHWEST
+and FC580P_WEST = par_force FC580P_WEST
+and FC580P_SOUTH = par_force FC580P_SOUTH
+and FC580P_EAST = par_force FC580P_EAST
+and FC580P_NORTH = par_force FC580P_NORTH
+and FC580P_UPPER = par_force FC580P_UPPER
+and FC580P_LOWER = par_force FC580P_LOWER;;
 
 (* ------------------------------------------------------------------------- *)
 (* Literal cuts over the computed allowed lists (Lean: decide +kernel).      *)
@@ -79,15 +96,22 @@ let fc580p_cut th body =
                             body)), FC580P_CUT_TAC);;
 
 (* Lean: checked (local cuts of compulsory), for each v *)
-let FC580P_SW_CHECKED = Array.map (fun th -> fc580p_cut th `2 IN s`) FC580P_SOUTHWEST;;
-let FC580P_LOWER_CHECKED = Array.map (fun th -> fc580p_cut th `rosecond s = {15} ==> 6 IN s`) FC580P_LOWER;;
-let FC580P_WEST_CHECKED = Array.map (fun th -> fc580p_cut th `rosecond s = {11} ==> 1 IN s`) FC580P_WEST;;
-let FC580P_EAST_CHECKED = Array.map (fun th -> fc580p_cut th `rosecond s = {19} ==> 9 IN s`) FC580P_EAST;;
-let FC580P_UPPER_CHECKED = Array.map (fun th -> fc580p_cut th `rosecond s = {14} ==> 3 IN s`) FC580P_UPPER;;
-let FC580P_SOUTH_CHECKED = Array.map (fun th ->
-  fc580p_cut th `rosecond s = {16} ==> ~(6 IN s) ==> ~(8 IN s) ==> 4 IN s`) FC580P_SOUTH;;
-let FC580P_NORTH_CHECKED = Array.map (fun th ->
-  fc580p_cut th `rosecond s = {17} ==> ~(9 IN s) ==> 5 IN s \/ 7 IN s`) FC580P_NORTH;;
+let FC580P_SW_CHECKED = par_future (fun () ->
+ Array.map (fun th -> fc580p_cut th `2 IN s`) FC580P_SOUTHWEST);;
+let FC580P_LOWER_CHECKED = par_future (fun () ->
+ Array.map (fun th -> fc580p_cut th `rosecond s = {15} ==> 6 IN s`) FC580P_LOWER);;
+let FC580P_WEST_CHECKED = par_future (fun () ->
+ Array.map (fun th -> fc580p_cut th `rosecond s = {11} ==> 1 IN s`) FC580P_WEST);;
+let FC580P_EAST_CHECKED = par_future (fun () ->
+ Array.map (fun th -> fc580p_cut th `rosecond s = {19} ==> 9 IN s`) FC580P_EAST);;
+let FC580P_UPPER_CHECKED = par_future (fun () ->
+ Array.map (fun th -> fc580p_cut th `rosecond s = {14} ==> 3 IN s`) FC580P_UPPER);;
+let FC580P_SOUTH_CHECKED = par_future (fun () ->
+ Array.map (fun th ->
+  fc580p_cut th `rosecond s = {16} ==> ~(6 IN s) ==> ~(8 IN s) ==> 4 IN s`) FC580P_SOUTH);;
+let FC580P_NORTH_CHECKED = par_future (fun () ->
+ Array.map (fun th ->
+  fc580p_cut th `rosecond s = {17} ==> ~(9 IN s) ==> 5 IN s \/ 7 IN s`) FC580P_NORTH);;
 
 (* ------------------------------------------------------------------------- *)
 (* g_part, foreign_aux, compulsory.                                          *)
@@ -96,7 +120,8 @@ let FC580P_NORTH_CHECKED = Array.map (fun th ->
 let fc580p_aux m = list_mk_comb(`ooaux`, FC580P_VARS @ [mk_small_numeral m]);;
 
 (* Lean: g_part  (conjunction over the ten claims i) *)
-let FC580P_G_PART = Array.init 2 (fun v ->
+let FC580P_G_PART = par_future (fun () ->
+ Array.init 2 (fun v ->
   let goal = list_mk_conj (map (fun (m, j) ->
       mk_eq(mk_comb(`rosecond`, fc580p_aux m), mk_numset [j + 10])) (c580e_claims v)) in
   prove(c580e_all v goal,
@@ -104,10 +129,11 @@ let FC580P_G_PART = Array.init 2 (fun v ->
     MP_TAC (SPEC_ALL C580E_FORCED.(v)) THEN ASM_REWRITE_TAC[c580e_G] THEN STRIP_TAC THEN
     REWRITE_TAC[ooaux; AUXOWN2_COMBOWN] THEN
     SIMP_TAC[RO_SECOND_COMBINED; AUXOWN_SUBSET10; ARITH_RULE `0 < 2`] THEN
-    ASM_REWRITE_TAC[IMAGE_CLAUSES] THEN CONV_TAC NUM_REDUCE_CONV));;
+    ASM_REWRITE_TAC[IMAGE_CLAUSES] THEN CONV_TAC NUM_REDUCE_CONV)));;
 
 (* Lean: foreign_aux (private; stated for any family) *)
-let FC580P_FOREIGN_AUX = prove
+let FC580P_FOREIGN_AUX = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l fam m n index.
      NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = fam /\
      m IN fam /\ n IN fam /\ ~(m = n) /\ index IN ooaux c1 c2 a b l n
@@ -115,7 +141,17 @@ let FC580P_FOREIGN_AUX = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC(SPECL [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`;
                 `fam:num->bool`; `m:num`; `n:num`] OO_AUX_DISJOINT) THEN
-  ASM_REWRITE_TAC[] THEN ASM SET_TAC[]);;
+  ASM_REWRITE_TAC[] THEN ASM SET_TAC[]));;
+(* the 9 computations above are independent and run in parallel (par.ml) *)
+let FC580P_SW_CHECKED = par_force FC580P_SW_CHECKED
+and FC580P_LOWER_CHECKED = par_force FC580P_LOWER_CHECKED
+and FC580P_WEST_CHECKED = par_force FC580P_WEST_CHECKED
+and FC580P_EAST_CHECKED = par_force FC580P_EAST_CHECKED
+and FC580P_UPPER_CHECKED = par_force FC580P_UPPER_CHECKED
+and FC580P_SOUTH_CHECKED = par_force FC580P_SOUTH_CHECKED
+and FC580P_NORTH_CHECKED = par_force FC580P_NORTH_CHECKED
+and FC580P_G_PART = par_force FC580P_G_PART
+and FC580P_FOREIGN_AUX = par_force FC580P_FOREIGN_AUX;;
 
 (* Lean: compulsory *)
 let FC580P_COMPULSORY = Array.init 2 (fun v ->

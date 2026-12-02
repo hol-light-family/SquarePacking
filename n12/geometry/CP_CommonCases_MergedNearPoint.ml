@@ -12,19 +12,25 @@ needs "n12/geometry/CP_CommonCases_CanonicalProjection.ml";;
 needs "n12/geometry/CP_CommonCases_OutwardScalars.ml";;
 needs "n12/geometry/ClosedFrames.ml";;
 
-let CCMNP_TRANSLATED = prove
+let CCMNP_TRANSLATED = par_future (fun () ->
+ prove
  (`forall c s u v a x y dx dy.
      linside c s (u - (c * dx + s * dy)) (v - (--s * dx + c * dy)) a x y <=>
      linside c s u v a (x + dx) (y + dy)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
-let CCMNP_REFLECT = prove
+let CCMNP_REFLECT = par_future (fun () ->
+ prove
  (`forall c s u v a x y. linside c (--s) u (--v - a) a x y <=> linside c s u v a x (--y)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
-let CCMNP_UNFOLD_TAC =
-  ASSUM_LIST(fun ths -> MAP_EVERY (fun th -> STRIP_ASSUME_TAC(REWRITE_RULE[linside] th))
-    (filter (fun th -> try fst(strip_comb(concl th)) = `linside` with _ -> false) ths));;
+let CCMNP_UNFOLD_TAC = par_future (fun () ->
+ ASSUM_LIST(fun ths -> MAP_EVERY (fun th -> STRIP_ASSUME_TAC(REWRITE_RULE[linside] th))
+    (filter (fun th -> try fst(strip_comb(concl th)) = `linside` with _ -> false) ths)));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CCMNP_TRANSLATED = par_force CCMNP_TRANSLATED
+and CCMNP_REFLECT = par_force CCMNP_REFLECT
+and CCMNP_UNFOLD_TAC = par_force CCMNP_UNFOLD_TAC;;
 
 (* linear arithmetic with one missing-point hypothesis `~linside ...` *)
 let CCMNP_NFACT_TAC n t =

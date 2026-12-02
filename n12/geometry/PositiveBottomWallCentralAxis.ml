@@ -34,7 +34,8 @@ let PBWCA_USE th tms =
                   DISCH_THEN(STRIP_ASSUME_TAC)];;
 
 (* lower support with a nonnegative first coefficient (helper) *)
-let PBWCA_LOWER_PM = prove
+let PBWCA_LOWER_PM = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny. &0 < a /\ &0 <= nx * c + ny * s
      ==> ABT_lower c s u v a nx ny =
          (nx * c + ny * s) * u + (--nx * s + ny * c) * v + a * min (--nx * s + ny * c) (&0)`,
@@ -44,10 +45,11 @@ let PBWCA_LOWER_PM = prove
   REWRITE_TAC[real_min] THEN COND_CASES_TAC THENL
   [ASM_SIMP_TAC[REAL_ARITH `x <= &0 ==> abs x = --x`];
    ASM_SIMP_TAC[REAL_ARITH `~(x <= &0) ==> abs x = x`]] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
 
 (* Lean: disk (private) *)
-let PBWCA_DISK = prove
+let PBWCA_DISK = par_future (fun () ->
+ prove
  (`forall d r c t. c977cc_normal d r /\ c977cc_normal c t
      ==> &0 <= &1 - c * (&2 - d - r) - t * (&1 - d + r / &2)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN PBWCA_NORMAL_TAC THEN
@@ -56,7 +58,10 @@ let PBWCA_DISK = prove
   PBWCA_PROD_TAC `r:real` `&5 / &7 - r` THEN
   PBWCA_PROD_TAC `r:real` `&1 - d` THEN
   NLIN_FACTS_TAC [] [`(&2 - d - r) pow 2 + (&1 - d + r / &2) pow 2 <= &1`] THEN
-  NLIN_TAC ~deg2:false [SQ_NONNEG `(&2 - d - r) - c`; SQ_NONNEG `(&1 - d + r / &2) - t`]);;
+  NLIN_TAC ~deg2:false [SQ_NONNEG `(&2 - d - r) - c`; SQ_NONNEG `(&1 - d + r / &2) - t`]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PBWCA_LOWER_PM = par_force PBWCA_LOWER_PM
+and PBWCA_DISK = par_force PBWCA_DISK;;
 
 (* Lean: of_entry *)
 let PBWCA_OF_ENTRY = prove
@@ -104,7 +109,8 @@ let PBWCA_OF_ENTRY = prove
   NLIN_TAC ~deg2:false []);;
 
 (* Lean: impossible *)
-let PBWCA_IMPOSSIBLE = prove
+let PBWCA_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cD sD uD vD aD cB (sB:real) (uB:real) vB aB t.
      c977cc_normal cO sO /\ c977cc_normal cD sD /\ c977cc_normal cB t /\
      aO = aD /\ aD = aB /\ &1 < aO /\
@@ -170,10 +176,11 @@ let PBWCA_IMPOSSIBLE = prove
     t * (((cO * cD + sO * sD) * uD + (sO * cD - cO * sD) * vD + aD * (min (sO * cD - cO * sD) (&0))) - (&2 * cO + sO / &2)) + (cO * cB - sO * t) * (sD * uD + cD * vD) + (aD - &1) * (cO * (&1 + (t * cD + cB * sD) + (cB * cD - t * sD)) - t * (min (sO * cD - cO * sD) (&0))) +
     ((cO * (&1 + (t * cD + cB * sD) + (cB * cD - t * sD)) - t * (min (sO * cD - cO * sD) (&0))) + t * (&2 * cO + sO / &2) - cO * (&2 * cB + &3 * t))` ASSUME_TAC THENL
   [UNDISCH_TAC `cD pow 2 + sD pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: negative_bottom_wall_axis *)
-let PBWCA_NEGATIVE_BOTTOM_WALL_AXIS = prove
+let PBWCA_NEGATIVE_BOTTOM_WALL_AXIS = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cD sD uD vD aD cB (sB:real) (uB:real) vB aB q t.
      sO = --q /\ c977cc_normal cO q /\ c977cc_normal cD sD /\ c977cc_normal cB t /\
      aO = aD /\ aD = aB /\ &1 < aO /\ cO - q <= uO /\ q * (uO + aO) <= cO * vO /\
@@ -186,4 +193,7 @@ let PBWCA_NEGATIVE_BOTTOM_WALL_AXIS = prove
   MATCH_MP_TAC PBWCA_OF_ENTRY THEN
   MAP_EVERY EXISTS_TAC [`cD:real`; `sD:real`; `uD:real`; `vD:real`; `aD:real`;
                         `cB:real`; `vB:real`; `aB:real`; `t:real`] THEN
-  REPEAT CONJ_TAC THEN (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC));;
+  REPEAT CONJ_TAC THEN (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC)));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PBWCA_IMPOSSIBLE = par_force PBWCA_IMPOSSIBLE
+and PBWCA_NEGATIVE_BOTTOM_WALL_AXIS = par_force PBWCA_NEGATIVE_BOTTOM_WALL_AXIS;;

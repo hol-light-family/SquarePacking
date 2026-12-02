@@ -13,18 +13,21 @@ needs "n12/geometry/C977NegativeCorner.ml";;
 let URNTR_UNFOLD_TAC t =
   MP_TAC(ASSUME t) THEN REWRITE_TAC[linside] THEN STRIP_TAC;;
 
-let URNTR_POS_OF_MUL = prove
+let URNTR_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 < k /\ &0 < k * y ==> &0 < y`,
   REPEAT STRIP_TAC THEN MP_TAC(SPECL [`&0`; `y:real`; `k:real`] REAL_LT_LMUL_EQ) THEN
-  ASM_REWRITE_TAC[REAL_MUL_RZERO]);;
+  ASM_REWRITE_TAC[REAL_MUL_RZERO]));;
 
-let URNTR_MUL_NONPOS = prove
+let URNTR_MUL_NONPOS = par_future (fun () ->
+ prove
  (`forall a b. &0 <= a /\ b <= &0 ==> a * b <= &0`,
   REPEAT STRIP_TAC THEN MP_TAC(SPECL [`a:real`; `--b:real`] REAL_LE_MUL) THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: top_wall *)
-let URNTR_TOP_WALL = prove
+let URNTR_TOP_WALL = par_future (fun () ->
+ prove
  (`forall c sT u v a s. c * c + sT * sT = &1 /\ &0 < a /\ sT = --s /\ lcont c sT u v a
      ==> --s * u + c * (v + a) <= &4`,
   REWRITE_TAC[lcont] THEN REPEAT STRIP_TAC THEN
@@ -36,10 +39,11 @@ let URNTR_TOP_WALL = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`c * (u + e) - --s * (v + a - e)`;
                                 `--s * (u + e) + c * (v + a - e)`]) THEN
   ASM_SIMP_TAC[TSS_INSIDE_FACE] THEN ANTS_TAC THENL
-  [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]);;
+  [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]));;
 
 (* Lean: faces *)
-let URNTR_FACES = prove
+let URNTR_FACES = par_future (fun () ->
+ prove
  (`forall c sT u v a s.
      c * c + sT * sT = &1 /\ &0 < a /\ sT = --s /\ c977cc_normal c s /\ &1 < a /\
      linside c sT u v a (&2) (&1543 / &500) /\
@@ -71,10 +75,11 @@ let URNTR_FACES = prove
    SPEC_TAC(`(&61 / &100) * c + (&13 / &20) * s`,`w:real`) THEN GEN_TAC THEN
    DISCH_TAC THEN NLIN_TAC [SQ_NONNEG `w - &1`]; ALL_TAC] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  FIRST_X_ASSUM(DISJ_CASES_TAC o check (is_disj o concl)) THEN RASM_ARITH_TAC);;
+  FIRST_X_ASSUM(DISJ_CASES_TAC o check (is_disj o concl)) THEN RASM_ARITH_TAC));;
 
 (* Lean: coefficients (private) *)
-let URNTR_COEFFICIENTS = prove
+let URNTR_COEFFICIENTS = par_future (fun () ->
+ prove
  (`forall cE sE cT s. c977cc_normal cE sE /\ c977cc_normal cT s
      ==> &0 <= cE * cT - sE * s /\ &0 <= cE * s + sE * cT /\
          &0 < (cE * cT - sE * s) + (cE * s + sE * cT)`,
@@ -85,10 +90,17 @@ let URNTR_COEFFICIENTS = prove
    [MATCH_MP_TAC REAL_LE_MUL; MATCH_MP_TAC REAL_LE_MUL; MATCH_MP_TAC REAL_LE_MUL;
     MATCH_MP_TAC REAL_LE_MUL; MATCH_MP_TAC REAL_LT_MUL; MATCH_MP_TAC REAL_LE_MUL] THEN
    ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let URNTR_POS_OF_MUL = par_force URNTR_POS_OF_MUL
+and URNTR_MUL_NONPOS = par_force URNTR_MUL_NONPOS
+and URNTR_TOP_WALL = par_force URNTR_TOP_WALL
+and URNTR_FACES = par_force URNTR_FACES
+and URNTR_COEFFICIENTS = par_force URNTR_COEFFICIENTS;;
 
 (* Lean: support_growth *)
-let URNTR_SUPPORT_GROWTH = prove
+let URNTR_SUPPORT_GROWTH = par_future (fun () ->
+ prove
  (`forall cT sT uT vT aT s e f.
      cT * cT + sT * sT = &1 /\ &0 < aT /\ sT = --s /\
      c977cc_normal e f /\ c977cc_normal cT s /\ &1 < aT /\ lcont cT sT uT vT aT /\
@@ -164,10 +176,11 @@ let URNTR_SUPPORT_GROWTH = prove
      (s + e * (&1 - cT - (&44 / &25) * s + cT * s) + f * ((&2 / &5) * s - s pow 2))`
    MP_TAC THENL
    [UNDISCH_TAC `cT pow 2 + s pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-   RASM_ARITH_TAC]);;
+   RASM_ARITH_TAC]));;
 
 (* Lean: reach_faces (private) *)
-let URNTR_REACH_FACES = prove
+let URNTR_REACH_FACES = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c977cc_normal c s /\
      linside c s u v a (&3) (&3) /\ linside c s u v a (&16 / &5) (&3) /\
@@ -177,10 +190,14 @@ let URNTR_REACH_FACES = prove
   URNTR_UNFOLD_TAC `linside c s u v a (&3) (&3)` THEN
   URNTR_UNFOLD_TAC `linside c s u v a (&16 / &5) (&3)` THEN
   UNDISCH_TAC `~linside c s u v a (&7 / &2) (&3)` THEN
-  REWRITE_TAC[linside] THEN RASM_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let URNTR_SUPPORT_GROWTH = par_force URNTR_SUPPORT_GROWTH
+and URNTR_REACH_FACES = par_force URNTR_REACH_FACES;;
 
 (* Lean: corner_axis_impossible *)
-let URNTR_CORNER_AXIS_IMPOSSIBLE = prove
+let URNTR_CORNER_AXIS_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cE sE uE vE aE cT sT uT vT aT s.
      cE * cE + sE * sE = &1 /\ &0 < aE /\ cT * cT + sT * sT = &1 /\ &0 < aT /\
      sT = --s /\ c977cc_normal cE sE /\ c977cc_normal cT s /\
@@ -216,10 +233,11 @@ let URNTR_CORNER_AXIS_IMPOSSIBLE = prove
    [MATCH_MP_TAC REAL_LE_MUL; MATCH_MP_TAC REAL_LE_MUL; MATCH_MP_TAC REAL_LE_MUL;
     MATCH_MP_TAC REAL_LT_MUL; MATCH_MP_TAC REAL_LE_MUL] THEN
    ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: top_axis_impossible *)
-let URNTR_TOP_AXIS_IMPOSSIBLE = prove
+let URNTR_TOP_AXIS_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cE sE uE vE aE cT sT uT vT aT s.
      cE * cE + sE * sE = &1 /\ &0 < aE /\ cT * cT + sT * sT = &1 /\ &0 < aT /\
      sT = --s /\ c977cc_normal cE sE /\ c977cc_normal cT s /\
@@ -378,7 +396,10 @@ let URNTR_TOP_AXIS_IMPOSSIBLE = prove
       cT * sE * (&1 - cT) + s * cT * (&1 - cE) * (&1 - sE) +
       s * sE * (&1 - s * sE - (&19 / &25) * cT)` MP_TAC THENL
     [UNDISCH_TAC `cT pow 2 + s pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-    RASM_ARITH_TAC]]);;
+    RASM_ARITH_TAC]]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let URNTR_CORNER_AXIS_IMPOSSIBLE = par_force URNTR_CORNER_AXIS_IMPOSSIBLE
+and URNTR_TOP_AXIS_IMPOSSIBLE = par_force URNTR_TOP_AXIS_IMPOSSIBLE;;
 
 (* Lean: point *)
 let URNTR_POINT = prove

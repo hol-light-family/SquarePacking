@@ -25,9 +25,9 @@ let CWMOMB_clear_poly dens k t =
     | Comb(f,x) -> mk_comb(repl f, repl x)
     | _ -> tm in
   let t2 = repl (mk_binop mul k t) in
-  nlin_atoms := [];
+  nlin_atoms () := [];
   let p = poly_of_term t2 in
-  let atoms = !nlin_atoms in
+  let atoms = !(nlin_atoms ()) in
   let index_of tm =
     let rec go i l = match l with [] -> -1 | h::r -> if aconv h tm then i else go (i+1) r in
     go 0 atoms in
@@ -63,17 +63,23 @@ let CWMOMB_CLEAR_EQ dens k t =
   let gl = mk_imp(list_mk_conj nz, mk_eq(mk_binop `( * ):real->real->real` k t, p)) in
   REAL_FIELD gl;;
 
-let CWMOMB_LE_BY_POS = prove
+let CWMOMB_LE_BY_POS = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 <= k * (y - x) ==> x <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
-let CWMOMB_LT_BY_POS = prove
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+let CWMOMB_LT_BY_POS = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 < k * (y - x) ==> x < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* positivity of a product of positive factors and powers *)
-let CWMOMB_POS_TAC =
-  (REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
-   RASM_ARITH_TAC) ORELSE NLIN_TAC [];;
+let CWMOMB_POS_TAC = par_future (fun () ->
+ (REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
+   RASM_ARITH_TAC) ORELSE NLIN_TAC []);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CWMOMB_LE_BY_POS = par_force CWMOMB_LE_BY_POS
+and CWMOMB_LT_BY_POS = par_force CWMOMB_LT_BY_POS
+and CWMOMB_POS_TAC = par_force CWMOMB_POS_TAC;;
 
 (* goal a <= b (or a < b): reduce to &0 <= P (or &0 < P), P = k * (b - a)  *)
 (* cleared; the nonzero-denominator and positivity side goals use RASM.    *)
@@ -88,12 +94,17 @@ let CWMOMB_CLEAR_TAC dens k (asl,w as g) =
        DISCH_THEN SUBST1_TAC]]) g;;
 
 (* from |- a <= b (or a < b) and |- &0 < k: |- &0 <= P, P = k * (b - a) cleared *)
-let CWMOMB_SCALE_LE = prove
+let CWMOMB_SCALE_LE = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ x <= y ==> &0 <= k * (y - x)`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC);;
-let CWMOMB_SCALE_LT = prove
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC));;
+let CWMOMB_SCALE_LT = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ x < y ==> &0 < k * (y - x)`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC);;
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMOMB_SCALE_LE = par_force CWMOMB_SCALE_LE
+and CWMOMB_SCALE_LT = par_force CWMOMB_SCALE_LT;;
 
 let CWMOMB_CLEAR_ASSUME_TAC dens k th (asl,w as g) =
   let c = concl th in
@@ -116,7 +127,8 @@ let CWMOMB_EQ_HINT p th =
   TRANS th1 (REWRITE_CONV[REAL_SUB_REFL; REAL_MUL_RZERO] (rand(concl th1)));;
 
 (* Lean: coefficient (private) *)
-let CWMOMB_COEFFICIENT = prove
+let CWMOMB_COEFFICIENT = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s /\ &4 / &5 <= c /\ s <= &3 / &5
          ==> --(&1 / &10) * s pow 2 <= c + s - &2 + (&1 - (&457 / &500) * s) / c`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C977CSB_NORMAL_TAC THEN
@@ -129,10 +141,11 @@ let CWMOMB_COEFFICIENT = prove
      [`&0 <= (&3 / &5 - s) * (&457 / &500 - c)`;
       `&0 <= --(&1 / &10) * c pow 2 + (&23 / &25) * c - &141 / &250`;
       `&0 <= (c - &4 / &5) * (--(&1 / &10) * c pow 2 + (&23 / &25) * c - &141 / &250)`] THEN
-    NLIN_TAC ~deg2:false [CWMOMB_EQ_HINT `(&1 / &10) * c` (ASSUME `c pow 2 + s pow 2 = &1`)]]);;
+    NLIN_TAC ~deg2:false [CWMOMB_EQ_HINT `(&1 / &10) * c` (ASSUME `c pow 2 + s pow 2 = &1`)]]));;
 
 (* Lean: quartic_disk (private) *)
-let CWMOMB_QUARTIC_DISK = prove
+let CWMOMB_QUARTIC_DISK = par_future (fun () ->
+ prove
  (`forall l r d t. c977cc_normal l r /\ c977cc_normal d t
      ==> &0 <= l + d * (&1 + l pow 2 - &3 * l) + t * (l pow 2 - l)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C977CSB_NORMAL_TAC THEN
@@ -147,7 +160,10 @@ let CWMOMB_QUARTIC_DISK = prove
     ASSUME_TAC THENL
    [UNDISCH_TAC `d pow 2 + t pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
   NLIN_FACTS_TAC [SQ_NONNEG `d * B - t * A`] [`(d * A + t * B) pow 2 <= l pow 2`] THEN
-  NLIN_TAC []);;
+  NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMOMB_COEFFICIENT = par_force CWMOMB_COEFFICIENT
+and CWMOMB_QUARTIC_DISK = par_force CWMOMB_QUARTIC_DISK;;
 
 (* Lean: margin *)
 let CWMOMB_MARGIN = prove

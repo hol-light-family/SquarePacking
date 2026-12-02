@@ -74,7 +74,8 @@ let c1092pcs_forwardFaces = new_definition
     --c - s <= u /\ (&2 / &5) * s - c <= v /\ v + a <= s`;;
 
 (* Lean: forward_profile *)
-let C1092PCS_FORWARD_PROFILE = prove
+let C1092PCS_FORWARD_PROFILE = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c977cc_normal c s /\
                c1092pcs_forwardCore c s u v a
                ==> c1092pcs_forwardFaces c s u v a`,
@@ -85,10 +86,11 @@ let C1092PCS_FORWARD_PROFILE = prove
   [REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
    C1092PCS_FACT_TAC `s - c <= v` `--(&1)` `--(&1)` THEN C1092PCS_LP_TAC; ALL_TAC] THEN
   C1092PCS_FACT_TAC `(&2 / &5) * s - c <= v` `--(&2 / &5)` `--(&1)` THEN
-  ASM_REWRITE_TAC[c1092pcs_forwardFaces]);;
+  ASM_REWRITE_TAC[c1092pcs_forwardFaces]));;
 
 (* Lean: half_width (private) *)
-let C1092PCS_HALF_WIDTH = prove
+let C1092PCS_HALF_WIDTH = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s /\ C1092WPS_half c s <= &1 / &3 ==> s + c / &2 <= &1`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   C1092PCS_SETUP_TAC THEN
@@ -106,19 +108,25 @@ let C1092PCS_HALF_WIDTH = prove
   SUBGOAL_THEN `&0 < (&1 + q pow 2) * --(&1 - s - c / &2)` MP_TAC THENL
   [MATCH_MP_TAC REAL_LT_MUL THEN MP_TAC(SPEC `q:real` REAL_LE_POW_2) THEN
    C1092PCS_LP_TAC; ALL_TAC] THEN
-  C1092PCS_LP_TAC);;
+  C1092PCS_LP_TAC));;
 
 (* Lean: half_identity (private) *)
-let C1092PCS_HALF_IDENTITY = prove
+let C1092PCS_HALF_IDENTITY = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s ==> s * C1092WPS_half c s = &1 - c`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   C1092PCS_SETUP_TAC THEN
   REWRITE_TAC[C1092WPS_half] THEN
   SUBGOAL_THEN `~(&1 + c = &0)` MP_TAC THENL [C1092PCS_LP_TAC; ALL_TAC] THEN
-  UNDISCH_TAC `c pow 2 + s pow 2 = &1` THEN CONV_TAC REAL_FIELD);;
+  UNDISCH_TAC `c pow 2 + s pow 2 = &1` THEN CONV_TAC REAL_FIELD));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092PCS_FORWARD_PROFILE = par_force C1092PCS_FORWARD_PROFILE
+and C1092PCS_HALF_WIDTH = par_force C1092PCS_HALF_WIDTH
+and C1092PCS_HALF_IDENTITY = par_force C1092PCS_HALF_IDENTITY;;
 
 (* Lean: crosspoint_of_forward *)
-let C1092PCS_CROSSPOINT_OF_FORWARD = prove
+let C1092PCS_CROSSPOINT_OF_FORWARD = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c977cc_normal c s /\
                c1092pcs_forwardInputs c s u v a
                ==> linside c s u v a (--(&1 / &2)) (&0)`,
@@ -145,10 +153,11 @@ let C1092PCS_CROSSPOINT_OF_FORWARD = prove
     SUBGOAL_THEN `s <= &1 / &5` ASSUME_TAC THENL [C1092PCS_LP_TAC; ALL_TAC] THEN
     C1092PCS_FACT_TAC `(&14 / &25) * s - c <= v` `--(&14 / &25)` `--(&1)` THEN
     C1092PCS_LP_TAC]; ALL_TAC] THEN
-  REWRITE_TAC[linside] THEN C1092PCS_LP_TAC);;
+  REWRITE_TAC[linside] THEN C1092PCS_LP_TAC));;
 
 (* Lean: crosspoint_of_missing *)
-let C1092PCS_CROSSPOINT_OF_MISSING = prove
+let C1092PCS_CROSSPOINT_OF_MISSING = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c977cc_normal c s /\
                c1092mmpf_inputs c s u v a /\ C1092WPS_half c s <= &1 / &3
                ==> linside c s u v a (--(&1 / &2)) (&0)`,
@@ -160,10 +169,11 @@ let C1092PCS_CROSSPOINT_OF_MISSING = prove
   UNDISCH_TAC `c1092mmpf_inputs c s u v a` THEN
   REWRITE_TAC[c1092mmpf_inputs] THEN STRIP_TAC THEN
   C1092PCS_SETUP_TAC THEN
-  REWRITE_TAC[linside] THEN C1092PCS_LP_TAC);;
+  REWRITE_TAC[linside] THEN C1092PCS_LP_TAC));;
 
 (* Lean: halfpoint_of_next_crosspoint *)
-let C1092PCS_HALFPOINT_OF_NEXT_CROSSPOINT = prove
+let C1092PCS_HALFPOINT_OF_NEXT_CROSSPOINT = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c977cc_normal c s /\
                &0 < s /\ c1092pcs_forwardCore c s u v a /\
                ~linside c s u v a (--(&7 / &20)) (&7 / &20) /\
@@ -190,4 +200,8 @@ let C1092PCS_HALFPOINT_OF_NEXT_CROSSPOINT = prove
    C1092PCS_LP_TAC; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
   [REWRITE_TAC[linside] THEN C1092PCS_LP_TAC;
-   REWRITE_TAC[linside] THEN C1092PCS_LP_TAC]);;
+   REWRITE_TAC[linside] THEN C1092PCS_LP_TAC]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092PCS_CROSSPOINT_OF_FORWARD = par_force C1092PCS_CROSSPOINT_OF_FORWARD
+and C1092PCS_CROSSPOINT_OF_MISSING = par_force C1092PCS_CROSSPOINT_OF_MISSING
+and C1092PCS_HALFPOINT_OF_NEXT_CROSSPOINT = par_force C1092PCS_HALFPOINT_OF_NEXT_CROSSPOINT;;

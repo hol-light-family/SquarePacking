@@ -6,10 +6,12 @@
 
 needs "n12/geometry/p2_base.ml";;
 
-let C849PS_DIV_CANCEL = REAL_FIELD `forall x C. &0 < C ==> C * (x / C) = x`;;
+let C849PS_DIV_CANCEL = par_future (fun () ->
+ REAL_FIELD `forall x C. &0 < C ==> C * (x / C) = x`);;
 
 (* Lean: canonical_bounds (private) *)
-let C849PS_CANONICAL_BOUNDS = prove
+let C849PS_CANONICAL_BOUNDS = par_future (fun () ->
+ prove
  (`forall C S. &0 < C /\ abs S <= C /\ C pow 2 + S pow 2 = &1
          ==> &7 / &10 <= C /\ C <= &1 /\ abs S <= &71 / &100 /\
              &1 - (&3 / &5) * S pow 2 <= C`,
@@ -19,10 +21,14 @@ let C849PS_CANONICAL_BOUNDS = prove
   NLIN_FACTS_TAC [SQ_NONNEG `S:real`]
    [`abs S pow 2 <= C pow 2`; `C <= &1`; `&7 / &10 <= C`; `abs S <= &71 / &100`;
     `&0 <= (&1 - C) * ((&3 / &5) * C - &2 / &5)`] THEN
-  REPEAT CONJ_TAC THEN NLIN_TAC []);;
+  REPEAT CONJ_TAC THEN NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C849PS_DIV_CANCEL = par_force C849PS_DIV_CANCEL
+and C849PS_CANONICAL_BOUNDS = par_force C849PS_CANONICAL_BOUNDS;;
 
 (* Lean: positive_margin (private) *)
-let C849PS_POSITIVE_MARGIN = prove
+let C849PS_POSITIVE_MARGIN = par_future (fun () ->
+ prove
  (`forall C S. &0 < C /\ &0 <= S /\ S <= C /\ C pow 2 + S pow 2 = &1
          ==> &0 < C - &9 / &10 + (&7 / &50) * S pow 2 + S - (&53 / &50) * C * S`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -31,10 +37,11 @@ let C849PS_POSITIVE_MARGIN = prove
   NLIN_FACTS_TAC [SQ_NONNEG `S - &1 / &2`]
    [`&0 <= (C - (&1 - (&3 / &5) * S pow 2)) * (&1 - (&53 / &50) * S)`;
     `&0 <= (S - &1 / &2) pow 2 * ((S - &1 / &2) + &1 / &2)`] THEN
-  NLIN_TAC ~deg2:false [SQ_NONNEG `&352 * (S - &1 / &2) - &43`]);;
+  NLIN_TAC ~deg2:false [SQ_NONNEG `&352 * (S - &1 / &2) - &43`]));;
 
 (* Lean: negative_margin (private) *)
-let C849PS_NEGATIVE_MARGIN = prove
+let C849PS_NEGATIVE_MARGIN = par_future (fun () ->
+ prove
  (`forall C S. &0 < C /\ S <= &0 /\ abs S <= C /\ C pow 2 + S pow 2 = &1
          ==> &0 < C - &9 / &10 - (&17 / &25) * C * S - (&7 / &500) * S pow 2`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -42,10 +49,11 @@ let C849PS_NEGATIVE_MARGIN = prove
   ASM_SIMP_TAC[REAL_ARITH `S <= &0 ==> abs S = --S`] THEN STRIP_TAC THEN
   NLIN_FACTS_TAC []
    [`&0 <= (C - &7 / &10) * --S`; `&0 <= --S * (&71 / &100 + S)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: steep_margin (private) *)
-let C849PS_STEEP_MARGIN = prove
+let C849PS_STEEP_MARGIN = par_future (fun () ->
+ prove
  (`forall C S. &0 < C /\ &3 / &5 <= S /\ S <= C /\ C pow 2 + S pow 2 = &1
          ==> &0 < C - &1543 / &1000 + (&783 / &1000) * S pow 2 + S - (&13 / &50) * C * S`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -55,7 +63,11 @@ let C849PS_STEEP_MARGIN = prove
    [`&0 <= (C - (&1 - (&3 / &5) * S pow 2)) * (&1 - (&13 / &50) * S)`;
     `&0 <= (S - &3 / &5) * (S + &3 / &5)`;
     `&0 <= S pow 2 * (S - &3 / &5)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C849PS_POSITIVE_MARGIN = par_force C849PS_POSITIVE_MARGIN
+and C849PS_NEGATIVE_MARGIN = par_force C849PS_NEGATIVE_MARGIN
+and C849PS_STEEP_MARGIN = par_force C849PS_STEEP_MARGIN;;
 
 (* Lean: l_axis_impossible *)
 let C849PS_L_AXIS_IMPOSSIBLE = prove

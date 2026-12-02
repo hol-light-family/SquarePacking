@@ -185,7 +185,8 @@ let OCTOLP_NEGATIVE = prove
   OCTOLP_KEEP_TAC []);;
 
 (* Lean: point *)
-let OCTOLP_POINT = prove
+let OCTOLP_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a.
       c * c + s * s = &1 /\ &0 < a /\ &1 < a /\
       linside c s u v a (&7 / &20) (&7 / &20) /\
@@ -208,14 +209,18 @@ let OCTOLP_POINT = prove
     then RULE_ASSUM_TAC(REWRITE_RULE[GSYM th]) THEN REWRITE_TAC[GSYM th] else NO_TAC) THEN
   ASM_CASES_TAC `&0 <= s1` THENL
    [MATCH_MP_TAC OCTOLP_POSITIVE THEN ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC;
-    MATCH_MP_TAC OCTOLP_NEGATIVE THEN ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC]);;
+    MATCH_MP_TAC OCTOLP_NEGATIVE THEN ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC]));;
 
 (* Lean: S12.inside_translated_iff (source/S12/Diagonal.lean) *)
-let OCTOLP_INSIDE_TRANSLATED = prove
+let OCTOLP_INSIDE_TRANSLATED = par_future (fun () ->
+ prove
  (`forall c s u v a x y p q.
       linside c s (u - (c * x + s * y)) (v - (--s * x + c * y)) a p q <=>
       linside c s u v a (x + p) (y + q)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCTOLP_POINT = par_force OCTOLP_POINT
+and OCTOLP_INSIDE_TRANSLATED = par_force OCTOLP_INSIDE_TRANSLATED;;
 
 (* Lean: point_original *)
 let OCTOLP_POINT_ORIGINAL = prove

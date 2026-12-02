@@ -55,7 +55,7 @@ let ca_dom_def c n = if c = "898" then c8dom_def n else hdom_def (c, n);;
 let ca_dom_const c n = lhs (concl (ca_dom_def c n));;
 let ca_owner_of_dom n = int_of_string (List.hd (String.split_on_char '_' n));;
 let ca_mask c k =
-  try let (m, _, _) = Hashtbl.find EN_OWNERS (c, k) in m
+  try let (m, _, _) = locked_find EN_OWNERS (c, k) in m
   with Not_found -> failwith (Printf.sprintf "ca_mask: no owner %d in C%s" k c);;
 let ca_dom_mask c n = ca_mask c (ca_owner_of_dom n);;
 

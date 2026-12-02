@@ -20,8 +20,8 @@ let OBCN_FACE_TAC t =
   (REWRITE_TAC[GSYM REAL_NOT_LT] ORELSE REWRITE_TAC[GSYM REAL_NOT_LE]) THEN
   DISCH_TAC THEN OBCN_NEG_TAC t;;
 
-let OBCN_SETUP_TAC =
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
+let OBCN_SETUP_TAC = par_future (fun () ->
+ REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `s:real = --t`)) THEN
   SUBGOAL_THEN `c pow 2 + t pow 2 = &1` ASSUME_TAC THENL
    [UNDISCH_TAC `c * c + --t * --t = &1` THEN REWRITE_TAC[REAL_POW_2] THEN
@@ -37,19 +37,24 @@ let OBCN_SETUP_TAC =
   MAP_EVERY UNDISCH_TAC [`linside c (--t) u v a (&7 / &20) (--(&7 / &20))`;
                          `linside c (--t) u v a (&1) (--(&13 / &50))`;
                          `linside c (--t) u v a (&1) (--(&2 / &5))`] THEN
-  REWRITE_TAC[linside] THEN REPEAT(DISCH_THEN STRIP_ASSUME_TAC);;
+  REWRITE_TAC[linside] THEN REPEAT(DISCH_THEN STRIP_ASSUME_TAC));;
 
 (* Lean: negative_bands (private): linside c (--t) u v a x y unfolds by linside *)
-let OBCN_NEGATIVE_BANDS = prove
+let OBCN_NEGATIVE_BANDS = par_future (fun () ->
+ prove
  (`forall c s u v a t x y. s = --t
      ==> (linside c s u v a x y <=>
           u < c * x - t * y /\ c * x - t * y < u + a /\
           v < t * x + c * y /\ t * x + c * y < v + a)`,
   REPEAT GEN_TAC THEN DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[linside] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OBCN_SETUP_TAC = par_force OBCN_SETUP_TAC
+and OBCN_NEGATIVE_BANDS = par_force OBCN_NEGATIVE_BANDS;;
 
 (* Lean: negative_lower_impossible *)
-let OBCN_NEGATIVE_LOWER_IMPOSSIBLE = prove
+let OBCN_NEGATIVE_LOWER_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a t. c * c + s * s = &1 /\ &0 < a /\ obci_input c s u v a /\
                  s = --t /\ &0 < c /\ &0 <= t /\ t <= c /\ c / &2 <= u
      ==> false`,
@@ -68,10 +73,11 @@ let OBCN_NEGATIVE_LOWER_IMPOSSIBLE = prove
    [OBCN_FACE_TAC `~linside c (--t) u v a (&22 / &25) (--(&1))`; ALL_TAC] THEN
   MP_TAC(SPECL [`c:real`; `t:real`] OCOBCS_AFTER_HALF) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: negative_upper_impossible *)
-let OBCN_NEGATIVE_UPPER_IMPOSSIBLE = prove
+let OBCN_NEGATIVE_UPPER_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a t. c * c + s * s = &1 /\ &0 < a /\ obci_input c s u v a /\
                  s = --t /\ &0 < c /\ &0 <= t /\ t <= c /\ v + a <= t / &2
      ==> false`,
@@ -91,7 +97,10 @@ let OBCN_NEGATIVE_UPPER_IMPOSSIBLE = prove
     FIRST [MATCH_MP_TAC REAL_LE_MUL; MATCH_MP_TAC REAL_LT_MUL] THEN RASM_ARITH_TAC;
     ALL_TAC] THEN
   UNDISCH_TAC `&1 <= c + &1 / &2 * c * t + &13 / &50 * t pow 2` THEN
-  REWRITE_TAC[REAL_POW_2] THEN DISCH_TAC THEN RASM_ARITH_TAC);;
+  REWRITE_TAC[REAL_POW_2] THEN DISCH_TAC THEN RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OBCN_NEGATIVE_LOWER_IMPOSSIBLE = par_force OBCN_NEGATIVE_LOWER_IMPOSSIBLE
+and OBCN_NEGATIVE_UPPER_IMPOSSIBLE = par_force OBCN_NEGATIVE_UPPER_IMPOSSIBLE;;
 
 (* Lean: negative *)
 let OBCN_NEGATIVE = prove

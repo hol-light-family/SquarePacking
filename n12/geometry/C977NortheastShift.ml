@@ -19,7 +19,8 @@ needs "n12/geometry/C977NextBottomWall.ml";;
 
 (* Lean: ownerSwap (private) *)
 let c977nes_swap = new_definition `c977nes_swap = [1;0;4;3;2;5;7;6;9;8;11;10]`;;
-let C977NES_SWAP_LIST = [1;0;4;3;2;5;7;6;9;8;11;10];;
+let C977NES_SWAP_LIST = par_future (fun () ->
+ [1;0;4;3;2;5;7;6;9;8;11;10]);;
 
 let c977nes_enum_tac v n =
   let tm = list_mk_disj (map (fun k -> mk_eq(v, mk_small_numeral k)) (0--(n-1))) in
@@ -27,14 +28,24 @@ let c977nes_enum_tac v n =
   [UNDISCH_TAC (mk_binop `(<):num->num->bool` v (mk_small_numeral n)) THEN ARITH_TAC;
    DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN SUBST_ALL_TAC)];;
 
-let C977NES_SWAP_LT = prove
+let C977NES_SWAP_LT = par_future (fun () ->
+ prove
  (`forall i. i < 12 ==> EL i c977nes_swap < 12`,
   GEN_TAC THEN DISCH_TAC THEN c977nes_enum_tac `i:num` 12 THEN
-  REWRITE_TAC[c977nes_swap] THEN CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN ARITH_TAC);;
+  REWRITE_TAC[c977nes_swap] THEN CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN ARITH_TAC));;
 
-let C977NES_V5 = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`];;
-let C977NES_V5T = [`c2:num->real`; `c1:num->real`; `b:num->real`; `a:num->real`; `l:real`];;
-let C977NES_QV = [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`];;
+let C977NES_V5 = par_future (fun () ->
+ [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`]);;
+let C977NES_V5T = par_future (fun () ->
+ [`c2:num->real`; `c1:num->real`; `b:num->real`; `a:num->real`; `l:real`]);;
+let C977NES_QV = par_future (fun () ->
+ [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`]);;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C977NES_SWAP_LIST = par_force C977NES_SWAP_LIST
+and C977NES_SWAP_LT = par_force C977NES_SWAP_LT
+and C977NES_V5 = par_force C977NES_V5
+and C977NES_V5T = par_force C977NES_V5T
+and C977NES_QV = par_force C977NES_QV;;
 
 (* transpose_owner at a literal index, as C977NBW_TRANSPOSED_WALL_OWNER *)
 let c977nes_owner i =
@@ -59,16 +70,18 @@ let c977nes_owner i =
 let C977NES_OWNERS = map c977nes_owner (0--11);;
 
 (* Lean: transpose_owner (private) *)
-let C977NES_TRANSPOSE_OWNER = prove
+let C977NES_TRANSPOSE_OWNER = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l i. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc977ri_family /\
      i < 12
      ==> c977av_ordered_owner c2 c1 b a l i = c977av_ordered_owner c1 c2 a b l (EL i c977nes_swap)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN c977nes_enum_tac `i:num` 12 THEN
   REWRITE_TAC[c977nes_swap] THEN CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
-  ASM_SIMP_TAC C977NES_OWNERS);;
+  ASM_SIMP_TAC C977NES_OWNERS));;
 
 (* Lean: swapFrame / inside_swapFrame (private) *)
-let C977NES_INSIDE_SWAPFRAME = CCPI_INSIDE_SWAPFRAME;;
+let C977NES_INSIDE_SWAPFRAME = par_future (fun () ->
+ CCPI_INSIDE_SWAPFRAME);;
 
 (* Q i = swapFrame (q (ownerSwap i)) *)
 let c977nes_Q =
@@ -76,13 +89,23 @@ let c977nes_Q =
    `\i. (qv:num->real) (EL i c977nes_swap)`; `\i. (qu:num->real) (EL i c977nes_swap)`;
    `\i. (qa:num->real) (EL i c977nes_swap)`];;
 
-let C977NES_QHYP = parse_term C977CI_QHYP;;
-let C977NES_QHYP_T =
-  vsubst (zip (C977NES_V5T @ c977nes_Q) (C977NES_V5 @ C977NES_QV)) C977NES_QHYP;;
+let C977NES_QHYP = par_future (fun () ->
+ parse_term C977CI_QHYP);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977NES_TRANSPOSE_OWNER = par_force C977NES_TRANSPOSE_OWNER
+and C977NES_INSIDE_SWAPFRAME = par_force C977NES_INSIDE_SWAPFRAME
+and C977NES_QHYP = par_force C977NES_QHYP;;
+let C977NES_QHYP_T = par_future (fun () ->
+ vsubst (zip (C977NES_V5T @ c977nes_Q) (C977NES_V5 @ C977NES_QV)) C977NES_QHYP);;
 
-let C977NES_UNIT_FA =
-  `forall i. i < 12 ==> (qc:num->real) i * qc i + (qs:num->real) i * qs i = &1 /\ &0 < (qa:num->real) i`;;
-let C977NES_SIDE_FA = `forall i. i < 12 ==> (qa:num->real) i = l`;;
+let C977NES_UNIT_FA = par_future (fun () ->
+ `forall i. i < 12 ==> (qc:num->real) i * qc i + (qs:num->real) i * qs i = &1 /\ &0 < (qa:num->real) i`);;
+let C977NES_SIDE_FA = par_future (fun () ->
+ `forall i. i < 12 ==> (qa:num->real) i = l`);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977NES_QHYP_T = par_force C977NES_QHYP_T
+and C977NES_UNIT_FA = par_force C977NES_UNIT_FA
+and C977NES_SIDE_FA = par_force C977NES_SIDE_FA;;
 
 (* the transported family satisfies the hypotheses for transposePacking p *)
 let C977NES_TRANSPOSE_QHYP = prove
@@ -146,8 +169,13 @@ let C977NES_TIFF i =
                        REWRITE_CONV[c977nes_swap] THENC ONCE_DEPTH_CONV EL_CONV) th2 in
   ignore j; DISCH_ALL th3;;
 
-let C977NES_TIFF3 = C977NES_TIFF 3;;
-let C977NES_TIFF11 = C977NES_TIFF 11;;
+let C977NES_TIFF3 = par_future (fun () ->
+ C977NES_TIFF 3);;
+let C977NES_TIFF11 = par_future (fun () ->
+ C977NES_TIFF 11);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977NES_TIFF3 = par_force C977NES_TIFF3
+and C977NES_TIFF11 = par_force C977NES_TIFF11;;
 
 let C977NES_TRANSPOSED_TAC =
   MP_TAC(MATCH_MP C977SR_TRANSPOSE_FAMILY (C977NES_HYP ())) THEN STRIP_TAC THEN
@@ -178,7 +206,8 @@ let C977NES_POSITIVE_TOP_FRAME_POINT = prove
     c977nes_apply C977NEF_NEGATIVE_FRAME_POINT (C977NES_V5 @ c977nes_q 3 @ c977nes_q 11)]);;
 
 (* Lean: positive_top_right_shift_excludes *)
-let C977NES_POSITIVE_TOP_RIGHT_SHIFT_EXCLUDES = prove
+let C977NES_POSITIVE_TOP_RIGHT_SHIFT_EXCLUDES = par_future (fun () ->
+ prove
  (parse_term (Printf.sprintf
    "!c1 c2 a b l qc qs qu qv qa. %s /\\
       abs (qs 3) <= qc 3 /\\ c977cc_normal (qc 10) (qs 10) /\\ c977cc_normal (qc 11) (qs 11) /\\
@@ -186,20 +215,22 @@ let C977NES_POSITIVE_TOP_RIGHT_SHIFT_EXCLUDES = prove
       ==> F" C977CI_QHYP),
   C977NES_START_TAC THEN
   c977nes_use C977NES_POSITIVE_TOP_FRAME_POINT (C977NES_V5 @ C977NES_QV) THEN
-  c977nes_apply C977NEF_RIGHT_SHIFT_OF_FARTHER (C977NES_V5 @ C977NES_QV));;
+  c977nes_apply C977NEF_RIGHT_SHIFT_OF_FARTHER (C977NES_V5 @ C977NES_QV)));;
 
 (* Lean: negative_positive_point *)
-let C977NES_NEGATIVE_POSITIVE_POINT = prove
+let C977NES_NEGATIVE_POSITIVE_POINT = par_future (fun () ->
+ prove
  (parse_term (Printf.sprintf
    "!c1 c2 a b l qc qs qu qv qa. %s /\\
       c977cc_normal (qc 3) (--(qs 3)) /\\ abs (qs 10) <= qc 10 /\\ c977cc_normal (qc 11) (qs 11)
       ==> linside %s (&7 / &2) (&3)" C977CI_QHYP (c977ci_q 3)),
   C977NES_START_TAC THEN
   c977nes_use C977NES_FRAME_POINT (C977NES_V5 @ C977NES_QV) THEN
-  c977nes_apply C977NEF_NEGATIVE_FRAME_POINT (C977NES_V5 @ c977nes_q 3 @ c977nes_q 11));;
+  c977nes_apply C977NEF_NEGATIVE_FRAME_POINT (C977NES_V5 @ c977nes_q 3 @ c977nes_q 11)));;
 
 (* Lean: all_frame_point *)
-let C977NES_ALL_FRAME_POINT = prove
+let C977NES_ALL_FRAME_POINT = par_future (fun () ->
+ prove
  (parse_term (Printf.sprintf
    "!c1 c2 a b l qc qs qu qv qa. %s /\\
       abs (qs 3) <= qc 3 /\\ abs (qs 10) <= qc 10 /\\ abs (qs 11) <= qc 11
@@ -210,10 +241,15 @@ let C977NES_ALL_FRAME_POINT = prove
     c977nes_use C977NES_FRAME_POINT (C977NES_V5 @ C977NES_QV) THEN
     ASM_CASES_TAC `&0 <= (qs:num->real) 11` THENL
      [c977nes_apply C977NEF_NEGATIVE_FRAME_POINT (C977NES_V5 @ c977nes_q 3 @ c977nes_q 11);
-      c977nes_apply C977NEF_NEGATIVE_PAIR_FRAME_POINT (C977NES_V5 @ c977nes_q 3 @ c977nes_q 11)]]);;
+      c977nes_apply C977NEF_NEGATIVE_PAIR_FRAME_POINT (C977NES_V5 @ c977nes_q 3 @ c977nes_q 11)]]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977NES_POSITIVE_TOP_RIGHT_SHIFT_EXCLUDES = par_force C977NES_POSITIVE_TOP_RIGHT_SHIFT_EXCLUDES
+and C977NES_NEGATIVE_POSITIVE_POINT = par_force C977NES_NEGATIVE_POSITIVE_POINT
+and C977NES_ALL_FRAME_POINT = par_force C977NES_ALL_FRAME_POINT;;
 
 (* Lean: right_shift_excludes *)
-let C977NES_RIGHT_SHIFT_EXCLUDES = prove
+let C977NES_RIGHT_SHIFT_EXCLUDES = par_future (fun () ->
+ prove
  (parse_term (Printf.sprintf
    "!c1 c2 a b l qc qs qu qv qa. %s /\\
       abs (qs 3) <= qc 3 /\\ abs (qs 11) <= qc 11 /\\ c977cc_normal (qc 10) (qs 10) /\\
@@ -221,25 +257,30 @@ let C977NES_RIGHT_SHIFT_EXCLUDES = prove
       ==> F" C977CI_QHYP),
   C977NES_START_TAC THEN
   c977nes_use C977NES_ALL_FRAME_POINT (C977NES_V5 @ C977NES_QV) THEN
-  c977nes_apply C977NEF_RIGHT_SHIFT_OF_FARTHER (C977NES_V5 @ C977NES_QV));;
+  c977nes_apply C977NEF_RIGHT_SHIFT_OF_FARTHER (C977NES_V5 @ C977NES_QV)));;
 
 (* the transported family as assumptions *)
-let C977NES_QT_TAC =
-  MP_TAC(SPECL (C977NES_V5 @ C977NES_QV) C977NES_TRANSPOSE_QHYP) THEN
-  ANTS_TAC THENL [REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC; STRIP_TAC];;
+let C977NES_QT_TAC = par_future (fun () ->
+ MP_TAC(SPECL (C977NES_V5 @ C977NES_QV) C977NES_TRANSPOSE_QHYP) THEN
+  ANTS_TAC THENL [REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC; STRIP_TAC]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977NES_RIGHT_SHIFT_EXCLUDES = par_force C977NES_RIGHT_SHIFT_EXCLUDES
+and C977NES_QT_TAC = par_force C977NES_QT_TAC;;
 
 (* Lean: all_top_shift_excludes *)
-let C977NES_ALL_TOP_SHIFT_EXCLUDES = prove
+let C977NES_ALL_TOP_SHIFT_EXCLUDES = par_future (fun () ->
+ prove
  (parse_term (Printf.sprintf
    "!c1 c2 a b l qc qs qu qv qa. %s /\\
       abs (qs 3) <= qc 3 /\\ abs (qs 10) <= qc 10 /\\ c977cc_normal (qc 11) (--(qs 11)) /\\
       &3 * qc 11 - &2 * qs 11 <= qv 11
       ==> F" C977CI_QHYP),
   C977NES_START_TAC THEN C977NES_QT_TAC THEN
-  c977nes_apply C977NES_RIGHT_SHIFT_EXCLUDES (C977NES_V5T @ c977nes_Q));;
+  c977nes_apply C977NES_RIGHT_SHIFT_EXCLUDES (C977NES_V5T @ c977nes_Q)));;
 
 (* Lean: right_shift_negative_signs *)
-let C977NES_RIGHT_SHIFT_NEGATIVE_SIGNS = prove
+let C977NES_RIGHT_SHIFT_NEGATIVE_SIGNS = par_future (fun () ->
+ prove
  (parse_term (Printf.sprintf
    "!c1 c2 a b l qc qs qu qv qa. %s /\\
       abs (qs 3) <= qc 3 /\\ abs (qs 11) <= qc 11 /\\ c977cc_normal (qc 10) (qs 10) /\\
@@ -254,17 +295,22 @@ let C977NES_RIGHT_SHIFT_NEGATIVE_SIGNS = prove
    [MATCH_MP_TAC(TAUT `false ==> p`) THEN
     c977nes_use C977NES_NEGATIVE_POSITIVE_POINT (C977NES_V5 @ C977NES_QV) THEN
     c977nes_apply C977NEF_RIGHT_SHIFT_OF_FARTHER (C977NES_V5 @ C977NES_QV);
-    RASM_ARITH_TAC]);;
+    RASM_ARITH_TAC]));;
 
 (* Lean: top_shift_excludes *)
-let C977NES_TOP_SHIFT_EXCLUDES = prove
+let C977NES_TOP_SHIFT_EXCLUDES = par_future (fun () ->
+ prove
  (parse_term (Printf.sprintf
    "!c1 c2 a b l qc qs qu qv qa. %s /\\
       c977cc_normal (qc 3) (--(qs 3)) /\\ abs (qs 10) <= qc 10 /\\
       c977cc_normal (qc 11) (--(qs 11)) /\\ &3 * qc 11 - &2 * qs 11 <= qv 11
       ==> F" C977CI_QHYP),
   C977NES_START_TAC THEN C977NES_QT_TAC THEN
-  c977nes_apply C977NEF_RIGHT_SHIFT_EXCLUDES (C977NES_V5T @ c977nes_Q));;
+  c977nes_apply C977NEF_RIGHT_SHIFT_EXCLUDES (C977NES_V5T @ c977nes_Q)));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977NES_ALL_TOP_SHIFT_EXCLUDES = par_force C977NES_ALL_TOP_SHIFT_EXCLUDES
+and C977NES_RIGHT_SHIFT_NEGATIVE_SIGNS = par_force C977NES_RIGHT_SHIFT_NEGATIVE_SIGNS
+and C977NES_TOP_SHIFT_EXCLUDES = par_force C977NES_TOP_SHIFT_EXCLUDES;;
 
 (* Lean: simultaneous_excludes *)
 let C977NES_SIMULTANEOUS_EXCLUDES = prove

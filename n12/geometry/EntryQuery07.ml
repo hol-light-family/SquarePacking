@@ -16,8 +16,8 @@ needs "n12/geometry/Cases_C713_EntryQueryBase.ml";;
 let c713eq_idx n = 2000000 + n;;
 let c713eq_register n (_, m, k, ow, uin, uout) th =
   let i = c713eq_idx n and ow = List.sort compare ow in
-  Hashtbl.replace SLQ_HIST i (i, m, k, ow, uin, uout);
-  Hashtbl.replace SLQ_TBL i (m, k, ow, th); th;;
+  locked_replace SLQ_HIST i (i, m, k, ow, uin, uout);
+  locked_replace SLQ_TBL i (m, k, ow, th); th;;
 
 (* Lean: query713_448, query713_448_checked (localQuery1184) *)
 let QUERY713_448_CHECKED = let (_, _, _, th) = slq_select 1184 in c713eq_register 448 (slq_data 1184) th;;

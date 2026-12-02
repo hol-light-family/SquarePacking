@@ -26,16 +26,23 @@ needs "n12/geometry/PrefixCoverage.ml";;
 needs "n12/geometry/RelaxedOwnerDomain.ml";;
 
 (* Lean: auxiliary_budget_eq *)
-let C981ODM_AUXILIARY_BUDGET_EQ = prove
+let C981ODM_AUXILIARY_BUDGET_EQ = par_future (fun () ->
+ prove
  (`forall k. k < 2 ==> CARD (c981dsub_case976_family INTER auxex k) =
                  CARD (ccc981ri_family INTER auxex k)`,
   REWRITE_TAC[ARITH_RULE `k < 2 <=> k = 0 \/ k = 1`] THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[card_exempt `c981dsub_case976_family` 0; card_exempt `ccc981ri_family` 0;
-              card_exempt `c981dsub_case976_family` 1; card_exempt `ccc981ri_family` 1]);;
+              card_exempt `c981dsub_case976_family` 1; card_exempt `ccc981ri_family` 1]));;
 
-let C981ODM_FAM = `ccc981ri_family`;;
-let C981ODM_SUB = `c981dsub_case976_family`;;
+let C981ODM_FAM = par_future (fun () ->
+ `ccc981ri_family`);;
+let C981ODM_SUB = par_future (fun () ->
+ `c981dsub_case976_family`);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C981ODM_AUXILIARY_BUDGET_EQ = par_force C981ODM_AUXILIARY_BUDGET_EQ
+and C981ODM_FAM = par_force C981ODM_FAM
+and C981ODM_SUB = par_force C981ODM_SUB;;
 
 (* Lean: .ofDirectProduct _ w0 w1 (direct_check_transport ..) (direct_check_transport ..) rfl *)
 let c981odm_direct_product w0 w1 =
@@ -44,28 +51,48 @@ let c981odm_direct_product w0 w1 =
              (c981dr_direct_check_transport w1 C981ODM_SUB C981ODM_FAM 1);;
 
 (* Lean: domain0 *)
-let C981ODM_DOMAIN0 = ro_combined C981ODM_FAM 1;;
+let C981ODM_DOMAIN0 = par_future (fun () ->
+ ro_combined C981ODM_FAM 1);;
 (* Lean: domain1 *)
-let C981ODM_DOMAIN1 = ro_combined C981ODM_FAM 3;;
+let C981ODM_DOMAIN1 = par_future (fun () ->
+ ro_combined C981ODM_FAM 3);;
 (* Lean: corner2 *)
-let C981ODM_CORNER2 = c981odm_direct_product c981dsub_single976_2_0 c981dsub_single976_2_1;;
+let C981ODM_CORNER2 = par_future (fun () ->
+ c981odm_direct_product c981dsub_single976_2_0 c981dsub_single976_2_1);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C981ODM_DOMAIN0 = par_force C981ODM_DOMAIN0
+and C981ODM_DOMAIN1 = par_force C981ODM_DOMAIN1
+and C981ODM_CORNER2 = par_force C981ODM_CORNER2;;
 (* Lean: domain2 *)
-let C981ODM_DOMAIN2 = c981dr_refine_queries C981ODM_CORNER2
-  [(12, 2, [15]); (12, 2, [8]); (12, 2, [8; 15])];;
+let C981ODM_DOMAIN2 = par_future (fun () ->
+ c981dr_refine_queries C981ODM_CORNER2
+  [(12, 2, [15]); (12, 2, [8]); (12, 2, [8; 15])]);;
 (* Lean: corner3 *)
-let C981ODM_CORNER3 = c981odm_direct_product c981dsub_single976_3_0 c981dsub_single976_3_1;;
+let C981ODM_CORNER3 = par_future (fun () ->
+ c981odm_direct_product c981dsub_single976_3_0 c981dsub_single976_3_1);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981ODM_DOMAIN2 = par_force C981ODM_DOMAIN2
+and C981ODM_CORNER3 = par_force C981ODM_CORNER3;;
 (* Lean: domain3 *)
-let C981ODM_DOMAIN3 = c981dr_refine_queries C981ODM_CORNER3
-  [(48, 2, [17]); (48, 2, [9]); (48, 2, [9; 17])];;
+let C981ODM_DOMAIN3 = par_future (fun () ->
+ c981dr_refine_queries C981ODM_CORNER3
+  [(48, 2, [17]); (48, 2, [9]); (48, 2, [9; 17])]);;
 (* Lean: corner4 *)
-let C981ODM_CORNER4 = c981odm_direct_product c981dsub_single976_4_0 c981dsub_single976_4_1;;
+let C981ODM_CORNER4 = par_future (fun () ->
+ c981odm_direct_product c981dsub_single976_4_0 c981dsub_single976_4_1);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981ODM_DOMAIN3 = par_force C981ODM_DOMAIN3
+and C981ODM_CORNER4 = par_force C981ODM_CORNER4;;
 (* Lean: domain4 *)
-let C981ODM_DOMAIN4 = c981dr_refine_queries C981ODM_CORNER4
-  [(192, 2, [14]); (192, 2, [1]); (192, 2, [1; 14])];;
+let C981ODM_DOMAIN4 = par_future (fun () ->
+ c981dr_refine_queries C981ODM_CORNER4
+  [(192, 2, [14]); (192, 2, [1]); (192, 2, [1; 14])]);;
 (* Lean: domain5 *)
-let C981ODM_DOMAIN5 = ro_combined C981ODM_FAM 8;;
+let C981ODM_DOMAIN5 = par_future (fun () ->
+ ro_combined C981ODM_FAM 8);;
 (* Lean: central6 *)
-let C981ODM_CENTRAL6 = c981odm_direct_product c981dsub_single976_7_0 c981dsub_single976_7_1;;
+let C981ODM_CENTRAL6 = par_future (fun () ->
+ c981odm_direct_product c981dsub_single976_7_0 c981dsub_single976_7_1);;
 (* Lean: centralQueries (query976_649 .. query976_705), as (mask, kind, owned) *)
 let c981odm_central_queries = [
   (1024, 2, [5; 16; 18]);
@@ -125,19 +152,36 @@ let c981odm_central_queries = [
   (1024, 2, [8; 9; 14; 17]);
   (1024, 2, [8; 9; 19]);
   (1024, 2, [8; 9; 17; 19])];;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C981ODM_DOMAIN4 = par_force C981ODM_DOMAIN4
+and C981ODM_DOMAIN5 = par_force C981ODM_DOMAIN5
+and C981ODM_CENTRAL6 = par_force C981ODM_CENTRAL6;;
 
 (* Lean: domain6 *)
-let C981ODM_DOMAIN6 = c981dr_refine_queries C981ODM_CENTRAL6 c981odm_central_queries;;
+let C981ODM_DOMAIN6 = par_future (fun () ->
+ c981dr_refine_queries C981ODM_CENTRAL6 c981odm_central_queries);;
 (* Lean: domain7 *)
-let C981ODM_DOMAIN7 = ro_combined C981ODM_FAM 13;;
+let C981ODM_DOMAIN7 = par_future (fun () ->
+ ro_combined C981ODM_FAM 13);;
 (* Lean: domain8 *)
-let C981ODM_DOMAIN8 = ro_combined C981ODM_FAM 17;;
+let C981ODM_DOMAIN8 = par_future (fun () ->
+ ro_combined C981ODM_FAM 17);;
 (* Lean: domain9 *)
-let C981ODM_DOMAIN9 = ro_combined C981ODM_FAM 19;;
+let C981ODM_DOMAIN9 = par_future (fun () ->
+ ro_combined C981ODM_FAM 19);;
 (* Lean: domain10 *)
-let C981ODM_DOMAIN10 = ro_combined C981ODM_FAM 21;;
+let C981ODM_DOMAIN10 = par_future (fun () ->
+ ro_combined C981ODM_FAM 21);;
 (* Lean: domain11 *)
-let C981ODM_DOMAIN11 = ro_combined C981ODM_FAM 24;;
+let C981ODM_DOMAIN11 = par_future (fun () ->
+ ro_combined C981ODM_FAM 24);;
+(* the 6 computations above are independent and run in parallel (par.ml) *)
+let C981ODM_DOMAIN6 = par_force C981ODM_DOMAIN6
+and C981ODM_DOMAIN7 = par_force C981ODM_DOMAIN7
+and C981ODM_DOMAIN8 = par_force C981ODM_DOMAIN8
+and C981ODM_DOMAIN9 = par_force C981ODM_DOMAIN9
+and C981ODM_DOMAIN10 = par_force C981ODM_DOMAIN10
+and C981ODM_DOMAIN11 = par_force C981ODM_DOMAIN11;;
 
 (* Lean: domains *)
 let C981ODM_DOMAINS =

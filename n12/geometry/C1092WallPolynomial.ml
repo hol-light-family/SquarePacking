@@ -99,18 +99,24 @@ let C1092WP_ENUM_TAC v n =
    DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN SUBST_ALL_TAC)];;
 
 (* D t > 0 and the two nonnegative frame factors on [0,1] *)
-let C1092WP_D_POS = prove
+let C1092WP_D_POS = par_future (fun () ->
+ prove
  (`forall t. &0 < c1092wp_D t`,
   GEN_TAC THEN REWRITE_TAC[c1092wp_D] THEN
-  MP_TAC(SPEC `t:real` REAL_LE_POW_2) THEN REAL_ARITH_TAC);;
+  MP_TAC(SPEC `t:real` REAL_LE_POW_2) THEN REAL_ARITH_TAC));;
 
-let C1092WP_CS_NONNEG = prove
+let C1092WP_CS_NONNEG = par_future (fun () ->
+ prove
  (`forall t. &0 <= t /\ t <= &1 ==> &0 <= c1092wp_C t /\ &0 <= c1092wp_S t`,
   GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[c1092wp_C; c1092wp_S] THEN
-  CONJ_TAC THENL [NLIN_TAC []; ASM_REAL_ARITH_TAC]);;
+  CONJ_TAC THENL [NLIN_TAC []; ASM_REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WP_D_POS = par_force C1092WP_D_POS
+and C1092WP_CS_NONNEG = par_force C1092WP_CS_NONNEG;;
 
 (* Lean: excludes_opposite_faces *)
-let C1092WP_EXCLUDES_OPPOSITE_FACES = prove
+let C1092WP_EXCLUDES_OPPOSITE_FACES = par_future (fun () ->
+ prove
  (`forall x y t z0 z1 z2.
      (x - &457 / &500) pow 2 + (y - &1) pow 2 <= &1 /\
      c1092wp_wallsystem x y t z0 z1 z2 0 0 ==> false`,
@@ -144,15 +150,19 @@ let C1092WP_EXCLUDES_OPPOSITE_FACES = prove
   [CONJ_TAC THENL [MATCH_MP_TAC REAL_LE_MUL; MATCH_MP_TAC REAL_LT_MUL] THEN
    ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   C1092WP_RES_TAC [9; 10] THEN
-  EXPAND_TAC "L" THEN REAL_ARITH_TAC);;
+  EXPAND_TAC "L" THEN REAL_ARITH_TAC));;
 
 (* Lean: target_distance *)
-let C1092WP_TARGET_DISTANCE = prove
+let C1092WP_TARGET_DISTANCE = par_future (fun () ->
+ prove
  (`forall i. i < 12
        ==> (c1092wp_targetX i - &457 / &500) pow 2 + (c1092wp_targetY i - &1) pow 2 <= &1`,
   GEN_TAC THEN DISCH_TAC THEN C1092WP_ENUM_TAC `i:num` 12 THEN
   REWRITE_TAC[c1092wp_targetX; c1092wp_targetY; ARITH] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WP_EXCLUDES_OPPOSITE_FACES = par_force C1092WP_EXCLUDES_OPPOSITE_FACES
+and C1092WP_TARGET_DISTANCE = par_force C1092WP_TARGET_DISTANCE;;
 
 (* Lean: excludes_target_bface0 *)
 let C1092WP_EXCLUDES_TARGET_BFACE0 = prove
@@ -171,7 +181,8 @@ let C1092WP_NONNEG_OF_MUL = prove
   REPEAT STRIP_TAC THEN NLIN_TAC []);;
 
 (* Lean: quartic_taylor_nonneg *)
-let C1092WP_QUARTIC_TAYLOR_NONNEG = prove
+let C1092WP_QUARTIC_TAYLOR_NONNEG = par_future (fun () ->
+ prove
  (`forall a0 a1 a2 a3 a4 r t.
      &0 <= t /\ t <= &1 /\ a4 <= &0 /\
      &0 < a2 + &2 * a3 * r + &3 * a4 * r pow 2 /\
@@ -200,10 +211,11 @@ let C1092WP_QUARTIC_TAYLOR_NONNEG = prove
   REPEAT(MATCH_MP_TAC REAL_LE_MUL THEN CONJ_TAC) THEN
   REWRITE_TAC[REAL_LE_POW_2] THEN TRY(ASM_REAL_ARITH_TAC) THEN
   MATCH_MP_TAC REAL_LE_ADD THEN ASM_REWRITE_TAC[] THEN
-  MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC);;
+  MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC));;
 
 (* Lean: cubic_taylor_nonneg *)
-let C1092WP_CUBIC_TAYLOR_NONNEG = prove
+let C1092WP_CUBIC_TAYLOR_NONNEG = par_future (fun () ->
+ prove
  (`forall a0 a1 a2 a3 r t.
      t <= &1 /\ a3 <= &0 /\
      &0 < a2 + a3 * (&1 + &2 * r) /\
@@ -225,7 +237,10 @@ let C1092WP_CUBIC_TAYLOR_NONNEG = prove
   MATCH_MP_TAC REAL_LE_ADD THEN REWRITE_TAC[REAL_LE_POW_2] THEN
   MATCH_MP_TAC REAL_LE_ADD THEN CONJ_TAC THENL [ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   REPEAT(MATCH_MP_TAC REAL_LE_MUL THEN CONJ_TAC) THEN
-  REWRITE_TAC[REAL_LE_POW_2] THEN ASM_REAL_ARITH_TAC);;
+  REWRITE_TAC[REAL_LE_POW_2] THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WP_QUARTIC_TAYLOR_NONNEG = par_force C1092WP_QUARTIC_TAYLOR_NONNEG
+and C1092WP_CUBIC_TAYLOR_NONNEG = par_force C1092WP_CUBIC_TAYLOR_NONNEG;;
 
 (* Lean: upperX, upperH, expansionPoint (definitions; Fin 5 vectors) *)
 let c1092wp_upperX = new_definition
@@ -242,7 +257,8 @@ let c1092wp_expansionPoint = new_definition
     if i = 2 then &39 / &100 else if i = 3 then &9 / &25 else &13 / &40`;;
 
 (* Lean: upper_five_margin *)
-let C1092WP_UPPER_FIVE_MARGIN = prove
+let C1092WP_UPPER_FIVE_MARGIN = par_future (fun () ->
+ prove
  (`forall i t. i < 5 /\ &0 <= t /\ t <= &1
          ==> &0 <= c1092wp_margin (c1092wp_upperX i) (c1092wp_upperH i) t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -255,10 +271,11 @@ let C1092WP_UPPER_FIVE_MARGIN = prove
   [C1092WP_ENUM_TAC `i:num` 5 THEN
    REWRITE_TAC[c1092wp_upperX; c1092wp_upperH; c1092wp_expansionPoint; ARITH] THEN
    CONV_TAC REAL_RAT_REDUCE_CONV;
-   REWRITE_TAC[c1092wp_margin] THEN REAL_ARITH_TAC]);;
+   REWRITE_TAC[c1092wp_margin] THEN REAL_ARITH_TAC]));;
 
 (* Lean: upper_endpoint_margin *)
-let C1092WP_UPPER_ENDPOINT_MARGIN = prove
+let C1092WP_UPPER_ENDPOINT_MARGIN = par_future (fun () ->
+ prove
  (`forall t. &0 <= t /\ t <= &1 ==> &0 <= c1092wp_margin (&1) (&53 / &500) t`,
   GEN_TAC THEN STRIP_TAC THEN
   MP_TAC(SPECL [`&53 / &250`; `--(&207 / &125)`; `&947 / &250`; `--(&2)`;
@@ -268,10 +285,11 @@ let C1092WP_UPPER_ENDPOINT_MARGIN = prove
   SUBGOAL_THEN `&0 <= t * (&53 / &250 - &207 / &125 * t + &947 / &250 * t pow 2 -
                            &2 * t pow 3)` MP_TAC THENL
   [MATCH_MP_TAC REAL_LE_MUL THEN ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC;
-   REWRITE_TAC[c1092wp_margin] THEN REAL_ARITH_TAC]);;
+   REWRITE_TAC[c1092wp_margin] THEN REAL_ARITH_TAC]));;
 
 (* Lean: margin_mono_height *)
-let C1092WP_MARGIN_MONO_HEIGHT = prove
+let C1092WP_MARGIN_MONO_HEIGHT = par_future (fun () ->
+ prove
  (`forall x h H t. h <= H /\ &0 <= t /\ t <= &1 /\ &0 <= c1092wp_margin x h t
              ==> &0 <= c1092wp_margin x H t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -281,7 +299,11 @@ let C1092WP_MARGIN_MONO_HEIGHT = prove
     NLIN_TAC []];
    ALL_TAC] THEN
   UNDISCH_TAC `&0 <= c1092wp_margin x h t` THEN
-  REWRITE_TAC[c1092wp_margin] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[c1092wp_margin] THEN REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092WP_UPPER_FIVE_MARGIN = par_force C1092WP_UPPER_FIVE_MARGIN
+and C1092WP_UPPER_ENDPOINT_MARGIN = par_force C1092WP_UPPER_ENDPOINT_MARGIN
+and C1092WP_MARGIN_MONO_HEIGHT = par_force C1092WP_MARGIN_MONO_HEIGHT;;
 
 (* Lean: UpperTargetRegion (definition) *)
 let c1092wp_upper_region = new_definition
@@ -290,16 +312,18 @@ let c1092wp_upper_region = new_definition
     (x = &1 /\ &53 / &500 <= h)`;;
 
 (* Lean: region_margin *)
-let C1092WP_REGION_MARGIN = prove
+let C1092WP_REGION_MARGIN = par_future (fun () ->
+ prove
  (`forall x h t. c1092wp_upper_region x h /\ &0 <= t /\ t <= &1
            ==> &0 <= c1092wp_margin x h t`,
   REPEAT GEN_TAC THEN REWRITE_TAC[c1092wp_upper_region] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC C1092WP_MARGIN_MONO_HEIGHT THENL
   [EXISTS_TAC `c1092wp_upperH i` THEN ASM_SIMP_TAC[C1092WP_UPPER_FIVE_MARGIN];
-   EXISTS_TAC `&53 / &500` THEN ASM_SIMP_TAC[C1092WP_UPPER_ENDPOINT_MARGIN]]);;
+   EXISTS_TAC `&53 / &500` THEN ASM_SIMP_TAC[C1092WP_UPPER_ENDPOINT_MARGIN]]));;
 
 (* Lean: target_region *)
-let C1092WP_TARGET_REGION = prove
+let C1092WP_TARGET_REGION = par_future (fun () ->
+ prove
  (`forall i. i < 12 ==> c1092wp_upper_region (c1092wp_targetX i) (&2 - c1092wp_targetY i)`,
   let up k = DISJ1_TAC THEN EXISTS_TAC (mk_small_numeral k) THEN
     REWRITE_TAC[c1092wp_upperX; c1092wp_upperH; ARITH] THEN
@@ -308,10 +332,11 @@ let C1092WP_TARGET_REGION = prove
   REWRITE_TAC[c1092wp_upper_region; c1092wp_targetX; c1092wp_targetY; ARITH] THENL
   [up 0; up 0; up 1; up 1; up 2; up 2; up 3; up 3; up 4; up 4;
    DISJ2_TAC THEN CONV_TAC REAL_RAT_REDUCE_CONV;
-   DISJ2_TAC THEN CONV_TAC REAL_RAT_REDUCE_CONV]);;
+   DISJ2_TAC THEN CONV_TAC REAL_RAT_REDUCE_CONV]));;
 
 (* Lean: excludes_adjacent_faces *)
-let C1092WP_EXCLUDES_ADJACENT_FACES = prove
+let C1092WP_EXCLUDES_ADJACENT_FACES = par_future (fun () ->
+ prove
  (`forall x y t z0 z1 z2.
      &0 <= t /\ t <= &1 /\ &0 <= c1092wp_margin x (&2 - y) t /\
      c1092wp_wallsystem x y t z0 z1 z2 1 0 ==> false`,
@@ -346,10 +371,15 @@ let C1092WP_EXCLUDES_ADJACENT_FACES = prove
   [REPEAT CONJ_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC;
    ALL_TAC] THEN
   UNDISCH_TAC `&0 < L * (&1 - z2) /\ &0 <= z2 * (L - E)` THEN
-  MAP_EVERY EXPAND_TAC ["L"; "E"] THEN REAL_ARITH_TAC);;
+  MAP_EVERY EXPAND_TAC ["L"; "E"] THEN REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092WP_REGION_MARGIN = par_force C1092WP_REGION_MARGIN
+and C1092WP_TARGET_REGION = par_force C1092WP_TARGET_REGION
+and C1092WP_EXCLUDES_ADJACENT_FACES = par_force C1092WP_EXCLUDES_ADJACENT_FACES;;
 
 (* Lean: excludes_target_pface0 *)
-let C1092WP_EXCLUDES_TARGET_PFACE0 = prove
+let C1092WP_EXCLUDES_TARGET_PFACE0 = par_future (fun () ->
+ prove
  (`forall i bface t z0 z1 z2.
      i < 12 /\ bface < 2 /\ &0 <= t /\ t <= &1 /\
      c1092wp_wallsystem (c1092wp_targetX i) (c1092wp_targetY i) t z0 z1 z2 bface 0
@@ -360,10 +390,11 @@ let C1092WP_EXCLUDES_TARGET_PFACE0 = prove
    MAP_EVERY EXISTS_TAC [`c1092wp_targetX i`; `c1092wp_targetY i`; `t:real`;
                          `z0:real`; `z1:real`; `z2:real`] THEN
    ASM_REWRITE_TAC[] THEN MATCH_MP_TAC C1092WP_REGION_MARGIN THEN
-   ASM_SIMP_TAC[C1092WP_TARGET_REGION]]);;
+   ASM_SIMP_TAC[C1092WP_TARGET_REGION]]));;
 
 (* Lean: excludes_pface1 *)
-let C1092WP_EXCLUDES_PFACE1 = prove
+let C1092WP_EXCLUDES_PFACE1 = par_future (fun () ->
+ prove
  (`forall x y t z0 z1 z2 bface.
      &0 <= t /\ t <= &1 /\ (&1 - x) pow 2 + (&2 - y) pow 2 <= &1 / &4 /\
      c1092wp_wallsystem x y t z0 z1 z2 bface 1 ==> false`,
@@ -416,18 +447,20 @@ let C1092WP_EXCLUDES_PFACE1 = prove
    ALL_TAC] THEN
   UNDISCH_TAC `&0 <= z2 * (R - c1092wp_D t * L) /\ &0 < R * (&1 - z2)` THEN
   MAP_EVERY EXPAND_TAC ["L"; "R"] THEN
-  REWRITE_TAC[c1092wp_C; c1092wp_S; c1092wp_D] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[c1092wp_C; c1092wp_S; c1092wp_D] THEN REAL_ARITH_TAC));;
 
 (* Lean: target_half_distance *)
-let C1092WP_TARGET_HALF_DISTANCE = prove
+let C1092WP_TARGET_HALF_DISTANCE = par_future (fun () ->
+ prove
  (`forall i. i < 12
        ==> (&1 - c1092wp_targetX i) pow 2 + (&2 - c1092wp_targetY i) pow 2 <= &1 / &4`,
   GEN_TAC THEN DISCH_TAC THEN C1092WP_ENUM_TAC `i:num` 12 THEN
   REWRITE_TAC[c1092wp_targetX; c1092wp_targetY; ARITH] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
 
 (* Lean: pface2_cubic_nonneg *)
-let C1092WP_PFACE2_CUBIC_NONNEG = prove
+let C1092WP_PFACE2_CUBIC_NONNEG = par_future (fun () ->
+ prove
  (`forall t. t <= &1
        ==> &0 <= &53 / &500 - (&447 / &500) * t + (&1053 / &500) * t pow 2 -
                  (&447 / &500) * t pow 3`,
@@ -435,10 +468,16 @@ let C1092WP_PFACE2_CUBIC_NONNEG = prove
   MP_TAC(SPECL [`&53 / &500`; `--(&447 / &500)`; `&1053 / &500`; `--(&447 / &500)`;
                 `&1 / &4`; `t:real`] C1092WP_CUBIC_TAYLOR_NONNEG) THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC(LAND_CONV REAL_RAT_REDUCE_CONV) THEN
-  REWRITE_TAC[] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[] THEN REAL_ARITH_TAC));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C1092WP_EXCLUDES_TARGET_PFACE0 = par_force C1092WP_EXCLUDES_TARGET_PFACE0
+and C1092WP_EXCLUDES_PFACE1 = par_force C1092WP_EXCLUDES_PFACE1
+and C1092WP_TARGET_HALF_DISTANCE = par_force C1092WP_TARGET_HALF_DISTANCE
+and C1092WP_PFACE2_CUBIC_NONNEG = par_force C1092WP_PFACE2_CUBIC_NONNEG;;
 
 (* Lean: excludes_pface2 *)
-let C1092WP_EXCLUDES_PFACE2 = prove
+let C1092WP_EXCLUDES_PFACE2 = par_future (fun () ->
+ prove
  (`forall x y t z0 z1 z2 bface.
      &0 <= t /\ t <= &1 /\ x <= &1 /\ &2 - y <= &197 / &500 /\
      c1092wp_wallsystem x y t z0 z1 z2 bface 2 ==> false`,
@@ -485,14 +524,18 @@ let C1092WP_EXCLUDES_PFACE2 = prove
    ALL_TAC] THEN
   UNDISCH_TAC `&0 <= z2 * (R - W) /\ &0 < R * (&1 - z2)` THEN
   MAP_EVERY EXPAND_TAC ["W"; "R"] THEN
-  REWRITE_TAC[c1092wp_C; c1092wp_S; c1092wp_D] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[c1092wp_C; c1092wp_S; c1092wp_D] THEN REAL_ARITH_TAC));;
 
 (* Lean: target_rectangle *)
-let C1092WP_TARGET_RECTANGLE = prove
+let C1092WP_TARGET_RECTANGLE = par_future (fun () ->
+ prove
  (`forall i. i < 12 ==> c1092wp_targetX i <= &1 /\ &2 - c1092wp_targetY i <= &197 / &500`,
   GEN_TAC THEN DISCH_TAC THEN C1092WP_ENUM_TAC `i:num` 12 THEN
   REWRITE_TAC[c1092wp_targetX; c1092wp_targetY; ARITH] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WP_EXCLUDES_PFACE2 = par_force C1092WP_EXCLUDES_PFACE2
+and C1092WP_TARGET_RECTANGLE = par_force C1092WP_TARGET_RECTANGLE;;
 
 (* Lean: excludes_all_target_systems *)
 let C1092WP_EXCLUDES_ALL_TARGET_SYSTEMS = prove

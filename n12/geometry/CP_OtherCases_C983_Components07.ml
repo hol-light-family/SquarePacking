@@ -27,8 +27,8 @@ let () =
     [(nlin_rat "2", nlin_rat "113/50")]) in
   let (m, k, ow, uin, uout) = d in
   if concl (slq_new d) <> concl C983MHQ_MERGEDF3G6 then failwith "c983c07: merged" else
-  (Hashtbl.replace SLQ_HIST c983c07_merged_idx (c983c07_merged_idx, m, k, ow, uin, uout);
-   Hashtbl.replace SLQ_TBL c983c07_merged_idx (m, k, ow, C983MHQ_MERGEDF3G6));;
+  (locked_replace SLQ_HIST c983c07_merged_idx (c983c07_merged_idx, m, k, ow, uin, uout);
+   locked_replace SLQ_TBL c983c07_merged_idx (m, k, ow, C983MHQ_MERGEDF3G6));;
 
 (* Lean signatures = queries.map signature (the Exact decides) *)
 let c983c07_exact sigs qs =

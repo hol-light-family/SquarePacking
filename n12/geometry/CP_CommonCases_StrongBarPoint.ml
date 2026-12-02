@@ -33,7 +33,8 @@ let CCSBP_MISSING_TAC t =
   UNDISCH_TAC t THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC;;
 
 (* Lean: positive_point *)
-let CCSBP_POSITIVE_POINT = prove
+let CCSBP_POSITIVE_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
      linside c s u v a (&7 / &20) (&7 / &20) /\
@@ -84,10 +85,11 @@ let CCSBP_POSITIVE_POINT = prove
    [CCSBP_MISSING_TAC `~linside c s u v a (&43 / &50) (&1)`; ALL_TAC] THEN
    RASM_ARITH_TAC;
    ALL_TAC] THEN
-  REWRITE_TAC[linside] THEN RASM_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN RASM_ARITH_TAC));;
 
 (* Lean: negative_corner_impossible (private) *)
-let CCSBP_NEGATIVE_CORNER_IMPOSSIBLE = prove
+let CCSBP_NEGATIVE_CORNER_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a t.
      c * c + s * s = &1 /\ &0 < a /\
      s = --t /\ &1 < a /\ &0 < c /\ &0 <= t /\ t <= c /\
@@ -109,7 +111,10 @@ let CCSBP_NEGATIVE_CORNER_IMPOSSIBLE = prove
   ANTS_TAC THENL
   [ASM_REWRITE_TAC[REAL_POW_2] THEN CONV_TAC REAL_RAT_REDUCE_CONV THEN
    UNDISCH_TAC `c * c + --t * --t = &1` THEN REAL_ARITH_TAC; DISCH_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCSBP_POSITIVE_POINT = par_force CCSBP_POSITIVE_POINT
+and CCSBP_NEGATIVE_CORNER_IMPOSSIBLE = par_force CCSBP_NEGATIVE_CORNER_IMPOSSIBLE;;
 
 (* Lean: positive_point_original *)
 let CCSBP_POSITIVE_POINT_ORIGINAL = prove

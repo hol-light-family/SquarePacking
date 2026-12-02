@@ -20,12 +20,14 @@ let CRCS_EQ_HINT p th =
                     (AP_THM (AP_TERM `(-):real->real->real` th) r) in
   TRANS th1 (REWRITE_CONV[REAL_SUB_REFL; REAL_MUL_RZERO] (rand(concl th1)));;
 
-let CRCS_LE_CANCEL = prove
+let CRCS_LE_CANCEL = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 <= k * (y - x) ==> x <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* Lean: upper_u_margin (private) *)
-let CRCS_UPPER_U_MARGIN = prove
+let CRCS_UPPER_U_MARGIN = par_future (fun () ->
+ prove
  (`forall c s d t. c977cc_normal c s /\ c977cc_normal d t
      ==> &0 <= &1 - c * ((&1 - d) + d * t + (&43 / &500) * t pow 2) +
               s * (t - t pow 2 + (&43 / &500) * d * t)`,
@@ -37,7 +39,10 @@ let CRCS_UPPER_U_MARGIN = prove
     `&0 <= t * (&1 - t)`; `&0 <= t - t pow 2 + (&43 / &500) * d * t`;
     `&0 <= (&1 - c) * ((&1 - d) + d * t + (&43 / &500) * t pow 2)`;
     `&0 <= s * (t - t pow 2 + (&43 / &500) * d * t)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CRCS_LE_CANCEL = par_force CRCS_LE_CANCEL
+and CRCS_UPPER_U_MARGIN = par_force CRCS_UPPER_U_MARGIN;;
 
 (* Lean: band_bound (private) *)
 let CRCS_BAND_BOUND = prove
@@ -101,7 +106,8 @@ let CRCS_BAND_BOUND = prove
     NLIN_TAC ~deg2:false [CRCS_EQ_HINT `s * v` (ASSUME `d pow 2 + t pow 2 = &1`)]]);;
 
 (* Lean: lower_support *)
-let CRCS_LOWER_SUPPORT = prove
+let CRCS_LOWER_SUPPORT = par_future (fun () ->
+ prove
  (`forall cR sR uR vR aR c s.
      cR * cR + sR * sR = &1 /\ &0 < aR /\
      c977cc_normal c s /\ c977cc_normal cR sR /\ &1 <= aR /\
@@ -158,11 +164,15 @@ let CRCS_LOWER_SUPPORT = prove
   ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`; REAL_ARITH `x <= &0 ==> abs x = --x`;
                REAL_ARITH `c * sR - s * cR <= &0 ==> &0 <= --c * sR + s * cR`;
                REAL_ARITH `~(c * sR - s * cR <= &0) ==> --c * sR + s * cR <= &0`] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
 
-let CRCS_TURN_INSIDE = prove
+let CRCS_TURN_INSIDE = par_future (fun () ->
+ prove
  (`forall c s u v a x y. linside (--s) c v (--u - a) a x y <=> linside c s u v a x y`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CRCS_LOWER_SUPPORT = par_force CRCS_LOWER_SUPPORT
+and CRCS_TURN_INSIDE = par_force CRCS_TURN_INSIDE;;
 
 (* Lean: negative_lower_support *)
 let CRCS_NEGATIVE_LOWER_SUPPORT = prove
@@ -213,7 +223,8 @@ let CRCS_NEGATIVE_LOWER_SUPPORT = prove
     CRCS_EQ_HINT `s:real` (ASSUME `cR * Q = t * (cR + t - &457 / &500)`)]);;
 
 (* Lean: canonical_lower_support *)
-let CRCS_CANONICAL_LOWER_SUPPORT = prove
+let CRCS_CANONICAL_LOWER_SUPPORT = par_future (fun () ->
+ prove
  (`forall cR sR uR vR aR c s.
      cR * cR + sR * sR = &1 /\ &0 < aR /\
      c977cc_normal c s /\ abs sR <= cR /\ &1 <= aR /\
@@ -228,20 +239,25 @@ let CRCS_CANONICAL_LOWER_SUPPORT = prove
     MATCH_MP_TAC CRCS_NEGATIVE_LOWER_SUPPORT THEN EXISTS_TAC `--sR` THEN
     ASM_REWRITE_TAC[c977cc_normal; REAL_NEG_NEG] THEN
     REWRITE_TAC[REAL_POW_2; REAL_MUL_LNEG; REAL_MUL_RNEG; REAL_NEG_NEG] THEN
-    ASM_REAL_ARITH_TAC]);;
+    ASM_REAL_ARITH_TAC]));;
 
 (* Lean: lower_pullY *)
-let CRCS_LOWER_PULLY = prove
+let CRCS_LOWER_PULLY = par_future (fun () ->
+ prove
  (`forall cR sR uR vR aR c s. cR * cR + sR * sR = &1
      ==> ABT_lower cR (--sR) (uR - &4 * sR) (&4 * cR - vR - aR) aR c (--s) =
          ABT_lower cR sR uR vR aR c s - &4 * s`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[C977NCO_LOWER_IN_BANDS] THEN
   REWRITE_TAC[REAL_ARITH `c * cR + --s * --sR = c * cR + s * sR`;
               REAL_ARITH `abs(--c * --sR + --s * cR) = abs(--c * sR + s * cR)`] THEN
-  UNDISCH_TAC `cR * cR + sR * sR = &1` THEN CONV_TAC REAL_RING);;
+  UNDISCH_TAC `cR * cR + sR * sR = &1` THEN CONV_TAC REAL_RING));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CRCS_CANONICAL_LOWER_SUPPORT = par_force CRCS_CANONICAL_LOWER_SUPPORT
+and CRCS_LOWER_PULLY = par_force CRCS_LOWER_PULLY;;
 
 (* Lean: signed_direction_support *)
-let CRCS_SIGNED_DIRECTION_SUPPORT = prove
+let CRCS_SIGNED_DIRECTION_SUPPORT = par_future (fun () ->
+ prove
  (`forall cR sR uR vR aR c s.
      cR * cR + sR * sR = &1 /\ &0 < aR /\
      abs s <= c /\ c pow 2 + s pow 2 = &1 /\ abs sR <= cR /\ &1 <= aR /\
@@ -261,10 +277,11 @@ let CRCS_SIGNED_DIRECTION_SUPPORT = prove
      [REWRITE_TAC[REAL_POW_2; REAL_MUL_LNEG; REAL_MUL_RNEG; REAL_NEG_NEG] THEN
       UNDISCH_TAC `c pow 2 + s pow 2 = &1` THEN REWRITE_TAC[REAL_POW_2] THEN
       ASM_REAL_ARITH_TAC;
-      REAL_ARITH_TAC]]);;
+      REAL_ARITH_TAC]]));;
 
 (* Lean: forward_impossible *)
-let CRCS_FORWARD_IMPOSSIBLE = prove
+let CRCS_FORWARD_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cB sB uB (vB:real) aB cR sR uR vR aR.
      cB * cB + sB * sB = &1 /\ &0 < aB /\ cR * cR + sR * sR = &1 /\ &0 < aR /\
      c977cc_normal cB sB /\ c977cc_normal cR sR /\ &1 < aB /\ &1 <= aR /\
@@ -276,4 +293,7 @@ let CRCS_FORWARD_IMPOSSIBLE = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC(SPECL [`cR:real`; `sR:real`; `uR:real`; `vR:real`; `aR:real`; `cB:real`; `sB:real`]
     CRCS_LOWER_SUPPORT) THEN
-  ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC);;
+  ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CRCS_SIGNED_DIRECTION_SUPPORT = par_force CRCS_SIGNED_DIRECTION_SUPPORT
+and CRCS_FORWARD_IMPOSSIBLE = par_force CRCS_FORWARD_IMPOSSIBLE;;

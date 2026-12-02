@@ -10,7 +10,8 @@ needs "n12/geometry/WallForcedPoint.ml";;
 needs "n12/geometry/C977WallChains.ml";;
 
 (* Lean: S12.exists_positive_frame *)
-let WCB_EXISTS_POSITIVE_FRAME = prove
+let WCB_EXISTS_POSITIVE_FRAME = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a
      ==> exists c' s' u' v' a'. c' * c' + s' * s' = &1 /\ &0 < a' /\
            &0 <= c' /\ &0 <= s' /\ a' = a /\
@@ -24,10 +25,11 @@ let WCB_EXISTS_POSITIVE_FRAME = prove
    [tac [`c:real`; `s:real`; `u:real`; `v:real`; `a:real`];
     tac [`--s:real`; `c:real`; `v:real`; `--u - a:real`; `a:real`];
     tac [`s:real`; `--c:real`; `--v - a:real`; `u:real`; `a:real`];
-    tac [`--c:real`; `--s:real`; `--u - a:real`; `--v - a:real`; `a:real`]]);;
+    tac [`--c:real`; `--s:real`; `--u - a:real`; `--v - a:real`; `a:real`]]));;
 
 (* Lean: positive_center (private) *)
-let WCB_POSITIVE_CENTER = prove
+let WCB_POSITIVE_CENTER = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &1 < a /\ &0 <= c /\ &0 <= s /\
      &0 <= c * u - s * (v + a) /\
@@ -62,7 +64,10 @@ let WCB_POSITIVE_CENTER = prove
       `&0 < (a - &1) * (&1 + s pow 2 + c * s)`] THEN
     SUBGOAL_THEN `&0 < c * ((s * (u + a / &2) + c * (v + a / &2)) - &2)` ASSUME_TAC THENL
      [NLIN_TAC [SQ_NONNEG `s - &19 / &25`]; ALL_TAC] THEN
-    NLIN_TAC []]);;
+    NLIN_TAC []]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let WCB_EXISTS_POSITIVE_FRAME = par_force WCB_EXISTS_POSITIVE_FRAME
+and WCB_POSITIVE_CENTER = par_force WCB_POSITIVE_CENTER;;
 
 (* Lean: center_above *)
 let WCB_CENTER_ABOVE = prove

@@ -34,7 +34,8 @@ let c1092ipp_profile = new_definition
     linside c s u v a (&0) (--(&1 / &2)) /\ C1092WPS_half c s < &2 / &5 /\ s < c`;;
 
 (* Lean: short_projections *)
-let C1092IPP_SHORT_PROJECTIONS = prove
+let C1092IPP_SHORT_PROJECTIONS = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s ==> (&2 / &5) * c + s < &1 /\ (&13 / &20) * c + (&3 / &4) * s < &1`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN C1092PRS_NORMAL_TAC THEN
   SUBGOAL_THEN `&0 <= (c - s) * (&41 * c + s)` ASSUME_TAC THENL
@@ -42,10 +43,11 @@ let C1092IPP_SHORT_PROJECTIONS = prove
   CONJ_TAC THENL
    [NLIN_TAC [SQ_NONNEG `(&2 / &5) * c + s - &1`];
     NLIN_TAC [SQ_NONNEG `(&3 / &4) * c - (&13 / &20) * s`;
-              SQ_NONNEG `(&13 / &20) * c + (&3 / &4) * s - &1`]]);;
+              SQ_NONNEG `(&13 / &20) * c + (&3 / &4) * s - &1`]]));;
 
 (* Lean: half_of_width *)
-let C1092IPP_HALF_OF_WIDTH = prove
+let C1092IPP_HALF_OF_WIDTH = par_future (fun () ->
+ prove
  (`forall c s alpha. c977cc_normal c s /\ &1 < c + alpha * s ==> C1092WPS_half c s < alpha`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC(SPECL [`c:real`; `s:real`] C1092IFBS_HALF_IDENTITY) THEN ASM_REWRITE_TAC[] THEN
@@ -54,17 +56,22 @@ let C1092IPP_HALF_OF_WIDTH = prove
    [MATCH_MP_TAC REAL_LE_MUL THEN
     UNDISCH_TAC `c977cc_normal c s` THEN REWRITE_TAC[c977cc_normal] THEN ASM_REAL_ARITH_TAC;
     ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: sine_le_twice_half *)
-let C1092IPP_SINE_LE_TWICE_HALF = prove
+let C1092IPP_SINE_LE_TWICE_HALF = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s ==> s <= &2 * C1092WPS_half c s`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN C1092PRS_NORMAL_TAC THEN
   MP_TAC(SPECL [`c:real`; `s:real`] C1092WPS_QUARTER_DATA) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_REAL_ARITH_TAC; STRIP_TAC] THEN
   SUBGOAL_THEN `&0 <= s * C1092WPS_half c s pow 2` MP_TAC THENL
    [MATCH_MP_TAC REAL_LE_MUL THEN ASM_REWRITE_TAC[REAL_LE_POW_2]; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092IPP_SHORT_PROJECTIONS = par_force C1092IPP_SHORT_PROJECTIONS
+and C1092IPP_HALF_OF_WIDTH = par_force C1092IPP_HALF_OF_WIDTH
+and C1092IPP_SINE_LE_TWICE_HALF = par_force C1092IPP_SINE_LE_TWICE_HALF;;
 
 (* Lean: profile *)
 let C1092IPP_PROFILE = prove

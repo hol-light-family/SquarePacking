@@ -39,7 +39,7 @@ let c981dsub_small_checked fam k w sigs =
   let sigs = map (fun (m, kq, ow) -> (m, kq, List.sort compare ow)) sigs in
   List.iter (fun (m, kq, ow) ->
       if m <> w.dmask || kq <> k then failwith "c981dsub_small_checked: signature mask / kind";
-      if not (Hashtbl.mem LQ_TABLE (m, kq, ow)) then failwith "c981dsub_small_checked: unchecked query")
+      if not (locked_mem LQ_TABLE (m, kq, ow)) then failwith "c981dsub_small_checked: unchecked query")
     sigs;
   let al = map (List.sort compare) w.dallowed in
   List.iter (fun s ->

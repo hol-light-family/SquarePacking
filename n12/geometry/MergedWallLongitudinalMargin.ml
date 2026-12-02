@@ -23,10 +23,12 @@ let mwlm_marker = new_definition
 let mwlm_wall = new_definition
  `mwlm_wall (r:real) t z = r * mwlm_marker r t z + (r - &457 / &500) * (&1 + z pow 2) pow 2`;;
 
-let MWLM_DEFS = [mwlm_wall; mwlm_marker; mwlm_leftpoly; mwlm_rightpoly];;
+let MWLM_DEFS = par_future (fun () ->
+ [mwlm_wall; mwlm_marker; mwlm_leftpoly; mwlm_rightpoly]);;
 
 (* Lean: small_cosine (private) *)
-let MWLM_SMALL_COSINE = prove
+let MWLM_SMALL_COSINE = par_future (fun () ->
+ prove
  (`forall r t z. &0 < r /\ &0 <= t /\ r pow 2 + t pow 2 = &1 /\ r <= &457 / &500 /\
            &0 <= z /\ z <= &1 / &5 ==> &0 <= mwlm_marker r t z`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -67,10 +69,11 @@ let MWLM_SMALL_COSINE = prove
   NLIN_FACTS_TAC []
    [`&0 <= r * (mwlm_leftpoly z + &11 / &25 * mwlm_rightpoly z)`;
     `&0 <= (t - &11 / &25 * r) * mwlm_rightpoly z`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: quartic_chord (private) *)
-let MWLM_QUARTIC_CHORD = prove
+let MWLM_QUARTIC_CHORD = par_future (fun () ->
+ prove
  (`forall a0 a1 a2 a3 a4 z Z.
       &0 <= z /\ z <= Z /\ &0 < Z /\ Z <= &1 / &5 /\
       &0 <= a3 /\ a4 <= &0 /\ a2 + &2 / &5 * a3 <= &0 /\
@@ -106,11 +109,17 @@ let MWLM_QUARTIC_CHORD = prove
   ASSUME_TAC THENL [REAL_ARITH_TAC; ALL_TAC] THEN
   MATCH_MP_TAC REAL_LE_RCANCEL_IMP THEN EXISTS_TAC `Z:real` THEN
   ONCE_REWRITE_TAC[REAL_MUL_SYM] THEN ASM_REWRITE_TAC[REAL_MUL_RZERO] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
-let MWLM_ZPOW = prove
+let MWLM_ZPOW = par_future (fun () ->
+ prove
  (`(&0:real) pow 2 = &0 /\ (&0:real) pow 3 = &0 /\ (&0:real) pow 4 = &0`,
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let MWLM_DEFS = par_force MWLM_DEFS
+and MWLM_SMALL_COSINE = par_force MWLM_SMALL_COSINE
+and MWLM_QUARTIC_CHORD = par_force MWLM_QUARTIC_CHORD
+and MWLM_ZPOW = par_force MWLM_ZPOW;;
 
 (* Lean: large_cosine (private) *)
 let MWLM_LARGE_COSINE = prove

@@ -125,9 +125,9 @@ let single_domain_g budget hnp hrow r sq n =
   let hhi = try MP (ARITH_RULE (mk_imp(concl hb, mk_binop `(<=):num->num->bool`
                  (mk_comb(`CARD:(num->bool)->num`, atm)) (mk_small_numeral hi)))) hb
             with Failure _ -> failwith "single_domain_g: upper bound" in
-  let sth = try Hashtbl.find SPEC_TBL n with Not_found ->
+  let sth = try locked_find SPEC_TBL n with Not_found ->
     let (_,m0,k0,lo0,hi0,al0) = find (fun (i,_,_,_,_,_) -> i = n) (SINGLE_SPECS @ !EXTRA_SINGLE) in
-    let th = spec_theorem m0 k0 lo0 hi0 al0 in Hashtbl.replace SPEC_TBL n th; th in
+    let th = spec_theorem m0 k0 lo0 hi0 al0 in locked_replace SPEC_TBL n th; th in
   let th = List.fold_left (fun th h -> MP th h) (SPECL sp sth) (sqth @ [own; hlo; hhi]) in
   restrict_card th hb hl;;
 
@@ -148,7 +148,7 @@ let SMALL2_SETS = prove
 
 let SMALL2_TBL = Hashtbl.create 10;;
 let small2_lemma j =
-  try Hashtbl.find SMALL2_TBL j with Not_found ->
+  try locked_find SMALL2_TBL j with Not_found ->
   let sets = [j] :: map (fun v -> List.sort compare [j; v]) (filter (fun v -> v <> j) (0--9)) in
   let goal = list_mk_disj (map (fun s -> mk_eq(`S:num->bool`, set_tm s)) sets) in
   let jt = mk_small_numeral j in
@@ -165,7 +165,7 @@ let small2_lemma j =
     CONV_TAC(ONCE_DEPTH_CONV EXPAND_CASES_CONV) THEN CONV_TAC NUM_REDUCE_CONV THEN
     REPEAT CONJ_TAC THEN DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[set_of_list] THEN
     MESON_TAC[INSERT_COMM]) in
-  Hashtbl.add SMALL2_TBL j th; th;;
+  locked_add SMALL2_TBL j th; th;;
 
 let small_seed_domain hnp hrow sq k idx tri =
   let (m, iv, lt, own, sqth) = sq in
@@ -265,8 +265,9 @@ let tr_perms trf = match trf with
   | _ -> failwith "tr_perms: transform not supported";;
 let TR_COUNTER = ref 3000;;
 let TRC_TBL = Hashtbl.create 10;;
-let transformed_combined srcid tmask trf =
-  try Hashtbl.find TRC_TBL (srcid, tmask, trf) with Not_found ->
+(* registers new spec numbers (TR_COUNTER): under par_critical in parallel steps *)
+let transformed_combined srcid tmask trf = par_critical (fun () ->
+  try locked_find TRC_TBL (srcid, tmask, trf) with Not_found ->
   let (permF, permG) = tr_perms trf in
   let (_, sm, f, g, allowed) = find (fun (i,_,_,_,_) -> i = srcid) COMBINED_SPECS in
   let fid = !TR_COUNTER and gid = !TR_COUNTER + 1 and nid = !TR_COUNTER + 2 in
@@ -281,9 +282,9 @@ let transformed_combined srcid tmask trf =
     LOCAL_QUERIES;
   EXTRA_COMBINED := (nid, tmask, fid, gid, map (fun s -> List.sort compare (map p20 s)) allowed) :: !EXTRA_COMBINED;
   List.iter (fun (i, m, k, lo, hi, al) ->
-    if not (Hashtbl.mem SPEC_TBL i) then Hashtbl.replace SPEC_TBL i (spec_theorem m k lo hi al))
+    if not (locked_mem SPEC_TBL i) then locked_replace SPEC_TBL i (spec_theorem m k lo hi al))
     !EXTRA_SINGLE;
-  Hashtbl.add TRC_TBL (srcid, tmask, trf) nid; nid;;
+  locked_add TRC_TBL (srcid, tmask, trf) nid; nid);;
 
 let rec xdomain_thm pctx hnp hrow r sq d =
   match d with
@@ -326,7 +327,7 @@ let () =
   EXTRA_COMBINED := (2002, 33792, 1004, 101,
       filter (fun s -> not (mem s [[3;16]; [3;17]; [3;19]])) prod) :: !EXTRA_COMBINED;
   List.iter (fun (i, m, k, lo, hi, al) ->
-    if not (Hashtbl.mem SPEC_TBL i) then Hashtbl.replace SPEC_TBL i (spec_theorem m k lo hi al))
+    if not (locked_mem SPEC_TBL i) then locked_replace SPEC_TBL i (spec_theorem m k lo hi al))
   !EXTRA_SINGLE;;
 
 (* Seeds: corner extras (Lean S12.Seeds.cornerExtras, CornerForcing.corner_pair_forces);
@@ -461,7 +462,7 @@ let enum_dfs ctx goal leaf =
           [] -> None
         | (mt, eqt)::rest ->
             let dth = cdisj2 ctx (csq ctx mt) (csq ctx mj) in
-            let dth' = REWRITE_RULE[eqt; eqj] dth in
+            let dth' = disj_subst dth eqt eqj in
             let v = disjoint_conv (concl dth') in
             if rhs(concl v) = `false` then Some (CONTR goal (EQ_MP v dth')) else check rest in
       match check chosen with

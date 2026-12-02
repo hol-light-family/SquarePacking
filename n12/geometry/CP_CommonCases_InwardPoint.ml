@@ -8,21 +8,26 @@ needs "n12/geometry/p2_base.ml";;
 needs "n12/geometry/ClosedFrames.ml";;
 needs "n12/geometry/WallForcedPoint.ml";;
 
-let CCIP_LIN_TAC =
-  REPEAT(FIRST_X_ASSUM(fun th ->
+let CCIP_LIN_TAC = par_future (fun () ->
+ REPEAT(FIRST_X_ASSUM(fun th ->
     if is_forall(concl th) then ALL_TAC else NO_TAC)) THEN
   REPEAT(POP_ASSUM MP_TAC) THEN
-  REWRITE_TAC[linside; lclosed; REAL_ABS_BOUNDS] THEN REAL_ARITH_TAC;;
+  REWRITE_TAC[linside; lclosed; REAL_ABS_BOUNDS] THEN REAL_ARITH_TAC);;
 
 (* Lean: S12.inside_translated_iff (source/S12/Diagonal.lean) *)
-let CCIP_INSIDE_TRANSLATED = prove
+let CCIP_INSIDE_TRANSLATED = par_future (fun () ->
+ prove
  (`forall c s u v a x y p q.
       linside c s (u - (c * x + s * y)) (v - (--s * x + c * y)) a p q <=>
       linside c s u v a (x + p) (y + q)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCIP_LIN_TAC = par_force CCIP_LIN_TAC
+and CCIP_INSIDE_TRANSLATED = par_force CCIP_INSIDE_TRANSLATED;;
 
 (* Lean: positive_strong (private) *)
-let CCIP_POSITIVE_STRONG = prove
+let CCIP_POSITIVE_STRONG = par_future (fun () ->
+ prove
  (`forall c s u v a.
       c * c + s * s = &1 /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
       linside c s u v a (&0) (&0) /\
@@ -36,10 +41,11 @@ let CCIP_POSITIVE_STRONG = prove
   MP_TAC(WFP_SP `&7 / &50` `&99 / &100`) THEN
   MP_TAC(WFP_SP `--(&3 / &4)` `&13 / &20`) THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  ASM_CASES_TAC `&61 * s <= &35 * c` THEN CCIP_LIN_TAC);;
+  ASM_CASES_TAC `&61 * s <= &35 * c` THEN CCIP_LIN_TAC));;
 
 (* Lean: negative_strong (private) *)
-let CCIP_NEGATIVE_STRONG = prove
+let CCIP_NEGATIVE_STRONG = par_future (fun () ->
+ prove
  (`forall c s u v a t.
       c * c + s * s = &1 /\ s = --t /\ &1 < a /\ &0 < c /\ &0 <= t /\ t <= c /\
       linside c s u v a (&0) (&0) /\
@@ -55,7 +61,10 @@ let CCIP_NEGATIVE_STRONG = prove
   MP_TAC(WFP_SP `&3 / &4` `--(&13 / &20)`) THEN
   MP_TAC(WFP_SP `&7 / &10` `&7 / &10`) THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  ASM_CASES_TAC `&19 * c <= &34 * t` THEN CCIP_LIN_TAC);;
+  ASM_CASES_TAC `&19 * c <= &34 * t` THEN CCIP_LIN_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCIP_POSITIVE_STRONG = par_force CCIP_POSITIVE_STRONG
+and CCIP_NEGATIVE_STRONG = par_force CCIP_NEGATIVE_STRONG;;
 
 (* Lean: strong *)
 let CCIP_STRONG = prove

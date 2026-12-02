@@ -106,11 +106,11 @@ loadt "n12/phase1/core_data.ml";;
 
 let LQ_TABLE = Hashtbl.create 2000;;
 let lq_thm (m, kind, owned) =
-  try Hashtbl.find LQ_TABLE (m, kind, owned) with Not_found ->
+  try locked_find LQ_TABLE (m, kind, owned) with Not_found ->
   let q = try find (fun (_,m',k',o',_,_) -> m' = m && k' = kind && o' = owned) LOCAL_QUERIES
           with Failure _ -> failwith (Printf.sprintf "no local query for %d %d" m kind) in
   let th = query_theorem q in
-  Hashtbl.add LQ_TABLE (m, kind, owned) th; th;;
+  locked_add LQ_TABLE (m, kind, owned) th; th;;
 
 let AUXOWN_FILTER = prove
  (`forall k c1 c2 a b l. auxown k c1 c2 a b l =
@@ -159,7 +159,7 @@ let auxown_tm k = list_mk_comb(`auxown`, [mk_small_numeral k; `c1:real`; `c2:rea
 let card_tm t = mk_comb(`CARD:(num->bool)->num`, t);;
 
 (* prove  hyps |- auxown k .. = set_of_list d1 \/ ... (or F if allowed = [])        *)
-let spec_theorem m k lo hi allowed =
+let spec_theorem_uncached m k lo hi allowed =
   let n = AUX_LEN.(k) in
   let ownp = mk_eq(`owned c1 c2 a b l`, set_tm (bits m)) in
   let hlo = mk_binop `(<=):num->num->bool` (mk_small_numeral lo) (card_tm (auxown_tm k))
@@ -223,6 +223,15 @@ let spec_theorem m k lo hi allowed =
     DISJ_CASES (SPEC p EXCLUDED_MIDDLE) t1 t2 in
   let th = dfs 0 [] in
   GENL SPEC5 (itlist DISCH (LQ_HYPS @ [ownp; hlo; hhi]) th);;
+
+(* spec_theorem depends only on its arguments (and on the local queries, which *)
+(* are memoised too); the same specs recur in many cases, so memoise it.       *)
+let SPEC_THM_MEMO = Hashtbl.create 500;;
+let spec_theorem m k lo hi allowed =
+  let key = (m, k, lo, hi, allowed) in
+  try locked_find SPEC_THM_MEMO key with Not_found ->
+  let th = spec_theorem_uncached m k lo hi allowed in
+  locked_replace SPEC_THM_MEMO key th; th;;
 
 (* ------------------------------------------------------------------------- *)
 (* Individual budgets (Jatloe: Budget.individual_budget).                    *)
@@ -393,8 +402,34 @@ let DISJOINT_SOL = prove
   REWRITE_TAC[DISJOINT; EXTENSION; IN_INTER; NOT_IN_EMPTY; IN_SET_OF_LIST; GSYM ALL_MEM] THEN
   MESON_TAC[]);;
 
-let disjoint_conv tm =
+(* dth : |- DISJOINT x y, eqx : |- x = X, eqy : |- y = Y  gives  |- DISJOINT X Y
+   (by congruence; REWRITE_RULE[eqx; eqy] dth for other forms) *)
+let disj_subst dth eqx eqy =
+  try
+    let dxy = concl dth in
+    let dx, y = dest_comb dxy in
+    let d, x = dest_comb dx in
+    if x = lhs (concl eqx) && y = lhs (concl eqy) then
+      EQ_MP (MK_COMB (AP_TERM d eqx, eqy)) dth
+    else failwith "disj_subst"
+  with Failure _ -> REWRITE_RULE[eqx; eqy] dth;;
+
+let disjoint_conv_uncached tm =
   (REWRITE_CONV[DISJOINT_SOL; ALL; MEM] THENC NUM_REDUCE_CONV THENC REWRITE_CONV[]) tm;;
+
+(* memoised on the two numeral lists of DISJOINT (set_of_list l1) (set_of_list l2):
+   the same pairs of sets are compared many times by the domain searches *)
+let DISJOINT_MEMO = Hashtbl.create 20000;;
+let disjoint_conv tm =
+  let key = try Some (map dest_small_numeral (dest_list (rand (lhand tm))),
+                      map dest_small_numeral (dest_list (rand (rand tm))))
+            with Failure _ -> None in
+  match key with
+    None -> disjoint_conv_uncached tm
+  | Some k ->
+      match (try Some (locked_find DISJOINT_MEMO k) with Not_found -> None) with
+        Some th when lhs (concl th) = tm -> th
+      | _ -> let th = disjoint_conv_uncached tm in locked_replace DISJOINT_MEMO k th; th;;
 
 (* |- bitset m = set_of_list (bits m) *)
 let bitset_bits m =
@@ -464,8 +499,24 @@ let sol_eq_conv tm =
   let l1 = map dest_small_numeral (dest_list(rand(lhs tm))) and l2 = map dest_small_numeral (dest_list(rand(rhs tm))) in
   if l1 = l2 then EQT_INTRO (REFL (lhs tm)) else EQF_INTRO (set_neq l1 l2);;
 
-let filter_conv tm =
-  (* tm: FILTER (\m. ~pairin (PKS k) (bitset m) /\ ~(bitset m = set_of_list L)) r, r explicit *)
+(* |- bitset m = set_of_list (bits m), and |- pairin (PKS k) (bitset m) <=> T/F, *)
+(* memoised: the same masks occur in many rows.                               *)
+let BITSET_BITS_MEMO = Hashtbl.create 2000;;
+let bitset_bits_memo m =
+  try locked_find BITSET_BITS_MEMO m with Not_found ->
+  let th = bitset_bits m in locked_replace BITSET_BITS_MEMO m th; th;;
+let PK_BITSET_MEMO = Hashtbl.create 2000;;
+let pk_bitset k m =
+  try locked_find PK_BITSET_MEMO (k, m) with Not_found ->
+  let th = TRANS (AP_TERM (mk_comb(`pairin`, mk_comb(`PKS`, mk_small_numeral k))) (bitset_bits_memo m))
+                 (pk_is k (bits m)) in
+  locked_replace PK_BITSET_MEMO (k, m) th; th;;
+
+let FILTER_NIL_TH, FILTER_CONS_TH = CONJ_PAIR FILTER;;
+let FILTER_COND_T, FILTER_COND_F = CONJ_PAIR (SPEC_ALL COND_CLAUSES);;
+
+(* The old conversion, by rewriting the whole FILTER term (seconds per call). *)
+let filter_conv_rewrite tm =
   let ms = map dest_small_numeral (dest_list (rand tm)) in
   (REWRITE_CONV (FILTER :: map bitset_bits ms) THENC DEPTH_CONV BETA_CONV THENC
    REWRITE_CONV(map bitset_bits ms) THENC
@@ -475,6 +526,45 @@ let filter_conv tm =
    REWRITE_CONV[PKS] THENC NUM_REDUCE_CONV THENC REWRITE_CONV[] THENC
    REWRITE_CONV[PAIRIN_SET; HASPAIR_ALT; FPAIRS; GPAIRS; EX; MEM] THENC NUM_REDUCE_CONV THENC
    REWRITE_CONV[]) tm;;
+
+(* tm: FILTER P r, r an explicit list of numerals and P a boolean combination of
+   pairin (PKS k) (bitset m) and bitset m = set_of_list L (k, L explicit), e.g.
+   \m. ~pairin (PKS k) (bitset m) /\ ~(bitset m = set_of_list L); proves
+   tm = the explicit sublist, one element at a time with the memoised facts
+   above (falls back to filter_conv_rewrite for other forms) *)
+let filter_conv tm =
+  let p = rand (rator tm) in
+  let atom_conv t =
+    match t with
+      Comb(Comb(Const("pairin",_), Comb(Const("PKS",_), kt)), Comb(Const("bitset",_), ht)) ->
+        pk_bitset (dest_small_numeral kt) (dest_small_numeral ht)
+    | Comb(Comb(Const("=",_), (Comb(Const("bitset",_), ht) as l)), r) ->
+        let eqt = AP_THM (AP_TERM (rator (rator t)) (bitset_bits_memo (dest_small_numeral ht))) r in
+        TRANS eqt (sol_eq_conv (rhs (concl eqt)))
+    | _ -> failwith "filter_conv: atom" in
+  let pred h =
+    (* |- P h <=> T  or  <=> F *)
+    let th1 = BETA_CONV (mk_comb(p, h)) in
+    let th2 = ONCE_DEPTH_CONV atom_conv (rhs (concl th1)) in
+    let th3 = TRANS th1 (TRANS th2 (REWRITE_CONV[] (rhs (concl th2)))) in
+    let v = rhs (concl th3) in
+    if v = `T` || v = `F` then th3 else failwith "filter_conv: not decided" in
+  let rec go t =
+    let l = rand t in
+    if is_const l then REWR_CONV FILTER_NIL_TH t else
+    let th1 = REWR_CONV FILTER_CONS_TH t in
+    let c = rhs (concl th1) in
+    let h = rand (rand (rator (rator c))) in
+    let pth = pred h in
+    let th2 = TRANS th1 (RATOR_CONV (RATOR_CONV (RAND_CONV (K pth))) c) in
+    let c2 = rhs (concl th2) in
+    if rand (rator (rator c2)) = `T` then
+      let th3 = TRANS th2 (REWR_CONV FILTER_COND_T c2) in
+      TRANS th3 (RAND_CONV go (rhs (concl th3)))
+    else
+      let th3 = TRANS th2 (REWR_CONV FILTER_COND_F c2) in
+      TRANS th3 (go (rhs (concl th3))) in
+  try go tm with Failure _ -> filter_conv_rewrite tm;;
 
 let SPECV = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`];;
 
@@ -499,9 +589,9 @@ let single_domain hnp hrow r (m, iv, lt, own, sqth) n =
   let bud' = CONV_RULE (LAND_CONV (RAND_CONV (RAND_CONV (RAND_CONV filter_conv) THENC CARD_LIST_CONV))) bud in
   let hhi = MP (ARITH_RULE (mk_imp(concl bud', mk_binop `(<=):num->num->bool`
                  (mk_comb(`CARD:(num->bool)->num`, atm)) (mk_small_numeral hi)))) bud' in
-  let sth = try Hashtbl.find SPEC_TBL n with Not_found ->
+  let sth = try locked_find SPEC_TBL n with Not_found ->
     let (_,m0,k0,lo0,hi0,al0) = find (fun (i,_,_,_,_,_) -> i = n) (SINGLE_SPECS @ !EXTRA_SINGLE) in
-    let th = spec_theorem m0 k0 lo0 hi0 al0 in Hashtbl.replace SPEC_TBL n th; th in
+    let th = spec_theorem m0 k0 lo0 hi0 al0 in locked_replace SPEC_TBL n th; th in
   List.fold_left (fun th h -> MP th h) (SPECL sp sth) (sqth @ [own; hlo; hhi]);;
 
 let set_merge x y = List.sort compare (x @ map (fun j -> j + 10) y);;
@@ -579,6 +669,11 @@ let core_theorem (cid, fam, mode, specs) =
     let neq = NOT_INTRO (DISCH (concl eq) (MP (NOT_ELIM (set_neq (bits mj) (bits mt))) sets)) in
     MATCH_MP (SPEC (mk_small_numeral kd) (SPECL SPECV AUXOWN_DISJ)) (end_itlist CONJ [hnp; ltj; ltt; neq]) in
   let sqa = Array.of_list sqs and da = Array.of_list doms in
+  (* disj depends only on the two squares: memoised for the search below *)
+  let disj_tbl = Hashtbl.create 50 in
+  let disj_ij t j =
+    try Hashtbl.find disj_tbl (t, j) with Not_found ->
+    let th = disj sqa.(t) sqa.(j) in Hashtbl.add disj_tbl (t, j) th; th in
   let rec dfs j chosen =
     if j = nsp then failwith (Printf.sprintf "core %d: feasible assignment" cid) else
     let rec cases th =
@@ -591,8 +686,8 @@ let core_theorem (cid, fam, mode, specs) =
       let rec check ch = match ch with
           [] -> None
         | (t, eqt)::rest ->
-            let dth = disj sqa.(t) sqa.(j) in
-            let dth' = REWRITE_RULE[eqt; eqj] dth in
+            let dth = disj_ij t j in
+            let dth' = disj_subst dth eqt eqj in
             let v = disjoint_conv (concl dth') in
             if rhs(concl v) = `false` then Some (EQ_MP v dth') else check rest in
       match check chosen with

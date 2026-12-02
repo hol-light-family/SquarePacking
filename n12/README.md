@@ -32,16 +32,22 @@ HOLLIGHT_DIR=/path/to/hol-light shared/build.sh n12/make.ml            # or: SQ_
 ```
 
 - **OCaml 5** is required: the parallel proof steps use OCaml 5 domains.
-- **Parallelism.**  Each parallel proof step (the Phase 1 family enumeration and the
-  certificate checkers) asks for at most 16 domains, and gets `min 16 cap` of them, where the
-  cap is `SQ_DOMAINS` if set and otherwise `Domain.recommended_domain_count ()` (normally the
-  number of cores).  The log prints the cap (`parallel steps use at most k domains`); with
-  k ≥ 16 the build uses 16 domains, so more than 16 cores do not help.
+- **Parallelism.**  The independent proof steps run in parallel on a pool of OCaml domains
+  (`shared/tools/par.ml`): the Phase 1 family enumeration, the 103 specs and 419 cores of
+  `phase1/step6_run.ml`, the cases of each case driver (`cases/case_util.ml`), the certificate
+  checkers and entries, and, in about 240 geometry files, runs of independent top-level
+  computations (`par_future`/`par_force`, made by `scripts/par_batch.py`).  The number of
+  domains is `SQ_DOMAINS` if set and otherwise `Domain.recommended_domain_count ()` (normally
+  the number of cores); the log prints it (`parallel steps use at most k domains`).
+  - The rest, notably most of the 1521 geometry files, is loaded serially: the build takes
+    over an hour even on many cores.
   - With fewer domains the build is slower but proves the same theorems: parallelism changes
-    only the speed, never the result.
-- **Memory.**  The checked builds peaked at about 20 GB (see below), with 16 domains.  Each
-  domain keeps its own copy of the computation tables, so fewer domains should need somewhat
-  less (not measured).  Plan for at least 32 GB of RAM.
+    only the speed, never the result.  The log reports each parallel step (`PARSTAT`) and each
+    item that failed in parallel and was redone alone (`PARRETRY`; some are expected, e.g. the
+    6 FourSquareHighRight rows that are excluded later by the split drivers).
+- **Memory.**  The checked builds peaked at 27–31 GB with 96 domains (see below); each
+  domain has its own minor heap (32 MB) and its own copies of the computation tables.  Plan for
+  at least 48 GB of RAM with many cores.
 - **Python.**  The LP oracles `shared/tools/*.py` need SciPy (see the top-level README).
 
 The log `n12/make.log` ends with:
@@ -56,17 +62,22 @@ n=12 STATEMENT CHECKED: |- square_packing_side 12 = &4 (no hypotheses; axioms: I
 
 ## Build environment
 
-The build was checked on 2026-11-24/25, in a fresh single process, with:
+The build was checked on 2026-12-02, in a fresh single process, with:
 
 | | |
 |---|---|
-| HOL Light | [jrh13/hol-light](https://github.com/jrh13/hol-light) master, commit `096417cac706ff0818f739bbc19f2ed499e43283` (2026-11-24), built with `HOLLIGHT_USE_MODULE=1 make` |
-| OCaml | 5.5.2, camlp5 8.05.03, zarith 1.14 |
-| Python | 3.12.3, SciPy 1.18.1, NumPy 2.5.5 |
+| HOL Light | [jrh13/hol-light](https://github.com/jrh13/hol-light) master, commit `bafe174fda3fb2a4d1e8f29479687d21f56c9c03` (2026-12-02, "Eliminate use of genvar (#219)"; `cert/EN_Entry.ml` uses its `genvars`, so earlier commits do not work), switch made with `make switch-5`, built with `HOLLIGHT_USE_MODULE=1 make` |
+| OCaml | 5.5.2, camlp5 8.05.03 |
+| Python | 3.12.3, SciPy 1.18.1, NumPy 2.5.4 |
 | machine | 96-core Arm Neoverse-V2, 185 GB RAM, Linux 7.0 |
-| `SQ_DOMAINS` | default (96); at most 16 are used |
-| wall-clock time | 15 h 29 min (one process; about 28.4 h of CPU time) |
-| peak memory | 18.6 GB (maximum resident set size) |
+| `SQ_DOMAINS` | default (96) |
+| wall-clock time | 1 h 29 min (one process; about 16.6 h of CPU time) |
+| peak memory | 26.6 GB (maximum resident set size; 30.5 GB in another run) |
+
+Of the time, Phase 1 took about 11 min (6 min of it loading HOL Light's Multivariate
+library), the geometry files about 60 min, the certificate checkers about 22 min and the case
+drivers about 7 min.  The build before the changes of 2026-12-02 (parallel steps, faster
+conversions and arithmetic) took 15 h 29 min on the same machine with HOL Light `096417c`.
 
 ## Data and scripts
 
@@ -80,6 +91,8 @@ All of the following is untrusted: a wrong value can only make a kernel check fa
   - the extractors that turn Lean sources into OCaml data (`*_extract.py`, `gen/`);
   - the certificate oracles (`*_oracle.py`);
   - the box-tree generator for `bounds/` (`gen_tree.py`);
+  - `par_batch.py`, the source transformation that made runs of independent top-level
+    computations of geometry files parallel;
   - `mk_final.py`, `done_order.py` and `ready.py`, which generate `make.ml`.  Regenerating
     `make.ml` requires the Lean sources in `ext/jatloe`, a gitignored clone of the repository
     above, because the file order comes from the Lean import graph.

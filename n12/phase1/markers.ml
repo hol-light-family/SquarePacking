@@ -411,7 +411,10 @@ let LT16_CASES = prove
  (`forall k. k < 16 <=> k = 0 \/ k = 1 \/ k = 2 \/ k = 3 \/ k = 4 \/ k = 5 \/ k = 6 \/
                   k = 7 \/ k = 8 \/ k = 9 \/ k = 10 \/ k = 11 \/ k = 12 \/ k = 13 \/
                   k = 14 \/ k = 15`,
-  ARITH_TAC);;
+  (* case expansion: ARITH_TAC took 80 s on this disjunction *)
+  GEN_TAC THEN EQ_TAC THENL
+   [SPEC_TAC(`k:num`,`k:num`) THEN CONV_TAC EXPAND_CASES_CONV THEN CONV_TAC NUM_REDUCE_CONV;
+    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV]);;
 
 let VEC2_EQ_LOCAL = prove
  (`forall x1 x2 y1 y2. (vector[x1; x2]:real^2) = vector[y1; y2] <=> x1 = y1 /\ x2 = y2`,

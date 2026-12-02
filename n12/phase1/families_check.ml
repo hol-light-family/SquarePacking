@@ -62,12 +62,8 @@ let make_fam_cs () =
   List.iter (fun (t,n,c) -> Compute.add_conv (t,n,c) cs) fam_convs;
   cs;;
 
-let fam_cs_tbl = Array.make 4096 None;;
-let fam_cs () =
-  let i = (Domain.self () :> int) land 4095 in
-  match fam_cs_tbl.(i) with
-    Some cs -> cs
-  | None -> let cs = make_fam_cs () in fam_cs_tbl.(i) <- Some cs; cs;;
+(* one compset per domain (compute.ml state is not domain safe) *)
+let fam_cs = par_local make_fam_cs;;
 let fam_ev tm = EQT_ELIM(Compute.CBV_CONV (fam_cs ()) tm);;
 
 (* For each k, the cliques with least marker k.                              *)
@@ -244,9 +240,12 @@ let rec node k l =
     DISJ_CASES st th1 th2;;
 
 (* Parallel driver: prove all states at marker level kf in parallel.        *)
-let frontier kf =
+(* The states (k, l) at marker level kf below (k0, l0), as the proof visits *)
+(* them (the same pruning as node); visit is called on every state passed.  *)
+let frontier_from ?(visit = fun () -> ()) k0 l0 kf =
   let acc = ref [] in
   let rec walk k l =
+    visit ();
     let used = List.concat l in
     if k = kf then acc := (k,l) :: !acc else
     let free = List.length (filter (fun j -> not(mem j used)) (k--15)) in
@@ -259,30 +258,30 @@ let frontier kf =
     (walk (k+1) l;
      List.iter (fun c -> if exists (fun x -> mem x used) c || exists (conflicts c) l
                          then () else walk (k+1) (c::l)) (byk k)) in
-  walk 0 []; List.rev !acc;;
+  walk k0 l0; List.rev !acc;;
+let frontier kf = frontier_from 0 [] kf;;
+
+(* the number of states of the search below (k, l) (a measure of its cost) *)
+let subtree_size k l =
+  let n = ref 0 in ignore (frontier_from ~visit:(fun () -> incr n) k l 17); !n;;
+
+(* the tasks of the parallel proof: the states at level kf, where those with  *)
+(* a large subtree (more than 1/limit of the whole) are replaced by the       *)
+(* states one level further down, repeatedly; the largest first.             *)
+let family_tasks kf limit =
+  let fr = frontier kf in
+  let sizes = par_map_named "family sizes" max_int (fun (k, l) -> subtree_size k l) fr in
+  let total = itlist (+) sizes 0 in
+  let rec split sz (k, l) =
+    if k < 15 && sz * limit > total then
+      List.concat_map (fun s -> split (subtree_size (fst s) (snd s)) s) (frontier_from k l (k + 1))
+    else [(sz, (k, l))] in
+  map snd (List.sort (fun (a, _) (b, _) -> compare b a) (List.concat (map2 split sizes fr)));;
 
 let families_theorem ndom kf =
-  let tasks = Array.of_list (frontier kf) in
-  let n = Array.length tasks in
-  let res = Array.make n None in
-  let next = Atomic.make 0 in
-  let failed = Atomic.make "" in
-  let css = Array.init ndom (fun _ -> make_fam_cs ()) in
-  let worker i () =
-    fam_cs_tbl.((Domain.self () :> int) land 4095) <- Some css.(i);
-    let rec loop () =
-      let j = Atomic.fetch_and_add next 1 in
-      if j < n && Atomic.get failed = "" then begin
-        let (k,l) = tasks.(j) in
-        (try res.(j) <- Some(node k l)
-         with Failure s -> Atomic.set failed s | e -> Atomic.set failed (Printexc.to_string e));
-        loop () end in
-    loop () in
-  let doms = List.init ndom (fun i -> Domain.spawn (worker i)) in
-  List.iter Domain.join doms;
-  if Atomic.get failed <> "" then failwith ("families_theorem: " ^ Atomic.get failed);
-  Array.iteri (fun j (k,l) -> match res.(j) with
-      Some th -> Hashtbl.replace node_memo (k,l) th | None -> failwith "missing") tasks;
+  let tasks = family_tasks kf 400 in
+  let ths = par_map_named "families" ndom (fun (k,l) -> node k l) tasks in
+  List.iter2 (fun (k,l) th -> Hashtbl.replace node_memo (k,l) th) tasks ths;
   let th = node 0 [] in
   (* discharge INVF FF 0 [] *)
   let th0 = PROVE_HYP (ISPEC FFv INVF_0) th in

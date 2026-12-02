@@ -8,7 +8,8 @@
 needs "n12/cert/EN_Entry.ml";;
 
 let EN_T0 = Unix.gettimeofday ();;
-List.iter en_run_case (EN_CASE_IDS @ ["898"]);;
+(* the cases are independent: proved in parallel (shared/tools/par.ml) *)
+ignore (par_map_named "W-ENTRY" max_int en_run_case (EN_CASE_IDS @ ["898"]));;
 
 (* every entry theorem is hypothesis-free and stated under the row hypothesis *)
 let EN_CHECKED =

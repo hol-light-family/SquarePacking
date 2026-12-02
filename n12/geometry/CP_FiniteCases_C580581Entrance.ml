@@ -15,8 +15,13 @@ let c580e_family0 = new_definition
  `c580e_family0 = {1,2,8,48,192,512,1024,2304,4096,8192,16384,32768}`;;
 let c580e_family1 = new_definition
  `c580e_family1 = {1,2,8,48,192,512,1024,2304,4096,8196,16384,32768}`;;
-let C580E_FAM = [| `c580e_family0`; `c580e_family1` |];;
-let C580E_BOTTOM = [| 8192; 8196 |];;
+let C580E_FAM = par_future (fun () ->
+ [| `c580e_family0`; `c580e_family1` |]);;
+let C580E_BOTTOM = par_future (fun () ->
+ [| 8192; 8196 |]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C580E_FAM = par_force C580E_FAM
+and C580E_BOTTOM = par_force C580E_BOTTOM;;
 
 (* Lean: swG, lowG, seG, mergedG, bottomG, leftG, southG, rightG, northG, topG (private) *)
 let C580E_DOMS = Array.init 2 (fun v ->

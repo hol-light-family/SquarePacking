@@ -30,7 +30,8 @@ let C1089CAP_USE th = MP_TAC th THEN ANTS_TAC THENL
     [ASM_REWRITE_TAC[] THEN TRY ASM_REAL_ARITH_TAC; DISCH_TAC];;
 
 (* Lean: fixed (private) *)
-let C1089CAP_FIXED = prove
+let C1089CAP_FIXED = par_future (fun () ->
+ prove
  (`forall cC sC uC vC aC cW sW uW vW aW c s h b.
      cC * cC + sC * sC = &1 /\ &0 < aC /\ cW * cW + sW * sW = &1 /\ &0 < aW /\
      cC = c /\ sC = --s /\ cW = h /\ sW = --b /\
@@ -108,16 +109,22 @@ let C1089CAP_FIXED = prove
     SUBGOAL_THEN `h * (c * c + s * s) = h * &1` MP_TAC THENL
      [UNDISCH_TAC `c pow 2 + s pow 2 = &1` THEN REWRITE_TAC[REAL_POW_2] THEN
       SIMP_TAC[]; ALL_TAC] THEN
-    REWRITE_TAC[REAL_POW_2] THEN ASM_REAL_ARITH_TAC]);;
+    REWRITE_TAC[REAL_POW_2] THEN ASM_REAL_ARITH_TAC]));;
 
 (* the triple turnFrame *)
-let C1089CAP_TURN3 = prove
+let C1089CAP_TURN3 = par_future (fun () ->
+ prove
  (`forall c s u v a x y. linside s (--c) (--v - a) u a x y <=> linside c s u v a x y`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
-let C1089CAP_TURN3_LCY = prove
+let C1089CAP_TURN3_LCY = par_future (fun () ->
+ prove
  (`forall c s u v a. lcy s (--c) (--v - a) u a = lcy c s u v a`,
-  REWRITE_TAC[lcy] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[lcy] THEN REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1089CAP_FIXED = par_force C1089CAP_FIXED
+and C1089CAP_TURN3 = par_force C1089CAP_TURN3
+and C1089CAP_TURN3_LCY = par_force C1089CAP_TURN3_LCY;;
 
 (* Lean: impossible *)
 let C1089CAP_IMPOSSIBLE = prove

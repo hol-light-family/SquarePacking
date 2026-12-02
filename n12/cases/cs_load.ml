@@ -1,10 +1,12 @@
+needs "shared/tools/par.ml";;
 needs "n12/upper.ml";;
 needs "n12/phase1/normalize.ml";;
 needs "n12/phase1/groups.ml";;
-needs "shared/tools/domains.ml";;
-let SQ_PORT_DOMAINS = sq_ndomains 16;;
+let SQ_PORT_DOMAINS = sq_ndomains max_int;;
 loadt "n12/phase1/families_check.ml";;
-let FAMILIES_CLASSIFIED = families_theorem SQ_PORT_DOMAINS 6;;
+(* the subtrees below marker level 5 are proved in parallel (the large ones split
+   further, see family_tasks); the part above level 5 is proved serially *)
+let FAMILIES_CLASSIFIED = families_theorem SQ_PORT_DOMAINS 5;;
 loadt "n12/phase1/bridge.ml";;
 loadt "n12/phase1/hull.ml";;
 let S12_REDUCED_577 = prove

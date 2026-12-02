@@ -77,7 +77,8 @@ let DOE_ALTERNATIVES = prove
   RASM_ARITH_TAC);;
 
 (* Lean: shallow (private) *)
-let DOE_SHALLOW = prove
+let DOE_SHALLOW = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR t.
      cA * cA + sA * sA = &1 /\ cR * cR + sR * sR = &1 /\ &0 < aR /\
      &1 < aA /\ c977cc_normal cA sA /\ c977cc_normal cR t /\
@@ -184,10 +185,11 @@ let DOE_SHALLOW = prove
       NLIN_FACTS_TAC []
        [`(cR * cA - t * sA) * ((&33 / &20) * cA + (&47 / &20) * sA + &1) <=
          (cR * cA - t * sA) * (uA + aA)`] THEN
-      RASM_ARITH_TAC]]);;
+      RASM_ARITH_TAC]]));;
 
 (* Lean: steep (private) *)
-let DOE_STEEP = prove
+let DOE_STEEP = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR uR vR aR cT sT uT vT aT t.
      cA * cA + sA * sA = &1 /\ cR * cR + sR * sR = &1 /\ &0 < aR /\
      &1 < aA /\ &0 < cA /\ c977cc_normal sA cA /\ c977cc_normal cR t /\
@@ -258,7 +260,10 @@ let DOE_STEEP = prove
      [`&0 <= cR * sA + t * cA`; `vA <= &3 * cA - (&87 / &50) * sA - &1`;
       `(cR * sA + t * cA) * vA <= (cR * sA + t * cA) * (&3 * cA - (&87 / &50) * sA - &1)`;
       `uR < (&12 / &5) * cR - &3 * t`] THEN
-    RASM_ARITH_TAC]);;
+    RASM_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let DOE_SHALLOW = par_force DOE_SHALLOW
+and DOE_STEEP = par_force DOE_STEEP;;
 
 (* Lean: point *)
 let DOE_POINT = prove

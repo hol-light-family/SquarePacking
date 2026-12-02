@@ -32,16 +32,29 @@ let c888d_north_full_allowed = new_definition `c888d_north_full_allowed = [{9,19
 let c888d_north_allowed = new_definition `c888d_north_allowed = [{9,19}; {9,17}; {9,16}; {7,19}; {7,17}; {7,16}; {5,19}; {5,17}; {5,16}; {9,8,16}; {9,7,19}; {9,7,17}; {9,7,16}; {9,5,19}; {9,5,17}; {9,5,16}; {9,4,16}; {8,5,16}; {7,5,19}; {7,5,17}; {7,5,16}; {5,4,16}]`;;
 
 (* Lean: southwestDomain b, singletonDomain b, bottomDomain b, southDomain b *)
-let C888D_SOUTHWEST_DOMAIN = map (fun (b, f) -> (b, cdom_named (c888d_direct f 1) c888d_southwest_allowed)) C888D_FAMS;;
-let C888D_SINGLETON_DOMAIN = map (fun (b, f) -> (b, cdom_named (c888d_direct f 4) c888d_singleton_allowed)) C888D_FAMS;;
-let C888D_BOTTOM_DOMAIN = map (fun (b, f) -> (b, cdom_named (c888d_direct f 19) c888d_bottom_allowed)) C888D_FAMS;;
-let C888D_SOUTH_DOMAIN = map (fun (b, f) -> (b, cdom_named (c888d_direct f 8) c888d_south_allowed)) C888D_FAMS;;
+let C888D_SOUTHWEST_DOMAIN = par_future (fun () ->
+ map (fun (b, f) -> (b, cdom_named (c888d_direct f 1) c888d_southwest_allowed)) C888D_FAMS);;
+let C888D_SINGLETON_DOMAIN = par_future (fun () ->
+ map (fun (b, f) -> (b, cdom_named (c888d_direct f 4) c888d_singleton_allowed)) C888D_FAMS);;
+let C888D_BOTTOM_DOMAIN = par_future (fun () ->
+ map (fun (b, f) -> (b, cdom_named (c888d_direct f 19) c888d_bottom_allowed)) C888D_FAMS);;
+let C888D_SOUTH_DOMAIN = par_future (fun () ->
+ map (fun (b, f) -> (b, cdom_named (c888d_direct f 8) c888d_south_allowed)) C888D_FAMS);;
 
 (* Lean: rightDomain (family false only) *)
-let C888D_RIGHT_DOMAIN = cdom_named (c888d_direct `c888d_family_f` 21) c888d_right_allowed;;
+let C888D_RIGHT_DOMAIN = par_future (fun () ->
+ cdom_named (c888d_direct `c888d_family_f` 21) c888d_right_allowed);;
 
 (* Lean: northDomain b (halfturned_checked / halfturned_included are the list
    computation inside ro_transformed) *)
-let C888D_NORTH_DOMAIN = map (fun (b, f) ->
+let C888D_NORTH_DOMAIN = par_future (fun () ->
+ map (fun (b, f) ->
     (b, cdom_named (oo_restrict23 (ro_transformed f 1024 (false, true, true) 6 RO_HALFTURN RO_HALFTURN
-                                     (rhs (concl c888d_north_full_allowed)))) c888d_north_allowed)) C888D_FAMS;;
+                                     (rhs (concl c888d_north_full_allowed)))) c888d_north_allowed)) C888D_FAMS);;
+(* the 6 computations above are independent and run in parallel (par.ml) *)
+let C888D_SOUTHWEST_DOMAIN = par_force C888D_SOUTHWEST_DOMAIN
+and C888D_SINGLETON_DOMAIN = par_force C888D_SINGLETON_DOMAIN
+and C888D_BOTTOM_DOMAIN = par_force C888D_BOTTOM_DOMAIN
+and C888D_SOUTH_DOMAIN = par_force C888D_SOUTH_DOMAIN
+and C888D_RIGHT_DOMAIN = par_force C888D_RIGHT_DOMAIN
+and C888D_NORTH_DOMAIN = par_force C888D_NORTH_DOMAIN;;

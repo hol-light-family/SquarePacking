@@ -35,6 +35,6 @@ let c981dr_refine_queries th qs =
   let m = cdom_mask th in
   List.fold_left (fun th (qm, qk, ow) ->
       if qm <> m || qk <> 2 then failwith "c981dr_refine_queries: query mask / kind" else
-      if not (Hashtbl.mem LQ_TABLE (qm, qk, List.sort compare ow))
+      if not (locked_mem LQ_TABLE (qm, qk, List.sort compare ow))
       then failwith "c981dr_refine_queries: unchecked query" else
       pk_remove th (mk_numset (List.sort compare ow))) th qs;;

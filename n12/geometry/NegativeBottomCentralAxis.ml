@@ -12,7 +12,8 @@ needs "n12/geometry/CentralNegativeBottomAxes.ml";;
 needs "n12/geometry/OwnedWestBottomAngle.ml";;
 
 (* Lean: support_bound *)
-let NBCA_SUPPORT_BOUND = prove
+let NBCA_SUPPORT_BOUND = par_future (fun () ->
+ prove
  (`forall cD sD uD vD aD cB sB (uB:real) vB aB r t p s.
      cD * cD + sD * sD = &1 /\ &0 < aD /\ cB * cB + sB * sB = &1 /\ &0 < aB /\
      sD = --r /\ c977cc_normal cD r /\ c977cc_normal cB t /\ c977cc_normal p s /\
@@ -97,10 +98,11 @@ let NBCA_SUPPORT_BOUND = prove
   ASSUME_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN
   REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
   PCT_PRODLT_TAC `(t * r + cB * cD)` `ABT_lower cD (--r) uD vD aB s p - (&2 * s + (&3 / &5) * p)` THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: boundary_margin *)
-let NBCA_BOUNDARY_MARGIN = prove
+let NBCA_BOUNDARY_MARGIN = par_future (fun () ->
+ prove
  (`forall p s. c977cc_normal p s ==> &2 * s + (&3 / &5) * p < c977cc_boundary p s`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN PCT_NORMAL_TAC THEN
   SUBGOAL_THEN `&0 < p` ASSUME_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN
@@ -113,7 +115,10 @@ let NBCA_BOUNDARY_MARGIN = prove
   [RASM_ARITH_TAC; ALL_TAC] THEN
   MP_TAC(SPECL [`p:real`; `c977cc_boundary p s - (&2 * s + (&3 / &5) * p)`]
     PCT_POS_BY_POS) THEN
-  ANTS_TAC THENL [CONJ_TAC THEN RASM_ARITH_TAC; REAL_ARITH_TAC]);;
+  ANTS_TAC THENL [CONJ_TAC THEN RASM_ARITH_TAC; REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let NBCA_SUPPORT_BOUND = par_force NBCA_SUPPORT_BOUND
+and NBCA_BOUNDARY_MARGIN = par_force NBCA_BOUNDARY_MARGIN;;
 
 (* Lean: impossible *)
 let NBCA_IMPOSSIBLE = prove

@@ -34,26 +34,32 @@ let FAWRA_USE th tms =
                   DISCH_THEN(STRIP_ASSUME_TAC)];;
 
 (* Support values with known coefficient signs (helpers). *)
-let FAWRA_LOWER_NEG = prove
+let FAWRA_LOWER_NEG = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny. nx * c + ny * s <= &0 /\ &0 <= --nx * s + ny * c
      ==> ABT_lower c s u v a nx ny =
          (nx * c + ny * s) * (u + a) + (--nx * s + ny * c) * v`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[ABT_lower; tss_support_radius; lcx; lcy] THEN
   ASM_SIMP_TAC[REAL_ARITH `x <= &0 ==> abs x = --x`; REAL_ARITH `&0 <= x ==> abs x = x`] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
 
-let FAWRA_UPPER_POS = prove
+let FAWRA_UPPER_POS = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny. &0 <= nx * c + ny * s /\ &0 <= --nx * s + ny * c
      ==> ABT_upper c s u v a nx ny =
          (nx * c + ny * s) * (u + a) + (--nx * s + ny * c) * (v + a)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[ABT_upper; tss_support_radius; lcx; lcy] THEN
   ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FAWRA_LOWER_NEG = par_force FAWRA_LOWER_NEG
+and FAWRA_UPPER_POS = par_force FAWRA_UPPER_POS;;
 
 (* Lean: positive_lower (private) *)
-let FAWRA_POSITIVE_LOWER = prove
+let FAWRA_POSITIVE_LOWER = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR.
      c977cc_normal cA sA /\ c977cc_normal cR sR /\ &1 < aA /\ &4 * sA <= cA /\
      &2 * (cA + sA) <= uA /\ linside cA sA uA vA aA (&113 / &50) (&2) /\
@@ -95,10 +101,11 @@ let FAWRA_POSITIVE_LOWER = prove
     cR * (cA - sA - &3 / &5 + sA pow 2 + (&2 / &5) * cA * sA) +
     sR * (cA + sA - &1 + (&2 / &5) * sA pow 2 - cA * sA)` ASSUME_TAC THENL
   [UNDISCH_TAC `cA pow 2 + sA pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: negative_upper (private) *)
-let FAWRA_NEGATIVE_UPPER = prove
+let FAWRA_NEGATIVE_UPPER = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cR sR t.
      c977cc_normal cA sA /\ c977cc_normal cR t /\ sR = --t /\ &1 < aA /\
      &4 * sA <= cA /\ &2 * (cA + sA) <= uA /\
@@ -136,7 +143,10 @@ let FAWRA_NEGATIVE_UPPER = prove
     cR * (&1 - sA pow 2 - (&1 / &2) * cA * sA + sA) +
     t * (cA - &543 / &500 + (&1 / &2) * sA pow 2 - cA * sA)` ASSUME_TAC THENL
   [UNDISCH_TAC `cA pow 2 + sA pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FAWRA_POSITIVE_LOWER = par_force FAWRA_POSITIVE_LOWER
+and FAWRA_NEGATIVE_UPPER = par_force FAWRA_NEGATIVE_UPPER;;
 
 (* Lean: alternatives *)
 let FAWRA_ALTERNATIVES = prove

@@ -12,15 +12,19 @@ needs "n12/geometry/CP_CommonCases_OutwardScalars.ml";;
 needs "n12/geometry/ClosedFrames.ml";;
 needs "n12/geometry/WallForcedPoint.ml";;
 
-let CCMIP_TRANSLATED = prove
+let CCMIP_TRANSLATED = par_future (fun () ->
+ prove
  (`forall c s u v a x y dx dy.
      linside c s (u - (c * dx + s * dy)) (v - (--s * dx + c * dy)) a x y <=>
      linside c s u v a (x + dx) (y + dy)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
-let CCMIP_UNFOLD_TAC =
-  ASSUM_LIST(fun ths -> MAP_EVERY (fun th -> STRIP_ASSUME_TAC(REWRITE_RULE[linside] th))
-    (filter (fun th -> try fst(strip_comb(concl th)) = `linside` with _ -> false) ths));;
+let CCMIP_UNFOLD_TAC = par_future (fun () ->
+ ASSUM_LIST(fun ths -> MAP_EVERY (fun th -> STRIP_ASSUME_TAC(REWRITE_RULE[linside] th))
+    (filter (fun th -> try fst(strip_comb(concl th)) = `linside` with _ -> false) ths)));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCMIP_TRANSLATED = par_force CCMIP_TRANSLATED
+and CCMIP_UNFOLD_TAC = par_force CCMIP_UNFOLD_TAC;;
 
 (* linear arithmetic with one missing-point hypothesis `~linside ...` *)
 let CCMIP_NFACT_TAC n t =
@@ -28,7 +32,8 @@ let CCMIP_NFACT_TAC n t =
    [MP_TAC(ASSUME n) THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC; ALL_TAC];;
 
 (* Lean: negative_impossible (private) *)
-let CCMIP_NEGATIVE_IMPOSSIBLE = prove
+let CCMIP_NEGATIVE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a t.
      c * c + s * s = &1 /\ s = --t /\ &1 < a /\ &0 < c /\ &0 <= t /\ t <= c /\
      linside c s u v a (&7 / &20) (-- &7 / &20) /\
@@ -45,10 +50,11 @@ let CCMIP_NEGATIVE_IMPOSSIBLE = prove
     `c * (-- &13 / &50) <= v` THEN
   CCMIP_NFACT_TAC `~linside c (--t) u v a (&1 / &6) (&121 / &300)`
     `v + a <= t * (&1 / &6) + c * (&121 / &300)` THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: positive (private) *)
-let CCMIP_POSITIVE = prove
+let CCMIP_POSITIVE = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
      linside c s u v a (&7 / &20) (-- &7 / &20) /\
@@ -83,7 +89,10 @@ let CCMIP_POSITIVE = prove
                 `&142 / &125`; `&1 / &20`] CCCP_AFTER) THEN
   ASM_REWRITE_TAC[REAL_POW_2] THEN CONV_TAC REAL_RAT_REDUCE_CONV THEN
   ANTS_TAC THENL [RASM_ARITH_TAC; DISCH_TAC] THEN
-  REWRITE_TAC[linside] THEN RASM_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCMIP_NEGATIVE_IMPOSSIBLE = par_force CCMIP_NEGATIVE_IMPOSSIBLE
+and CCMIP_POSITIVE = par_force CCMIP_POSITIVE;;
 
 (* Lean: point *)
 let CCMIP_POINT = prove

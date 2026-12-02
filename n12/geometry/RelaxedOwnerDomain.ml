@@ -241,7 +241,7 @@ let check_perm trf k perm =
 
 let mask_action trf m = itlist (fun i acc -> acc + (1 lsl (marker_action trf i))) (bits m) 0;;
 
-let ro_transformed fam tmask trf n permF permG al =
+let ro_transformed fam tmask trf n permF permG al = par_critical (fun () ->
   check_perm trf 0 permF; check_perm trf 1 permG;
   let (_, sm, f, g, allowed) = pk_comb_row n in
   if mask_action trf sm <> tmask then failwith "ro_transformed: mask action" else
@@ -251,11 +251,11 @@ let ro_transformed fam tmask trf n permF permG al =
   let idG = ro_fresh_id () in transformed_spec idG g tmask 1 trf permG;
   List.iter (fun (_, m, k, ow, uin, uout) ->
       if m = sm && k = 2 then
-        Hashtbl.replace PK_XQ (tmask, 2, List.sort compare (map p20 ow)) (map tp uin, map tp uout))
+        locked_replace PK_XQ (tmask, 2, List.sort compare (map p20 ow)) (map tp uin, map tp uout))
     LOCAL_QUERIES;
   let idC = ro_fresh_id () in
   EXTRA_COMBINED := (idC, tmask, idF, idG, map (fun s -> List.sort compare (map p20 s)) allowed) :: !EXTRA_COMBINED;
-  pk_combined_x fam idC (Some al);;
+  pk_combined_x fam idC (Some al));;
 
 (* Lean: OwnerBudget.HalfDomain.ofSeedHull (budget exactly one point, and a
    triangle certificate on seeds of m for the point idx):  |- hdom fam m k [{idx}].

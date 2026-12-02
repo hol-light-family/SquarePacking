@@ -16,9 +16,14 @@ let c48e_family_c573 = new_definition
  `c48e_family_c573 = {1,2,8,48,192,256,1536,2048,4096,8192,16384,32768}`;;
 let c48e_family_c574 = new_definition
  `c48e_family_c574 = {1,2,8,48,192,256,1536,2048,4096,8196,16384,32768}`;;
-let C48E_FAM = [| `c48e_family_c48`; `c48e_family_c573`; `c48e_family_c574` |];;
+let C48E_FAM = par_future (fun () ->
+ [| `c48e_family_c48`; `c48e_family_c573`; `c48e_family_c574` |]);;
 (* Lean: bottom *)
-let C48E_BOTTOM = [| 4; 8192; 8196 |];;
+let C48E_BOTTOM = par_future (fun () ->
+ [| 4; 8192; 8196 |]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C48E_FAM = par_force C48E_FAM
+and C48E_BOTTOM = par_force C48E_BOTTOM;;
 
 (* Lean: budget_counts (private) *)
 let C48E_BUDGET_COUNTS = Array.map (fun f -> CONJ (card_exempt f 0) (card_exempt f 1)) C48E_FAM;;
@@ -32,18 +37,25 @@ let c48e_north_allowed = new_definition `c48e_north_allowed = [{1,11}; {1,13}; {
 let c48e_left_allowed = new_definition `c48e_left_allowed = [{0,10}; {1,11}; {0,1,10}; {0,1,11}; {0,2,10}; {1,3,11}]`;;
 
 (* Lean: southDomain, bottomDomain, rightDomain, topDomain, northDomain, leftDomain (private) *)
-let C48E_DOMAINS = Array.map (fun f ->
+let C48E_DOMAINS = par_future (fun () ->
+ Array.map (fun f ->
   let d n def = cdom_named (oo_restrict23 (ro_combined f n)) def in
   [256, d 6 c48e_south_allowed; 8192, d 19 c48e_bottom_allowed; 16384, d 21 c48e_right_allowed;
-   32768, d 24 c48e_top_allowed; 2048, d 13 c48e_north_allowed; 4096, d 17 c48e_left_allowed]) C48E_FAM;;
+   32768, d 24 c48e_top_allowed; 2048, d 13 c48e_north_allowed; 4096, d 17 c48e_left_allowed]) C48E_FAM);;
 
 (* Lean: seed_point is oo_seed; auxiliary_point, pair_from_points *)
-let C48E_AUXILIARY_POINT = prove
+let C48E_AUXILIARY_POINT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l m owned j. owned SUBSET ooaux c1 c2 a b l m /\ j < 20 /\ j IN owned
      ==> linside (ooc c1 c2 a b l m) (oos c1 c2 a b l m) (oou c1 c2 a b l m) (oov c1 c2 a b l m) l
                  (EL j (AUXPTS 2)$1) (EL j (AUXPTS 2)$2)`,
-  REWRITE_TAC[SUBSET] THEN MESON_TAC[OO_AUX_EXACT]);;
-let C48E_PAIR_FROM_POINTS = OO_PAIR_FROM_POINTS;;
+  REWRITE_TAC[SUBSET] THEN MESON_TAC[OO_AUX_EXACT]));;
+let C48E_PAIR_FROM_POINTS = par_future (fun () ->
+ OO_PAIR_FROM_POINTS);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C48E_DOMAINS = par_force C48E_DOMAINS
+and C48E_AUXILIARY_POINT = par_force C48E_AUXILIARY_POINT
+and C48E_PAIR_FROM_POINTS = par_force C48E_PAIR_FROM_POINTS;;
 
 (* Lean: BasePairs *)
 let c48e_basepairs = new_definition

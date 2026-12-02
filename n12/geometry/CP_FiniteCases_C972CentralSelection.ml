@@ -103,17 +103,19 @@ let C972CS_SIDE_TAC =
          RASM_ARITH_TAC];;
 
 (* Lean: southwest_south *)
-let C972CS_SOUTHWEST_SOUTH = prove
+let C972CS_SOUTHWEST_SOUTH = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family
      ==> linside (ooc c1 c2 a b l 256) (oos c1 c2 a b l 256) (oou c1 c2 a b l 256) (oov c1 c2 a b l 256) l (&2) (&3 / &2)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C972CS_FIXED_TAC THEN C972CS_OWNER_TAC 256 THEN
   C972CS_SV `&8 / &5` THEN C972CS_SV `&3 / &2` THEN
   MP_TAC(SPECL [`--(ooc c1 c2 a b l 256)`; `--(oos c1 c2 a b l 256)`; `((oou c1 c2 a b l 256) - &4 * (ooc c1 c2 a b l 256)) - &4 * (oos c1 c2 a b l 256)`; `&4 * (--(ooc c1 c2 a b l 256)) - (--(oov c1 c2 a b l 256) - l:real - &4 * (oos c1 c2 a b l 256)) - l:real`; `l:real`] C981CP_POINT) THEN
   REWRITE_TAC[LINSIDE_PULLY] THEN REWRITE_TAC[LINSIDE_PULLX] THEN CONV_TAC REAL_RAT_REDUCE_CONV THEN
-  DISCH_THEN MATCH_MP_TAC THEN C972CS_SIDE_TAC);;
+  DISCH_THEN MATCH_MP_TAC THEN C972CS_SIDE_TAC));;
 
 (* Lean: southwest_west *)
-let C972CS_SOUTHWEST_WEST = prove
+let C972CS_SOUTHWEST_WEST = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family
      ==> linside (ooc c1 c2 a b l 256) (oos c1 c2 a b l 256) (oou c1 c2 a b l 256) (oov c1 c2 a b l 256) l (&3 / &2) (&2)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C972CS_FIXED_TAC THEN C972CS_OWNER_TAC 256 THEN
@@ -121,10 +123,14 @@ let C972CS_SOUTHWEST_WEST = prove
   MP_TAC(SPECL [`--(oos c1 c2 a b l 256)`; `--(ooc c1 c2 a b l 256)`; `((oou c1 c2 a b l 256) - &4 * (ooc c1 c2 a b l 256)) - &4 * (oos c1 c2 a b l 256)`; `--(&4 * (--(ooc c1 c2 a b l 256)) - (--(oov c1 c2 a b l 256) - l:real - &4 * (oos c1 c2 a b l 256)) - l:real) - l:real`; `l:real`] C981CP_POINT) THEN
   REWRITE_TAC[LINSIDE_PULLSW] THEN REWRITE_TAC[LINSIDE_PULLY] THEN REWRITE_TAC[LINSIDE_PULLX] THEN
   CONV_TAC REAL_RAT_REDUCE_CONV THEN
-  DISCH_THEN MATCH_MP_TAC THEN C972CS_SIDE_TAC);;
+  DISCH_THEN MATCH_MP_TAC THEN C972CS_SIDE_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C972CS_SOUTHWEST_SOUTH = par_force C972CS_SOUTHWEST_SOUTH
+and C972CS_SOUTHWEST_WEST = par_force C972CS_SOUTHWEST_WEST;;
 
 (* Lean: southeast_g8 *)
-let C972CS_SOUTHEAST_G8 = prove
+let C972CS_SOUTHEAST_G8 = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family
      ==> linside (ooc c1 c2 a b l 512) (oos c1 c2 a b l 512) (oou c1 c2 a b l 512) (oov c1 c2 a b l 512) l (&3) (&8 / &5)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -132,10 +138,11 @@ let C972CS_SOUTHEAST_G8 = prove
   C972CS_FIXED_TAC THEN C972CS_OWNER_TAC 512 THEN C972CS_OWNER_TAC 1024 THEN
   C972CS_APART 512 1024 THEN
   MP_TAC(SPECL ([`ooc c1 c2 a b l 512`; `oos c1 c2 a b l 512`; `oou c1 c2 a b l 512`; `oov c1 c2 a b l 512`; `l:real`; `ooc c1 c2 a b l 1024`; `oos c1 c2 a b l 1024`; `oou c1 c2 a b l 1024`; `oov c1 c2 a b l 1024`; `l:real`]) CC974C_SOUTHEAST_G8) THEN
-  DISCH_THEN MATCH_MP_TAC THEN C972CS_SIDE_TAC);;
+  DISCH_THEN MATCH_MP_TAC THEN C972CS_SIDE_TAC));;
 
 (* Lean: bottom_reach *)
-let C972CS_BOTTOM_REACH = prove
+let C972CS_BOTTOM_REACH = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family
      ==> linside (ooc c1 c2 a b l 8192) (oos c1 c2 a b l 8192) (oou c1 c2 a b l 8192) (oov c1 c2 a b l 8192) l (&14 / &5) (&1) /\
          (forall x. &113 / &50 <= x ==> x <= &14 / &5 ==> linside (ooc c1 c2 a b l 8192) (oos c1 c2 a b l 8192) (oou c1 c2 a b l 8192) (oov c1 c2 a b l 8192) l (x) (&1))`,
@@ -143,19 +150,25 @@ let C972CS_BOTTOM_REACH = prove
   C972CS_SH `&87 / &50` THEN
   MP_TAC(SPECL [`ooc c1 c2 a b l 8192`; `oos c1 c2 a b l 8192`; `oou c1 c2 a b l 8192`; `oov c1 c2 a b l 8192`; `l:real`] C1089CB_REACH) THEN
   ANTS_TAC THENL [C972CS_SIDE_TAC; ALL_TAC] THEN
-  MESON_TAC[]);;
+  MESON_TAC[]));;
 
 (* Lean: right_reach *)
-let C972CS_RIGHT_REACH = prove
+let C972CS_RIGHT_REACH = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family
      ==> linside (ooc c1 c2 a b l 16384) (oos c1 c2 a b l 16384) (oou c1 c2 a b l 16384) (oov c1 c2 a b l 16384) l (&3) (&64 / &25)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C972CS_FIXED_TAC THEN C972CS_OWNER_TAC 16384 THEN
   MP_TAC(SPECL [`--(ooc c1 c2 a b l 16384)`; `oos c1 c2 a b l 16384`; `(oou c1 c2 a b l 16384) - &4 * (ooc c1 c2 a b l 16384)`; `--(oov c1 c2 a b l 16384) - l:real - &4 * (oos c1 c2 a b l 16384)`; `l:real`] WUMR_POINT) THEN
   REWRITE_TAC[LINSIDE_PULLX] THEN CONV_TAC REAL_RAT_REDUCE_CONV THEN
-  DISCH_THEN MATCH_MP_TAC THEN C972CS_SIDE_TAC);;
+  DISCH_THEN MATCH_MP_TAC THEN C972CS_SIDE_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C972CS_SOUTHEAST_G8 = par_force C972CS_SOUTHEAST_G8
+and C972CS_BOTTOM_REACH = par_force C972CS_BOTTOM_REACH
+and C972CS_RIGHT_REACH = par_force C972CS_RIGHT_REACH;;
 
 (* Lean: right_bar *)
-let C972CS_RIGHT_BAR = prove
+let C972CS_RIGHT_BAR = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l y. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family /\
      &113 / &50 <= y /\ y <= &64 / &25
      ==> linside (ooc c1 c2 a b l 16384) (oos c1 c2 a b l 16384) (oou c1 c2 a b l 16384) (oov c1 c2 a b l 16384) l (&3) (y)`,
@@ -164,10 +177,11 @@ let C972CS_RIGHT_BAR = prove
   C972CS_FIXED_TAC THEN
   MATCH_MP_TAC OO_VERTICAL_SEGMENT THEN
   MAP_EVERY EXISTS_TAC [`&113 / &50`; `&64 / &25`] THEN
-  ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV);;
+  ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV));;
 
 (* Lean: selection_input *)
-let C972CS_SELECTION_INPUT = prove
+let C972CS_SELECTION_INPUT = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family
      ==> cc974c_input (ooc c1 c2 a b l 512) (oos c1 c2 a b l 512) (oou c1 c2 a b l 512) (oov c1 c2 a b l 512) l (ooc c1 c2 a b l 1024) (oos c1 c2 a b l 1024) (oou c1 c2 a b l 1024) (oov c1 c2 a b l 1024) l`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -178,27 +192,35 @@ let C972CS_SELECTION_INPUT = prove
   REWRITE_TAC[cc974c_input; occ1090nes_input] THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THEN TRY(DISCH_TAC THEN C972CS_CLASH_TAC) THEN
   X_GEN_TAC `x:real` THEN REPEAT DISCH_TAC THEN
-  SUBGOAL_THEN `linside (ooc c1 c2 a b l 8192) (oos c1 c2 a b l 8192) (oou c1 c2 a b l 8192) (oov c1 c2 a b l 8192) l (x) (&1)` ASSUME_TAC THENL [ASM_MESON_TAC[]; C972CS_CLASH_TAC]);;
+  SUBGOAL_THEN `linside (ooc c1 c2 a b l 8192) (oos c1 c2 a b l 8192) (oou c1 c2 a b l 8192) (oov c1 c2 a b l 8192) l (x) (&1)` ASSUME_TAC THENL [ASM_MESON_TAC[]; C972CS_CLASH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C972CS_RIGHT_BAR = par_force C972CS_RIGHT_BAR
+and C972CS_SELECTION_INPUT = par_force C972CS_SELECTION_INPUT;;
 
 (* Lean: northeast_g7 *)
-let C972CS_NORTHEAST_G7 = prove
+let C972CS_NORTHEAST_G7 = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family
      ==> linside (ooc c1 c2 a b l 1024) (oos c1 c2 a b l 1024) (oou c1 c2 a b l 1024) (oov c1 c2 a b l 1024) l (&113 / &50) (&3)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC CC974C_NORTHEAST_G7 THEN
   MAP_EVERY EXISTS_TAC [`ooc c1 c2 a b l 512`; `oos c1 c2 a b l 512`; `oou c1 c2 a b l 512`; `oov c1 c2 a b l 512`; `l:real`] THEN
   ASM_SIMP_TAC[C972CS_SELECTION_INPUT; OO_UNIT] THEN
-  MP_TAC(SPEC_ALL OO_SIDE) THEN ASM_REWRITE_TAC[] THEN REAL_ARITH_TAC);;
+  MP_TAC(SPEC_ALL OO_SIDE) THEN ASM_REWRITE_TAC[] THEN REAL_ARITH_TAC));;
 
 (* Lean: northeast_f7 *)
-let C972CS_NORTHEAST_F7 = prove
+let C972CS_NORTHEAST_F7 = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c972d_family
      ==> linside (ooc c1 c2 a b l 1024) (oos c1 c2 a b l 1024) (oou c1 c2 a b l 1024) (oov c1 c2 a b l 1024) l (&12 / &5) (&3)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC CC974C_NORTHEAST_F7 THEN
   MAP_EVERY EXISTS_TAC [`ooc c1 c2 a b l 512`; `oos c1 c2 a b l 512`; `oou c1 c2 a b l 512`; `oov c1 c2 a b l 512`; `l:real`] THEN
   ASM_SIMP_TAC[C972CS_SELECTION_INPUT; OO_UNIT] THEN
-  MP_TAC(SPEC_ALL OO_SIDE) THEN ASM_REWRITE_TAC[] THEN REAL_ARITH_TAC);;
+  MP_TAC(SPEC_ALL OO_SIDE) THEN ASM_REWRITE_TAC[] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C972CS_NORTHEAST_G7 = par_force C972CS_NORTHEAST_G7
+and C972CS_NORTHEAST_F7 = par_force C972CS_NORTHEAST_F7;;
 
 
 (* Lean: northwest_component *)

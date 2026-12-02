@@ -13,8 +13,8 @@ needs "n12/geometry/UpperRightNegativePairBounds.ml";;
 let URNPR_UNFOLD_TAC t =
   MP_TAC(ASSUME t) THEN REWRITE_TAC[linside] THEN STRIP_TAC;;
 
-let URNPR_FORM_TAC =
-  REWRITE_TAC[C977NCO_UPPER_IN_BANDS; C977NCO_LOWER_IN_BANDS] THEN
+let URNPR_FORM_TAC = par_future (fun () ->
+ REWRITE_TAC[C977NCO_UPPER_IN_BANDS; C977NCO_LOWER_IN_BANDS] THEN
   (fun (asl,w as g) ->
      let abss = setify(find_terms (fun t -> is_comb t &&
                   rator t = `abs:real->real`) w) in
@@ -22,18 +22,24 @@ let URNPR_FORM_TAC =
         try TAC_PROOF((asl, mk_eq(t,x)), RASM_ARITH_TAC) with Failure _ ->
         TAC_PROOF((asl, mk_eq(t,mk_comb(`(--):real->real`,x))), RASM_ARITH_TAC))
         abss in
-     (REWRITE_TAC eqs THEN REAL_ARITH_TAC) g);;
+     (REWRITE_TAC eqs THEN REAL_ARITH_TAC) g));;
 
-let URNPR_POS_OF_MUL = prove
+let URNPR_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 <= k /\ &0 < k * y ==> &0 < y`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM REAL_NOT_LE] THEN DISCH_TAC THEN
   SUBGOAL_THEN `&0 <= k * --y` MP_TAC THENL
-  [MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ASM_REAL_ARITH_TAC]);;
+  [MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ASM_REAL_ARITH_TAC]));;
 
-let URNPR_MUL_NONPOS = prove
+let URNPR_MUL_NONPOS = par_future (fun () ->
+ prove
  (`forall a b. &0 <= a /\ b <= &0 ==> a * b <= &0`,
   REPEAT STRIP_TAC THEN MP_TAC(SPECL [`a:real`; `--b:real`] REAL_LE_MUL) THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let URNPR_FORM_TAC = par_force URNPR_FORM_TAC
+and URNPR_POS_OF_MUL = par_force URNPR_POS_OF_MUL
+and URNPR_MUL_NONPOS = par_force URNPR_MUL_NONPOS;;
 
 let URNPR_PROD tm = SUBGOAL_THEN tm ASSUME_TAC THENL
   [REPEAT(MATCH_MP_TAC REAL_LE_MUL THEN CONJ_TAC) THEN ASM_REAL_ARITH_TAC; ALL_TAC];;
@@ -48,7 +54,8 @@ let URNPR_ZERO_SINE_TAC c s =
    CONJ_TAC THEN NLIN_TAC []; ALL_TAC];;
 
 (* Lean: longitudinal_growth (private) *)
-let URNPR_LONGITUDINAL_GROWTH = prove
+let URNPR_LONGITUDINAL_GROWTH = par_future (fun () ->
+ prove
  (`forall cT sT uT vT aT s e f.
      cT * cT + sT * sT = &1 /\ &0 < aT /\ sT = --s /\
      c977cc_normal e f /\ c977cc_normal cT s /\ &1 < aT /\ lcont cT sT uT vT aT /\
@@ -145,10 +152,11 @@ let URNPR_LONGITUDINAL_GROWTH = prove
       (s + e * (&1 - cT - (&44 / &25) * s + cT * s) + f * (s pow 2 - s) -
        s * (e * s - f * cT))` MP_TAC THENL
     [UNDISCH_TAC `cT pow 2 + s pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-    RASM_ARITH_TAC]]);;
+    RASM_ARITH_TAC]]));;
 
 (* Lean: top_longitudinal_impossible (private) *)
-let URNPR_TOP_LONGITUDINAL_IMPOSSIBLE = prove
+let URNPR_TOP_LONGITUDINAL_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cE sE uE vE aE cT sT uT vT aT f s.
      cE * cE + sE * sE = &1 /\ &0 < aE /\ cT * cT + sT * sT = &1 /\ &0 < aT /\
      sE = --f /\ sT = --s /\ c977cc_normal cE f /\ c977cc_normal cT s /\
@@ -259,10 +267,11 @@ let URNPR_TOP_LONGITUDINAL_IMPOSSIBLE = prove
     [CONJ_TAC THENL
      [UNDISCH_TAC `cT pow 2 + s pow 2 = &1` THEN CONV_TAC REAL_RING;
       ASM_REWRITE_TAC[]]; ALL_TAC] THEN
-    RASM_ARITH_TAC]]);;
+    RASM_ARITH_TAC]]));;
 
 (* Lean: corner_transverse_impossible (private) *)
-let URNPR_CORNER_TRANSVERSE_IMPOSSIBLE = prove
+let URNPR_CORNER_TRANSVERSE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cE sE uE vE aE cT sT uT vT aT f s.
      cE * cE + sE * sE = &1 /\ &0 < aE /\ cT * cT + sT * sT = &1 /\ &0 < aT /\
      sE = --f /\ sT = --s /\ c977cc_normal cE f /\ c977cc_normal cT s /\
@@ -372,7 +381,11 @@ let URNPR_CORNER_TRANSVERSE_IMPOSSIBLE = prove
                                  cE pow 2 * s))` MP_TAC THENL
     [UNDISCH_TAC `cE pow 2 + f pow 2 = &1` THEN UNDISCH_TAC `cT pow 2 + s pow 2 = &1` THEN
      CONV_TAC REAL_RING; ALL_TAC] THEN
-    RASM_ARITH_TAC]]);;
+    RASM_ARITH_TAC]]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let URNPR_LONGITUDINAL_GROWTH = par_force URNPR_LONGITUDINAL_GROWTH
+and URNPR_TOP_LONGITUDINAL_IMPOSSIBLE = par_force URNPR_TOP_LONGITUDINAL_IMPOSSIBLE
+and URNPR_CORNER_TRANSVERSE_IMPOSSIBLE = par_force URNPR_CORNER_TRANSVERSE_IMPOSSIBLE;;
 
 (* Lean: point *)
 let URNPR_POINT = prove

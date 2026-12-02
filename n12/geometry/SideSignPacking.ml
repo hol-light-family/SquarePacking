@@ -27,9 +27,11 @@ let c696ssp_owner_masks = new_definition
 (* Lean: family *)
 let c696ssp_family = new_definition
  `c696ssp_family = {1, 2, 12, 16, 32, 192, 256, 1024, 4096, 8192, 16384, 32768}`;;
-let C696SSP_F = `c696ssp_family`;;
+let C696SSP_F = par_future (fun () ->
+ `c696ssp_family`);;
 
-let C696SSP_LT12 = prove
+let C696SSP_LT12 = par_future (fun () ->
+ prove
  (`forall P. (forall i. i < 12 ==> P i) <=>
        P 0 /\ P 1 /\ P 2 /\ P 3 /\ P 4 /\ P 5 /\ P 6 /\ P 7 /\ P 8 /\ P 9 /\ P 10 /\ P 11`,
   GEN_TAC THEN EQ_TAC THENL
@@ -38,17 +40,25 @@ let C696SSP_LT12 = prove
     DISCH_THEN(fun th -> MP_TAC(MP (ARITH_RULE (mk_imp(concl th,
       `i = 0 \/ i = 1 \/ i = 2 \/ i = 3 \/ i = 4 \/ i = 5 \/ i = 6 \/ i = 7 \/ i = 8 \/
        i = 9 \/ i = 10 \/ i = 11`))) th)) THEN
-    STRIP_TAC THEN ASM_REWRITE_TAC[]]);;
+    STRIP_TAC THEN ASM_REWRITE_TAC[]]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C696SSP_F = par_force C696SSP_F
+and C696SSP_LT12 = par_force C696SSP_LT12;;
 
 (* Lean: ownerMasks_mem *)
-let C696SSP_OWNERMASKS_MEM = prove
+let C696SSP_OWNERMASKS_MEM = par_future (fun () ->
+ prove
  (`forall i. i < 12 ==> EL i c696ssp_owner_masks IN c696ssp_family`,
   REWRITE_TAC[C696SSP_LT12; c696ssp_owner_masks] THEN
   CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
-  REWRITE_TAC[c696ssp_family; IN_INSERT; NOT_IN_EMPTY] THEN CONV_TAC NUM_REDUCE_CONV);;
+  REWRITE_TAC[c696ssp_family; IN_INSERT; NOT_IN_EMPTY] THEN CONV_TAC NUM_REDUCE_CONV));;
 
 (* Lean: row_family *)
-let C696SSP_ROW = find (fun i -> rand (concl ID_LOOKUP.(i)) = `696`) (0 -- 576);;
+let C696SSP_ROW = par_future (fun () ->
+ find (fun i -> rand (concl ID_LOOKUP.(i)) = `696`) (0 -- 576));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C696SSP_OWNERMASKS_MEM = par_force C696SSP_OWNERMASKS_MEM
+and C696SSP_ROW = par_force C696SSP_ROW;;
 let C696SSP_ROW_FAMILY = ri_family_at C696SSP_ROW C696SSP_F;;
 
 (* Lean: auxiliaryVector *)
@@ -86,8 +96,13 @@ let C696SSP_LABEL i =
   CONV_RULE (BINOP_CONV (REWRITE_CONV[c696ssp_owner_masks; c696ssp_auxiliary_vector] THENC
                          ONCE_DEPTH_CONV EL_CONV)) th;;
 
-let C696SSP_VARS = [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`];;
-let C696SSP_HYP = `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c696ssp_family`;;
+let C696SSP_VARS = par_future (fun () ->
+ [`c1:num->real`; `c2:num->real`; `a:num->real`; `b:num->real`; `l:real`]);;
+let C696SSP_HYP = par_future (fun () ->
+ `NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c696ssp_family`);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C696SSP_VARS = par_force C696SSP_VARS
+and C696SSP_HYP = par_force C696SSP_HYP;;
 let C696SSP_HH = ASSUME C696SSP_HYP;;
 let C696SSP_NP = CONJUNCT1 C696SSP_HH;;
 let c696ssp_q m = map (fun f -> list_mk_comb(f, C696SSP_VARS @ [mk_small_numeral m]))
@@ -164,15 +179,17 @@ let C696SSP_CENTER_SIGNS =
         (end_itlist CONJ [s8; s9; s10; s11]))));;
 
 (* Lean: center_signs_of_vector *)
-let C696SSP_CENTER_SIGNS_OF_VECTOR = prove
+let C696SSP_CENTER_SIGNS_OF_VECTOR = par_future (fun () ->
+ prove
  (mk_forall(`c1:num->real`, list_mk_forall(tl C696SSP_VARS,
     mk_imp(`(NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = c696ssp_family) /\
             c696ssp_ownership_vector c1 c2 a b l = c696ssp_auxiliary_vector`,
            rand (snd (strip_forall (concl C696SSP_CENTER_SIGNS)))))),
-  MESON_TAC[C696SSP_CENTER_SIGNS; C696SSP_EXACTASSIGNMENT_OF_VECTOR]);;
+  MESON_TAC[C696SSP_CENTER_SIGNS; C696SSP_EXACTASSIGNMENT_OF_VECTOR]));;
 
 (* Lean: center_signs_of_row *)
-let C696SSP_CENTER_SIGNS_OF_ROW = prove
+let C696SSP_CENTER_SIGNS_OF_ROW = par_future (fun () ->
+ prove
  (mk_forall(`j:num`, mk_imp(`j < 577 /\ MEM (EL j COVER_IDS) EXPECTED_IDS /\ EL j COVER_IDS = 696`,
     list_mk_forall(C696SSP_VARS,
       mk_imp(`(NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = set_of_list (EL j ROWS)) /\
@@ -180,4 +197,7 @@ let C696SSP_CENTER_SIGNS_OF_ROW = prove
              rand (snd (strip_forall (concl C696SSP_CENTER_SIGNS))))))),
   GEN_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM(SUBST1_TAC o MATCH_MP C696SSP_ROW_FAMILY) THEN
-  ACCEPT_TAC C696SSP_CENTER_SIGNS);;
+  ACCEPT_TAC C696SSP_CENTER_SIGNS));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C696SSP_CENTER_SIGNS_OF_VECTOR = par_force C696SSP_CENTER_SIGNS_OF_VECTOR
+and C696SSP_CENTER_SIGNS_OF_ROW = par_force C696SSP_CENTER_SIGNS_OF_ROW;;

@@ -23,10 +23,12 @@ needs "n12/geometry/ABTransverse.ml";;
 needs "n12/geometry/CongruentSAT.ml";;
 needs "n12/geometry/C977ChainBridge.ml";;
 
-let C1092IFSU_LP_TAC = REPEAT CONJ_TAC THEN NLIN_TAC ~deg2:false [];;
+let C1092IFSU_LP_TAC = par_future (fun () ->
+ REPEAT CONJ_TAC THEN NLIN_TAC ~deg2:false []);;
 
 (* Lean: width_half *)
-let C1092IFSU_WIDTH_HALF = prove
+let C1092IFSU_WIDTH_HALF = par_future (fun () ->
+ prove
  (`forall k d t. c977cc_normal d t /\ --(&1) < k /\ &1 < t + k * d
      ==> (&1 - k) / (&1 + k) < C1092WPS_half d t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1092PRS_NORMAL_TAC THEN
@@ -43,7 +45,10 @@ let C1092IFSU_WIDTH_HALF = prove
     NLIN_TAC ~deg2:false [];
     ALL_TAC] THEN
   SUBGOAL_THEN `&0 < &1 + k` ASSUME_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN
-  ASM_SIMP_TAC[REAL_LT_LDIV_EQ] THEN NLIN_TAC ~deg2:false []);;
+  ASM_SIMP_TAC[REAL_LT_LDIV_EQ] THEN NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092IFSU_LP_TAC = par_force C1092IFSU_LP_TAC
+and C1092IFSU_WIDTH_HALF = par_force C1092IFSU_WIDTH_HALF;;
 
 (* Lean: NegativeSuccessor (structure) *)
 let c1092ifsu_negsucc = new_definition
@@ -69,7 +74,8 @@ let C1092IFSU_ANGLE_TAC k =
     DISCH_THEN(ASSUME_TAC o CONV_RULE(LAND_CONV REAL_RAT_REDUCE_CONV))];;
 
 (* Lean: successor_far *)
-let C1092IFSU_SUCCESSOR_FAR = prove
+let C1092IFSU_SUCCESSOR_FAR = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c1092ifsu_negsucc c s u v a /\
      ~linside c s u v a (&1) (--(&36 / &85))
      ==> v + a <= --s - &36 / &85 * c /\ &2869 / &14131 < C1092WPS_half c (--s)`,
@@ -91,10 +97,11 @@ let C1092IFSU_SUCCESSOR_FAR = prove
     UNDISCH_TAC `linside c s u v a (&13 / &50) (--(&1))` THEN
     REWRITE_TAC[linside] THEN REPEAT STRIP_TAC THEN RASM_ARITH_TAC;
     ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN C1092IFSU_ANGLE_TAC `&5631 / &8500` THEN ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[] THEN C1092IFSU_ANGLE_TAC `&5631 / &8500` THEN ASM_REWRITE_TAC[]));;
 
 (* Lean: successor_bottom *)
-let C1092IFSU_SUCCESSOR_BOTTOM = prove
+let C1092IFSU_SUCCESSOR_BOTTOM = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c1092ifsu_negsucc c s u v a /\
      v + a <= --s - &36 / &85 * c /\ ~linside c s u v a (&0) (--(&1))
      ==> --c <= v /\ &18 / &67 < C1092WPS_half c (--s)`,
@@ -106,14 +113,21 @@ let C1092IFSU_SUCCESSOR_BOTTOM = prove
     UNDISCH_TAC `linside c s u v a (&13 / &50) (--(&1))` THEN
     REWRITE_TAC[linside] THEN REPEAT STRIP_TAC THEN RASM_ARITH_TAC;
     ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN C1092IFSU_ANGLE_TAC `&49 / &85` THEN ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[] THEN C1092IFSU_ANGLE_TAC `&49 / &85` THEN ASM_REWRITE_TAC[]));;
 
 (* ------------------------------------------------------------------------- *)
 (* longitudinal_axes                                                         *)
 (* ------------------------------------------------------------------------- *)
 
-let C1092IFSU_C = [`cC:real`; `sC:real`; `uC:real`; `vC:real`; `a:real`];;
-let C1092IFSU_E = [`cE:real`; `sE:real`; `uE:real`; `vE:real`; `a:real`];;
+let C1092IFSU_C = par_future (fun () ->
+ [`cC:real`; `sC:real`; `uC:real`; `vC:real`; `a:real`]);;
+let C1092IFSU_E = par_future (fun () ->
+ [`cE:real`; `sE:real`; `uE:real`; `vE:real`; `a:real`]);;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C1092IFSU_SUCCESSOR_FAR = par_force C1092IFSU_SUCCESSOR_FAR
+and C1092IFSU_SUCCESSOR_BOTTOM = par_force C1092IFSU_SUCCESSOR_BOTTOM
+and C1092IFSU_C = par_force C1092IFSU_C
+and C1092IFSU_E = par_force C1092IFSU_E;;
 
 let C1092IFSU_SB_TAC sq (x, y) (nx, ny) =
   MP_TAC(SPECL (sq @ [x; y; nx; ny]) ABT_STRICT_BOUNDS) THEN
@@ -122,7 +136,8 @@ let C1092IFSU_SB_TAC sq (x, y) (nx, ny) =
     STRIP_TAC];;
 
 (* Lean: rightward / downward (local): from a separation  upper C n <= lower E n *)
-let C1092IFSU_RIGHTWARD = prove
+let C1092IFSU_RIGHTWARD = par_future (fun () ->
+ prove
  (`forall cC sC uC vC cE sE uE vE a nx ny.
      cC * cC + sC * sC = &1 /\ cE * cE + sE * sE = &1 /\ &0 < a /\ nx pow 2 + ny pow 2 = &1 /\
      linside cC sC uC vC a (--(&7 / &20)) (--(&7 / &20)) /\
@@ -131,8 +146,9 @@ let C1092IFSU_RIGHTWARD = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   C1092IFSU_SB_TAC C1092IFSU_C (`--(&7 / &20)`, `--(&7 / &20)`) (`nx:real`, `ny:real`) THEN
   C1092IFSU_SB_TAC C1092IFSU_E (`&7 / &20`, `--(&7 / &20)`) (`nx:real`, `ny:real`) THEN
-  RASM_ARITH_TAC);;
-let C1092IFSU_DOWNWARD = prove
+  RASM_ARITH_TAC));;
+let C1092IFSU_DOWNWARD = par_future (fun () ->
+ prove
  (`forall cC sC uC vC cE sE uE vE a nx ny.
      cC * cC + sC * sC = &1 /\ cE * cE + sE * sE = &1 /\ &0 < a /\ nx pow 2 + ny pow 2 = &1 /\
      linside cC sC uC vC a (&0) (--(&13 / &50)) /\
@@ -142,19 +158,28 @@ let C1092IFSU_DOWNWARD = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   C1092IFSU_SB_TAC C1092IFSU_C (`&0`, `--(&13 / &50)`) (`nx:real`, `ny:real`) THEN
   C1092IFSU_SB_TAC C1092IFSU_E (`&1 / &2`, `--(&1)`) (`nx:real`, `ny:real`) THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: reverse (WallProfile) for the pair C, E *)
-let C1092IFSU_REVERSE = prove
+let C1092IFSU_REVERSE = par_future (fun () ->
+ prove
  (`forall cC sC uC vC cE sE uE vE a nx ny.
      ABT_upper cE sE uE vE a nx ny <= ABT_lower cC sC uC vC a nx ny
      ==> ABT_upper cC sC uC vC a (--nx) (--ny) <= ABT_lower cE sE uE vE a (--nx) (--ny)`,
-  REWRITE_TAC[OCWPVG_UPPER_NEG; OCWPVG_LOWER_NEG] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[OCWPVG_UPPER_NEG; OCWPVG_LOWER_NEG] THEN REAL_ARITH_TAC));;
 
 (* use rightward / downward at a normal; the separation is an assumption, or
    (rev) its reverse at the opposite normal *)
-let C1092IFSU_CA = [`cC:real`; `sC:real`; `uC:real`; `vC:real`; `aE:real`];;
-let C1092IFSU_EA = [`cE:real`; `sE:real`; `uE:real`; `vE:real`; `aE:real`];;
+let C1092IFSU_CA = par_future (fun () ->
+ [`cC:real`; `sC:real`; `uC:real`; `vC:real`; `aE:real`]);;
+let C1092IFSU_EA = par_future (fun () ->
+ [`cE:real`; `sE:real`; `uE:real`; `vE:real`; `aE:real`]);;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C1092IFSU_RIGHTWARD = par_force C1092IFSU_RIGHTWARD
+and C1092IFSU_DOWNWARD = par_force C1092IFSU_DOWNWARD
+and C1092IFSU_REVERSE = par_force C1092IFSU_REVERSE
+and C1092IFSU_CA = par_force C1092IFSU_CA
+and C1092IFSU_EA = par_force C1092IFSU_EA;;
 
 let C1092IFSU_DIR_TAC lemma rev nx ny =
   let neg t = let t' = mk_comb(`(--):real->real`, t) in

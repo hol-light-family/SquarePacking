@@ -64,20 +64,25 @@ let C696AU_CASES_TAC =
   TRY(FIRST_ASSUM CONTR_TAC) THEN REWRITE_TAC[ARITH];;
 
 (* Lean: f_unique *)
-let C696AU_F_UNIQUE = prove
+let C696AU_F_UNIQUE = par_future (fun () ->
+ prove
  (`forall f. c696au_fdomain f /\ c696au_distinct10 f ==> c696au_fassignment f`,
   GEN_TAC THEN REWRITE_TAC[IMP_CONJ] THEN DISCH_TAC THEN DISCH_TAC THEN
   C696AU_DIST_TAC [4,1; 4,0; 5,2; 5,3; 6,1; 7,0; 7,4; 8,3; 9,2; 9,5] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> can (term_match [] `c696au_fdomain f`) (concl th))) THEN
-  REWRITE_TAC[c696au_fdomain; c696au_fassignment] THEN C696AU_CASES_TAC);;
+  REWRITE_TAC[c696au_fdomain; c696au_fassignment] THEN C696AU_CASES_TAC));;
 
 (* Lean: g_unique *)
-let C696AU_G_UNIQUE = prove
+let C696AU_G_UNIQUE = par_future (fun () ->
+ prove
  (`forall g. c696au_gdomain g /\ c696au_distinct10 g ==> c696au_gassignment g`,
   GEN_TAC THEN REWRITE_TAC[IMP_CONJ] THEN DISCH_TAC THEN DISCH_TAC THEN
   C696AU_DIST_TAC [4,1; 4,0; 5,2; 5,3; 6,1; 6,4; 7,0; 8,3; 8,5; 9,2] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> can (term_match [] `c696au_gdomain f`) (concl th))) THEN
-  REWRITE_TAC[c696au_gdomain; c696au_gassignment] THEN C696AU_CASES_TAC);;
+  REWRITE_TAC[c696au_gdomain; c696au_gassignment] THEN C696AU_CASES_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C696AU_F_UNIQUE = par_force C696AU_F_UNIQUE
+and C696AU_G_UNIQUE = par_force C696AU_G_UNIQUE;;
 
 (* Lean: unique_assignment *)
 let C696AU_UNIQUE_ASSIGNMENT = prove

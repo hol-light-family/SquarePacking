@@ -21,29 +21,41 @@ let c975d_family = new_definition
 let C975D_F = `c975d_family`;;
 
 (* Lean: count (private) *)
-let C975D_COUNT = prove
+let C975D_COUNT = par_future (fun () ->
+ prove
  (`forall k. k < 2 ==> CARD (c975d_family INTER auxex k) = 3`,
   REWRITE_TAC[ARITH_RULE `k < 2 <=> k = 0 \/ k = 1`] THEN GEN_TAC THEN
   DISCH_THEN (DISJ_CASES_THEN SUBST1_TAC) THEN
-  REWRITE_TAC[card_exempt C975D_F 0; card_exempt C975D_F 1]);;
+  REWRITE_TAC[card_exempt C975D_F 0; card_exempt C975D_F 1]));;
 
 let c975d_al th = rand (concl th);;
 
 (* Lean: southwest *)
-let C975D_SOUTHWEST = cdom_cache (ro_combined C975D_F 1) (c975d_al C997D_SOUTHWEST);;
+let C975D_SOUTHWEST = par_future (fun () ->
+ cdom_cache (ro_combined C975D_F 1) (c975d_al C997D_SOUTHWEST));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C975D_COUNT = par_force C975D_COUNT
+and C975D_SOUTHWEST = par_force C975D_SOUTHWEST;;
 
 (* Lean: leftSingletonAllowed *)
 let c975d_leftSingletonAllowed = new_definition
  `c975d_leftSingletonAllowed = [{0,10}; {0,2,10}]`;;
 
 (* Lean: leftSingleton *)
-let C975D_LEFT_SINGLETON = cdom_named (ro_combined C975D_F 3) c975d_leftSingletonAllowed;;
+let C975D_LEFT_SINGLETON = par_future (fun () ->
+ cdom_named (ro_combined C975D_F 3) c975d_leftSingletonAllowed);;
 
 (* Lean: bottom *)
-let C975D_BOTTOM = cdom_cache (ro_combined C975D_F 19) (c975d_al C997D_BOTTOM);;
+let C975D_BOTTOM = par_future (fun () ->
+ cdom_cache (ro_combined C975D_F 19) (c975d_al C997D_BOTTOM));;
 
 (* Lean: southwestCentral *)
-let C975D_SOUTHWEST_CENTRAL = cdom_cache (ro_combined C975D_F 6) (c975d_al C997D_SOUTHWEST_CENTRAL);;
+let C975D_SOUTHWEST_CENTRAL = par_future (fun () ->
+ cdom_cache (ro_combined C975D_F 6) (c975d_al C997D_SOUTHWEST_CENTRAL));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C975D_LEFT_SINGLETON = par_force C975D_LEFT_SINGLETON
+and C975D_BOTTOM = par_force C975D_BOTTOM
+and C975D_SOUTHWEST_CENTRAL = par_force C975D_SOUTHWEST_CENTRAL;;
 
 (* Lean: leftAllowed *)
 let c975d_leftAllowed = new_definition
@@ -51,19 +63,22 @@ let c975d_leftAllowed = new_definition
     {0,1,10,11}; {0,1,10,13}; {0,1,11,13}; {0,2,10}; {1,3,11}]`;;
 
 (* Lean: left *)
-let C975D_LEFT = cdom_named (ro_combined C975D_F 17) c975d_leftAllowed;;
+let C975D_LEFT = par_future (fun () ->
+ cdom_named (ro_combined C975D_F 17) c975d_leftAllowed);;
 
 (* Lean: southeast *)
-let C975D_SOUTHEAST = cdom_cache (ro_combined C975D_F 8) (c975d_al C997D_SOUTHEAST);;
+let C975D_SOUTHEAST = par_future (fun () ->
+ cdom_cache (ro_combined C975D_F 8) (c975d_al C997D_SOUTHEAST));;
 
 (* Lean: right *)
-let C975D_RIGHT = cdom_cache (ro_combined C975D_F 21) (c975d_al C997D_RIGHT);;
+let C975D_RIGHT = par_future (fun () ->
+ cdom_cache (ro_combined C975D_F 21) (c975d_al C997D_RIGHT));;
 
 (* Lean: northeast (reflectedCombined / reflected_combined / reflected_checked / first_range /
    reflected_included are the list computation inside ro_transformed) *)
-let C975D_NORTHEAST =
-  ro_transformed C975D_F 1024 (false, true, false) 13 RO_REFLECTXF RO_REFLECTXG
-    (c975d_al C997D_NORTHEAST);;
+let C975D_NORTHEAST = par_future (fun () ->
+ ro_transformed C975D_F 1024 (false, true, false) 13 RO_REFLECTXF RO_REFLECTXG
+    (c975d_al C997D_NORTHEAST));;
 
 (* Lean: C715.mergedF as a DirectSingleDomain with its query certificates *)
 let c975d_mergedF = { dht_mask = c715mq_mergedF.dmask; dht_lower = c715mq_mergedF.dlower;
@@ -71,8 +86,14 @@ let c975d_mergedF = { dht_mask = c715mq_mergedF.dmask; dht_lower = c715mq_merged
   dht_queries = c715mq_mergedF_hints };;
 
 (* Lean: rawTopG (private) *)
-let C975D_RAW_TOPG =
-  dht_transported C975D_F 34816 c975d_mergedF `c715ri_family` 0 1 (true, true, false) DHT_QUARTERFG;;
+let C975D_RAW_TOPG = par_future (fun () ->
+ dht_transported C975D_F 34816 c975d_mergedF `c715ri_family` 0 1 (true, true, false) DHT_QUARTERFG);;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C975D_LEFT = par_force C975D_LEFT
+and C975D_SOUTHEAST = par_force C975D_SOUTHEAST
+and C975D_RIGHT = par_force C975D_RIGHT
+and C975D_NORTHEAST = par_force C975D_NORTHEAST
+and C975D_RAW_TOPG = par_force C975D_RAW_TOPG;;
 
 (* Lean: topGAllowed *)
 let c975d_topGAllowed = new_definition

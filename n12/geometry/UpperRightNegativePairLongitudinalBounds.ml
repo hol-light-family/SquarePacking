@@ -23,14 +23,16 @@ let URNPLB_DISK tm a b =
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV; DISCH_TAC];;
 
 (* Lean: cosine_defect *)
-let URNPLB_COSINE_DEFECT = prove
+let URNPLB_COSINE_DEFECT = par_future (fun () ->
+ prove
  (`forall c s. c977cc_normal c s ==> &1 - c <= (&3 / &5) * s pow 2`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN C977CSB_NORMAL_TAC THEN
   NLIN_FACTS_TAC [] [`&0 <= (&1 - c) * ((&3 / &5) * c - &2 / &5)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: forward_lower *)
-let URNPLB_FORWARD_LOWER = prove
+let URNPLB_FORWARD_LOWER = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 < &1 + e * (c + s - &44 / &25 + (&61 / &100) * s pow 2 - (&13 / &20) * c * s) +
               f * (s - c + &13 / &20 - (&13 / &20) * s pow 2 - (&61 / &100) * c * s)`,
@@ -47,10 +49,11 @@ let URNPLB_FORWARD_LOWER = prove
                  &19 / &25)`;
     `&0 <= f * ((s - c + &13 / &20 - (&13 / &20) * s pow 2 - (&61 / &100) * c * s) +
                  &7 / &20)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: forward_row *)
-let URNPLB_FORWARD_ROW = prove
+let URNPLB_FORWARD_ROW = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 < &1 + e * (c - &44 / &25 + (&33 / &50) * s pow 2) + f * (s - (&33 / &50) * c * s)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C977CSB_NORMAL_TAC THEN
@@ -60,10 +63,11 @@ let URNPLB_FORWARD_ROW = prove
     `&0 <= s * (&1 - (&33 / &50) * c)`;
     `&0 <= e * ((c - &44 / &25 + (&33 / &50) * s pow 2) + &19 / &25)`;
     `&0 <= f * (s * (&1 - (&33 / &50) * c))`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: forward_upper *)
-let URNPLB_FORWARD_UPPER = prove
+let URNPLB_FORWARD_UPPER = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s /\ &0 <= e * s - f * c
      ==> &0 <= s + e * (&1 - c - (&44 / &25) * s + c * s) + f * (s pow 2 - s)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -75,7 +79,12 @@ let URNPLB_FORWARD_UPPER = prove
     `&0 <= f * s`; `&0 <= (f * s) * (s - f)`;
     `e <= &1 - f pow 2 / &2`; `&0 <= &1 - (&19 / &25) * e - f + f pow 2`;
     `&0 <= s * (&1 - (&19 / &25) * e - f + f pow 2)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let URNPLB_COSINE_DEFECT = par_force URNPLB_COSINE_DEFECT
+and URNPLB_FORWARD_LOWER = par_force URNPLB_FORWARD_LOWER
+and URNPLB_FORWARD_ROW = par_force URNPLB_FORWARD_ROW
+and URNPLB_FORWARD_UPPER = par_force URNPLB_FORWARD_UPPER;;
 
 (* Lean: forward_reverse_upper *)
 let URNPLB_FORWARD_REVERSE_UPPER = prove
@@ -161,7 +170,8 @@ let URNPLB_REVERSE_PARALLEL_TOP = prove
   NLIN_TAC ~deg2:false []);;
 
 (* Lean: reverse_row *)
-let URNPLB_REVERSE_ROW = prove
+let URNPLB_REVERSE_ROW = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 < &1 + c * (e - &63 / &50 - e pow 2 / &2) + s * f * (&1 - e / &2)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C977CSB_NORMAL_TAC THEN
@@ -169,10 +179,11 @@ let URNPLB_REVERSE_ROW = prove
    [`&0 <= (e - &7 / &10) * (&1 - e)`; `&91 / &200 <= e - e pow 2 / &2`;
     `&0 <= c * ((e - e pow 2 / &2) - &91 / &200)`;
     `&0 <= s * f`; `&0 <= (s * f) * (&1 - e / &2)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: reverse_row_top *)
-let URNPLB_REVERSE_ROW_TOP = prove
+let URNPLB_REVERSE_ROW_TOP = par_future (fun () ->
+ prove
  (`forall e f c s. c977cc_normal e f /\ c977cc_normal c s
      ==> &0 <= c - &1 + s * (&1 + c * (e - &63 / &50 - e pow 2 / &2) + s * f * (&1 - e / &2))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -188,4 +199,7 @@ let URNPLB_REVERSE_ROW_TOP = prove
     `&0 <= s * ((&1 + c * (e - &63 / &50 - e pow 2 / &2) + s * f * (&1 - e / &2)) -
                 (&1 - (&161 / &200) * c))`;
     `&0 <= s * (&1 - (&161 / &200) * c - (&59 / &100) * s)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let URNPLB_REVERSE_ROW = par_force URNPLB_REVERSE_ROW
+and URNPLB_REVERSE_ROW_TOP = par_force URNPLB_REVERSE_ROW_TOP;;

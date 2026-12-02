@@ -28,9 +28,9 @@ let CWMNL_clear_poly dens k t =
     | Comb(f,x) -> mk_comb(repl f, repl x)
     | _ -> tm in
   let t2 = repl (mk_binop mul k t) in
-  nlin_atoms := [];
+  nlin_atoms () := [];
   let p = poly_of_term t2 in
-  let atoms = !nlin_atoms in
+  let atoms = !(nlin_atoms ()) in
   let index_of tm =
     let rec go i l = match l with [] -> -1 | h::r -> if aconv h tm then i else go (i+1) r in
     go 0 atoms in
@@ -66,17 +66,23 @@ let CWMNL_CLEAR_EQ dens k t =
   let gl = mk_imp(list_mk_conj nz, mk_eq(mk_binop `( * ):real->real->real` k t, p)) in
   REAL_FIELD gl;;
 
-let CWMNL_LE_BY_POS = prove
+let CWMNL_LE_BY_POS = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 <= k * (y - x) ==> x <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
-let CWMNL_LT_BY_POS = prove
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+let CWMNL_LT_BY_POS = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ &0 < k * (y - x) ==> x < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* positivity of a product of positive factors and powers *)
-let CWMNL_POS_TAC =
-  (REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
-   RASM_ARITH_TAC) ORELSE NLIN_TAC [];;
+let CWMNL_POS_TAC = par_future (fun () ->
+ (REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
+   RASM_ARITH_TAC) ORELSE NLIN_TAC []);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CWMNL_LE_BY_POS = par_force CWMNL_LE_BY_POS
+and CWMNL_LT_BY_POS = par_force CWMNL_LT_BY_POS
+and CWMNL_POS_TAC = par_force CWMNL_POS_TAC;;
 
 (* goal a <= b (or a < b): reduce to &0 <= P (or &0 < P), P = k * (b - a)  *)
 (* cleared; the nonzero-denominator and positivity side goals use RASM.    *)
@@ -91,12 +97,17 @@ let CWMNL_CLEAR_TAC dens k (asl,w as g) =
        DISCH_THEN SUBST1_TAC]]) g;;
 
 (* from |- a <= b (or a < b) and |- &0 < k: |- &0 <= P, P = k * (b - a) cleared *)
-let CWMNL_SCALE_LE = prove
+let CWMNL_SCALE_LE = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ x <= y ==> &0 <= k * (y - x)`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC);;
-let CWMNL_SCALE_LT = prove
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC));;
+let CWMNL_SCALE_LT = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ x < y ==> &0 < k * (y - x)`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC);;
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMNL_SCALE_LE = par_force CWMNL_SCALE_LE
+and CWMNL_SCALE_LT = par_force CWMNL_SCALE_LT;;
 
 let CWMNL_CLEAR_ASSUME_TAC dens k th (asl,w as g) =
   let c = concl th in
@@ -290,7 +301,8 @@ let CWMNL_WALL_AXIS_OF_MARGIN = prove
   NLIN_TAC ~deg2:false []);;
 
 (* Lean: left_axis *)
-let CWMNL_LEFT_AXIS = prove
+let CWMNL_LEFT_AXIS = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL cW sW uW vW aW r t.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cW * cW + sW * sW = &1 /\ &0 < aW /\
@@ -325,10 +337,11 @@ let CWMNL_LEFT_AXIS = prove
                  (cO + cW - &2 - cW pow 2) * cL * r +
                  ((&43 / &500) + t * (&1 - cW)) * r pow 2` THEN
            REWRITE_TAC[CWMNB_X_DEF] THEN REAL_ARITH_TAC];
-    REWRITE_TAC[]]);;
+    REWRITE_TAC[]]));;
 
 (* Lean: wall_axis *)
-let CWMNL_WALL_AXIS = prove
+let CWMNL_WALL_AXIS = par_future (fun () ->
+ prove
  (`forall cO sO uO vO aO cL sL uL vL aL cW sW (uW:real) vW aW r t.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cW * cW + sW * sW = &1 /\ &0 < aW /\
@@ -362,4 +375,7 @@ let CWMNL_WALL_AXIS = prove
            UNDISCH_TAC `&0 <= &1 - cL + cL * cwmnb_x cO sO +
               r * (cO - &3 + (&1 - (&457 / &500) * t) / cW + cL + r * t / cW)` THEN
            REWRITE_TAC[CWMNB_X_DEF] THEN REAL_ARITH_TAC];
-    REWRITE_TAC[]]);;
+    REWRITE_TAC[]]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CWMNL_LEFT_AXIS = par_force CWMNL_LEFT_AXIS
+and CWMNL_WALL_AXIS = par_force CWMNL_WALL_AXIS;;

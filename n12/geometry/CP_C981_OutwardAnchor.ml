@@ -60,7 +60,8 @@ let C981OA_CROSSING = prove
   ASM_REAL_ARITH_TAC);;
 
 (* Lean: positive_impossible (private) / nonnegative_impossible *)
-let C981OA_NONNEGATIVE_IMPOSSIBLE = prove
+let C981OA_NONNEGATIVE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
      linside c s u v a (&47 / &20) (&33 / &20) /\
@@ -120,10 +121,11 @@ let C981OA_NONNEGATIVE_IMPOSSIBLE = prove
   [NLIN_TAC [SQ_NONNEG `c - s:real`]; ALL_TAC] THEN
   C981OA_PROD `&0 <= (&99 / &70 - (c + s)) * ((c + s) - &1)` THEN
   C981OA_PROD `&0 < (a - &1) * (c + s)` THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: nonpositive_impossible (private) *)
-let C981OA_NONPOSITIVE_IMPOSSIBLE = prove
+let C981OA_NONPOSITIVE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ &0 < c /\ s <= &0 /\ --s <= c /\
      linside c s u v a (&2) (&87 / &50) /\
@@ -140,7 +142,10 @@ let C981OA_NONPOSITIVE_IMPOSSIBLE = prove
   [UNDISCH_TAC `~linside c s u v a (&113 / &50) (&2)` THEN
    REWRITE_TAC[linside] THEN RASM_ARITH_TAC; ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o SPEC `&113 / &50` o check (is_forall o concl)) THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC);;
+  CONV_TAC REAL_RAT_REDUCE_CONV THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981OA_NONNEGATIVE_IMPOSSIBLE = par_force C981OA_NONNEGATIVE_IMPOSSIBLE
+and C981OA_NONPOSITIVE_IMPOSSIBLE = par_force C981OA_NONPOSITIVE_IMPOSSIBLE;;
 
 (* Lean: impossible *)
 let C981OA_IMPOSSIBLE = prove

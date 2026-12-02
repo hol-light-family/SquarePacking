@@ -95,24 +95,26 @@ let C849NPM_CERTIFICATE2_DEF = new_definition
     * (&12 * y) pow 6) * (&12 * x) pow 4`;;
 
 (* Positivity of a sum of products of powers of nonnegative linear factors. *)
-let C849NPM_POS_TAC =
-  REPEAT(FIRST [MATCH_ACCEPT_TAC REAL_POS;
+let C849NPM_POS_TAC = par_future (fun () ->
+ REPEAT(FIRST [MATCH_ACCEPT_TAC REAL_POS;
                 MATCH_MP_TAC REAL_LE_ADD THEN CONJ_TAC;
                 MATCH_MP_TAC REAL_LE_MUL THEN CONJ_TAC;
                 MATCH_MP_TAC REAL_POW_LE]) THEN
-  ASM_REAL_ARITH_TAC;;
+  ASM_REAL_ARITH_TAC);;
 
-let C849NPM_SIGN = prove
+let C849NPM_SIGN = par_future (fun () ->
+ prove
  (`forall m P. &0 < P /\ &0 <= --m * P ==> m <= &0`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT GEN_TAC THEN STRIP_TAC THEN NLIN_TAC []));;
 
-let C849NPM_DEN_TAC =
-  REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
+let C849NPM_DEN_TAC = par_future (fun () ->
+ REPEAT(MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC) THEN TRY(MATCH_MP_TAC REAL_POW_LT) THEN
   (REAL_ARITH_TAC ORELSE
-   (MATCH_MP_TAC(REAL_ARITH `forall z. &0 <= z ==> &0 < &1 + z`) THEN REWRITE_TAC[REAL_LE_POW_2]));;
+   (MATCH_MP_TAC(REAL_ARITH `forall z. &0 <= z ==> &0 < &1 + z`) THEN REWRITE_TAC[REAL_LE_POW_2])));;
 
 (* Lean: half_angle (private) *)
-let C849NPM_HALF_ANGLE = prove
+let C849NPM_HALF_ANGLE = par_future (fun () ->
+ prove
  (`forall p q. &0 < p /\ &0 <= q /\ p pow 2 + q pow 2 = &1 /\ q <= p
          ==> &0 <= q / (&1 + p) /\ q / (&1 + p) <= &5 / &12 /\
              p * (&1 + (q / (&1 + p)) pow 2) = &1 - (q / (&1 + p)) pow 2 /\
@@ -126,10 +128,16 @@ let C849NPM_HALF_ANGLE = prove
     UNDISCH_TAC `p pow 2 + q pow 2 = &1` THEN UNDISCH_TAC `&0 < &1 + p` THEN
     CONV_TAC REAL_FIELD;
     UNDISCH_TAC `p pow 2 + q pow 2 = &1` THEN UNDISCH_TAC `&0 < &1 + p` THEN
-    CONV_TAC REAL_FIELD]);;
+    CONV_TAC REAL_FIELD]));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C849NPM_POS_TAC = par_force C849NPM_POS_TAC
+and C849NPM_SIGN = par_force C849NPM_SIGN
+and C849NPM_DEN_TAC = par_force C849NPM_DEN_TAC
+and C849NPM_HALF_ANGLE = par_force C849NPM_HALF_ANGLE;;
 
 (* Lean: check0 (private) *)
-let C849NPM_CHECK0 = prove
+let C849NPM_CHECK0 = par_future (fun () ->
+ prove
  (`forall c t C S x y. &0 <= x /\ x <= &3 / &10 /\ &0 <= y /\ y <= &5 / &12 /\
      c * (&1 + x pow 2) = &1 - x pow 2 /\ t * (&1 + x pow 2) = &2 * x /\
      C * (&1 + y pow 2) = &1 - y pow 2 /\ S * (&1 + y pow 2) = &2 * y
@@ -147,10 +155,11 @@ let C849NPM_CHECK0 = prove
   MATCH_MP_TAC C849NPM_SIGN THEN
   EXISTS_TAC `(&1 + x pow 2) pow 2 * (&1 + y pow 2) pow 2 * &52488000000000` THEN
   CONJ_TAC THENL [C849NPM_DEN_TAC; ALL_TAC] THEN
-  ASM_REWRITE_TAC[C849NPM_CERTIFICATE0_DEF] THEN C849NPM_POS_TAC);;
+  ASM_REWRITE_TAC[C849NPM_CERTIFICATE0_DEF] THEN C849NPM_POS_TAC));;
 
 (* Lean: check1 (private) *)
-let C849NPM_CHECK1 = prove
+let C849NPM_CHECK1 = par_future (fun () ->
+ prove
  (`forall c t C S x y. &3 / &10 <= x /\ x <= &7 / &20 /\ &0 <= y /\ y <= &5 / &12 /\
      c * (&1 + x pow 2) = &1 - x pow 2 /\ t * (&1 + x pow 2) = &2 * x /\
      C * (&1 + y pow 2) = &1 - y pow 2 /\ S * (&1 + y pow 2) = &2 * y
@@ -168,10 +177,11 @@ let C849NPM_CHECK1 = prove
   MATCH_MP_TAC C849NPM_SIGN THEN
   EXISTS_TAC `(&1 + x pow 2) pow 2 * (&1 + y pow 2) pow 2 * &103680000000000` THEN
   CONJ_TAC THENL [C849NPM_DEN_TAC; ALL_TAC] THEN
-  ASM_REWRITE_TAC[C849NPM_CERTIFICATE1_DEF] THEN C849NPM_POS_TAC);;
+  ASM_REWRITE_TAC[C849NPM_CERTIFICATE1_DEF] THEN C849NPM_POS_TAC));;
 
 (* Lean: check2 (private) *)
-let C849NPM_CHECK2 = prove
+let C849NPM_CHECK2 = par_future (fun () ->
+ prove
  (`forall c t C S x y. &0 <= x /\ x <= &5 / &12 /\ &0 <= y /\ y <= &5 / &12 /\
      c * (&1 + x pow 2) = &1 - x pow 2 /\ t * (&1 + x pow 2) = &2 * x /\
      C * (&1 + y pow 2) = &1 - y pow 2 /\ S * (&1 + y pow 2) = &2 * y
@@ -189,10 +199,15 @@ let C849NPM_CHECK2 = prove
   MATCH_MP_TAC C849NPM_SIGN THEN
   EXISTS_TAC `(&1 + x pow 2) pow 2 * (&1 + y pow 2) pow 2 * &10497600000000000` THEN
   CONJ_TAC THENL [C849NPM_DEN_TAC; ALL_TAC] THEN
-  ASM_REWRITE_TAC[C849NPM_CERTIFICATE2_DEF] THEN C849NPM_POS_TAC);;
+  ASM_REWRITE_TAC[C849NPM_CERTIFICATE2_DEF] THEN C849NPM_POS_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C849NPM_CHECK0 = par_force C849NPM_CHECK0
+and C849NPM_CHECK1 = par_force C849NPM_CHECK1
+and C849NPM_CHECK2 = par_force C849NPM_CHECK2;;
 
 (* Lean: upperU *)
-let C849NPM_UPPERU = prove
+let C849NPM_UPPERU = par_future (fun () ->
+ prove
  (`forall c t C S. &0 < c /\ &0 <= t /\ c pow 2 + t pow 2 = &1 /\ t <= c /\
              &0 < C /\ &0 <= S /\ C pow 2 + S pow 2 = &1 /\ S <= C /\ &50 / &63 <= c
              ==> c849npm_margin0 c t C S <= &0 \/ c849npm_margin1 c t C S <= &0`,
@@ -209,10 +224,11 @@ let C849NPM_UPPERU = prove
     MAP_EVERY EXISTS_TAC [`x:real`; `y:real`] THEN ASM_REWRITE_TAC[];
     DISJ2_TAC THEN MATCH_MP_TAC C849NPM_CHECK1 THEN
     MAP_EVERY EXISTS_TAC [`x:real`; `y:real`] THEN ASM_REWRITE_TAC[] THEN
-    ASM_REAL_ARITH_TAC]);;
+    ASM_REAL_ARITH_TAC]));;
 
 (* Lean: upperV *)
-let C849NPM_UPPERV = prove
+let C849NPM_UPPERV = par_future (fun () ->
+ prove
  (`forall c t C S. &0 < c /\ &0 <= t /\ c pow 2 + t pow 2 = &1 /\ t <= c /\
              &0 < C /\ &0 <= S /\ C pow 2 + S pow 2 = &1 /\ S <= C
              ==> c849npm_margin2 c t C S <= &0`,
@@ -222,4 +238,7 @@ let C849NPM_UPPERV = prove
   MP_TAC(SPECL [`C:real`; `S:real`] C849NPM_HALF_ANGLE) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; STRIP_TAC] THEN
   MATCH_MP_TAC C849NPM_CHECK2 THEN
-  MAP_EVERY EXISTS_TAC [`t / (&1 + c)`; `S / (&1 + C)`] THEN ASM_REWRITE_TAC[]);;
+  MAP_EVERY EXISTS_TAC [`t / (&1 + c)`; `S / (&1 + C)`] THEN ASM_REWRITE_TAC[]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C849NPM_UPPERU = par_force C849NPM_UPPERU
+and C849NPM_UPPERV = par_force C849NPM_UPPERV;;

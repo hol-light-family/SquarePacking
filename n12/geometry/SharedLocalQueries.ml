@@ -21,31 +21,31 @@ let SLQ_HIST = Hashtbl.create 3000;;
 let slq_hist_idx n = 1000000 + n;;
 
 let slq_data n =
-  try Hashtbl.find SLQ_HIST n with Not_found ->
+  try locked_find SLQ_HIST n with Not_found ->
   try find (fun (i,_,_,_,_,_) -> i = n) LOCAL_QUERIES
   with Failure _ -> failwith (Printf.sprintf "slq: no local query %d" n);;
 
 let SLQ_TBL = Hashtbl.create 200;;
 (* Lean: select / certified_query% *)
 let slq_select n =
-  try Hashtbl.find SLQ_TBL n with Not_found ->
+  try locked_find SLQ_TBL n with Not_found ->
   let (_, m, k, ow, _, _) as q = slq_data n in
   let th = query_theorem q in
-  if not (Hashtbl.mem LQ_TABLE (m, k, ow)) then Hashtbl.add LQ_TABLE (m, k, ow) th;
-  let r = (m, k, ow, th) in Hashtbl.add SLQ_TBL n r; r;;
+  if not (locked_mem LQ_TABLE (m, k, ow)) then locked_add LQ_TABLE (m, k, ow) th;
+  let r = (m, k, ow, th) in locked_add SLQ_TBL n r; r;;
 
 (* Lean: checked_local_query (a new query given by its points) *)
 let slq_new (m, k, ow, uin, uout) =
   let ow = List.sort compare ow in
   let th = query_theorem (-1, m, k, ow, uin, uout) in
-  Hashtbl.replace LQ_TABLE (m, k, ow) th; th;;
+  locked_replace LQ_TABLE (m, k, ow) th; th;;
 
 (* a historical checked_local_query queryN (registered at index slq_hist_idx n) *)
 let slq_hist n (m, k, ow, uin, uout) =
   let th = slq_new (m, k, ow, uin, uout) in
   let i = slq_hist_idx n in
-  Hashtbl.replace SLQ_HIST i (i, m, k, List.sort compare ow, uin, uout);
-  Hashtbl.replace SLQ_TBL i (m, k, List.sort compare ow, th); th;;
+  locked_replace SLQ_HIST i (i, m, k, List.sort compare ow, uin, uout);
+  locked_replace SLQ_TBL i (m, k, List.sort compare ow, th); th;;
 
 (* Lean: remove *)
 let slq_remove th n =

@@ -20,10 +20,15 @@ let C868AO_ADDITIONAL_POINT =
 
 (* Lean: additional_inside
    |- !c1 c2 a b l. NPACK .. /\ IMAGE .. = c868_family ==> linside (owner m) x_j y_j *)
-let C868AO_ADDITIONAL_INSIDE = Array.map c868_point_of_mem C868AO_ADDITIONAL_POINT;;
+let C868AO_ADDITIONAL_INSIDE = par_future (fun () ->
+ Array.map c868_point_of_mem C868AO_ADDITIONAL_POINT);;
 
 (* Lean: withoutSoutheastG_checked (private): 16 or 18 belongs to owner 512 *)
-let C868AO_SOUTHEAST_G_MEM = fa_cover C868OW_F C868OW_DOMAINS 512 [16; 18];;
+let C868AO_SOUTHEAST_G_MEM = par_future (fun () ->
+ fa_cover C868OW_F C868OW_DOMAINS 512 [16; 18]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C868AO_ADDITIONAL_INSIDE = par_force C868AO_ADDITIONAL_INSIDE
+and C868AO_SOUTHEAST_G_MEM = par_force C868AO_SOUTHEAST_G_MEM;;
 
 (* Lean: southeast_g_cover *)
 let C868AO_SOUTHEAST_G_COVER = prove

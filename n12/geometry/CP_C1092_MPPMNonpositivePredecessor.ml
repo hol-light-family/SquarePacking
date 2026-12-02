@@ -60,11 +60,13 @@ let c1092nppt_positiveRegimes = new_definition
      (v + a <= (&543 / &500) * s /\ --(&13 / &50) * c < u + a /\
       &49 / &50 < c /\ s < &9 / &50))`;;
 
-let C1092NPPT_SQS = [`cC:real`; `sC:real`; `uC:real`; `vC:real`; `aC:real`;
-                     `cE:real`; `sE:real`; `uE:real`; `vE:real`; `aC:real`];;
+let C1092NPPT_SQS = par_future (fun () ->
+ [`cC:real`; `sC:real`; `uC:real`; `vC:real`; `aC:real`;
+                     `cE:real`; `sE:real`; `uE:real`; `vE:real`; `aC:real`]);;
 
 (* the local `cone` of positive_axes *)
-let C1092NPPT_CONE = prove
+let C1092NPPT_CONE = par_future (fun () ->
+ prove
  (`forall cC sC uC vC aC cE sE uE vE aE nx ny.
      cC * cC + sC * sC = &1 /\ &0 < aC /\ cE * cE + sE * sE = &1 /\ &0 < aE /\
      linside cC sC uC vC aC (--(&7 / &20)) (--(&7 / &20)) /\
@@ -77,7 +79,10 @@ let C1092NPPT_CONE = prove
                 `--(&7 / &20)`; `--(&7 / &20)`; `nx:real`; `ny:real`] ABT_STRICT_BOUNDS) THEN
   MP_TAC(SPECL [`cE:real`; `sE:real`; `uE:real`; `vE:real`; `aE:real`;
                 `&7 / &20`; `--(&7 / &20)`; `nx:real`; `ny:real`] ABT_STRICT_BOUNDS) THEN
-  ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN C1092NPPT_LP_TAC);;
+  ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN C1092NPPT_LP_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092NPPT_SQS = par_force C1092NPPT_SQS
+and C1092NPPT_CONE = par_force C1092NPPT_CONE;;
 
 let C1092NPPT_CONE_REV = prove
  (`forall cC sC uC vC aC cE sE uE vE aE nx ny.
@@ -144,7 +149,8 @@ let C1092NPPT_POSITIVE_AXES = prove
          ANTS_TAC THENL [RASM_ARITH_TAC; STRIP_TAC] THEN RASM_ARITH_TAC]);;
 
 (* Lean: positive_point *)
-let C1092NPPT_POSITIVE_POINT = prove
+let C1092NPPT_POSITIVE_POINT = par_future (fun () ->
+ prove
  (`forall cC sC uC vC aC cE sE uE vE aE.
      cC * cC + sC * sC = &1 /\ &0 < aC /\ cE * cE + sE * sE = &1 /\ &0 < aE /\
      &1 < aC /\ aC = aE /\ c1092onh_frame cC sC /\ c1092onh_frame cE (--sE) /\
@@ -223,10 +229,11 @@ let C1092NPPT_POSITIVE_POINT = prove
     C1092NPPT_PROD `&0 <= (cC * --sE + sC * cE) * ((&543 / &500) * sC - (vC + aC))` THEN
     C1092NPPT_PROD `&0 <= (cC * cE - sC * --sE) * ((uC + aC) - --(&13 / &50) * cC)` THEN
     C1092NPPT_USE C1092NPP_THIRD_TARGET [`cC:real`; `sC:real`; `cE:real`; `--sE:real`] THEN
-    C1092NPPT_LP_TAC]]);;
+    C1092NPPT_LP_TAC]]));;
 
 (* Lean: positive_forward_regimes *)
-let C1092NPPT_POSITIVE_FORWARD_REGIMES = prove
+let C1092NPPT_POSITIVE_FORWARD_REGIMES = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c1092onh_frame c s /\
                linside c s u v a (--(&7 / &20)) (--(&7 / &20)) /\
                linside c s u v a (--(&1)) (--(&13 / &50)) /\
@@ -270,10 +277,11 @@ let C1092NPPT_POSITIVE_FORWARD_REGIMES = prove
    REWRITE_TAC[GSYM REAL_NOT_LE] THEN DISCH_TAC THEN
    C1092NPPT_PROD `&0 < (&9 / &50 - s) * (&9 / &50 + s)` THEN
    C1092NPPT_PROD `&0 <= (&49 / &50 - c) * (&49 / &50 + c)` THEN
-   C1092NPPT_LP_TAC]);;
+   C1092NPPT_LP_TAC]));;
 
 (* Lean: negative_missing_caps *)
-let C1092NPPT_NEGATIVE_MISSING_CAPS = prove
+let C1092NPPT_NEGATIVE_MISSING_CAPS = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c1092onh_frame c (--s) /\
                linside c s u v a (--(&7 / &20)) (--(&7 / &20)) /\
                linside c s u v a (--(&1)) (--(&13 / &50)) /\
@@ -300,7 +308,11 @@ let C1092NPPT_NEGATIVE_MISSING_CAPS = prove
    [REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
     C1092NPPT_MISS_TAC `~linside c s u v a (--(&13 / &50)) (&0)`; ALL_TAC] THEN
    C1092NPPT_LP_TAC; ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN C1092NPPT_LP_TAC);;
+  ASM_REWRITE_TAC[] THEN C1092NPPT_LP_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092NPPT_POSITIVE_POINT = par_force C1092NPPT_POSITIVE_POINT
+and C1092NPPT_POSITIVE_FORWARD_REGIMES = par_force C1092NPPT_POSITIVE_FORWARD_REGIMES
+and C1092NPPT_NEGATIVE_MISSING_CAPS = par_force C1092NPPT_NEGATIVE_MISSING_CAPS;;
 
 (* Lean: Inputs (structure) *)
 let c1092nppt_inputs = new_definition

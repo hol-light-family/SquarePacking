@@ -42,12 +42,12 @@ let dht_sorted s = List.sort compare (setify s);;
 
 (* re-prove (m, k, owned) from the first hint that the kernel accepts *)
 let dht_prove_query (m, k, owned) hints =
-  if Hashtbl.mem LQ_TABLE (m, k, owned) then () else
+  if locked_mem LQ_TABLE (m, k, owned) then () else
   let rec go l = match l with
       [] -> failwith (Printf.sprintf "dht: no checkable query for (%d, %d, {%s})" m k
                         (String.concat "," (map string_of_int owned)))
     | (uin, uout) :: r ->
-        (try Hashtbl.add LQ_TABLE (m, k, owned) (query_theorem (-1, m, k, owned, uin, uout))
+        (try locked_add LQ_TABLE (m, k, owned) (query_theorem (-1, m, k, owned, uin, uout))
          with Failure _ -> go r) in
   go hints;;
 

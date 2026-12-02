@@ -12,12 +12,12 @@ needs "n12/geometry/gen_bridge.ml";;
 
 (* register (m, k, owned) |-> query with the given points *)
 let add_query (m, k, owned, uin, uout) =
-  if not (Hashtbl.mem LQ_TABLE (m, k, owned)) then
-    Hashtbl.add LQ_TABLE (m, k, owned) (query_theorem (-1, m, k, owned, uin, uout));;
+  if not (locked_mem LQ_TABLE (m, k, owned)) then
+    locked_add LQ_TABLE (m, k, owned) (query_theorem (-1, m, k, owned, uin, uout));;
 
 let perm_of l j = el j l;;
 
-let transformed_spec newid srcid tmask kt trf perm =
+let transformed_spec newid srcid tmask kt trf perm = par_critical (fun () ->
   let (_, sm, ks, lo, hi, allowed) = find (fun (i,_,_,_,_,_) -> i = srcid) SINGLE_SPECS in
   let pa = map (fun s -> List.sort compare (map (perm_of perm) s)) allowed in
   let qs = filter (fun (_, m, k, _, _, _) -> m = sm && k = ks) LOCAL_QUERIES in
@@ -26,10 +26,10 @@ let transformed_spec newid srcid tmask kt trf perm =
                       (rat_of_term x1, rat_of_term y1) in
       (tmask, kt, List.sort compare (map (perm_of perm) ow), map tp uin, map tp uout)) qs in
   List.iter add_query tq;
-  EXTRA_SINGLE := (newid, tmask, kt, lo, hi, pa) :: !EXTRA_SINGLE;;
+  EXTRA_SINGLE := (newid, tmask, kt, lo, hi, pa) :: !EXTRA_SINGLE);;
 
-let broad_spec newid m k =
-  EXTRA_SINGLE := (newid, m, k, 1, 1, map (fun j -> [j]) (0--9)) :: !EXTRA_SINGLE;;
+let broad_spec newid m k = par_critical (fun () ->
+  EXTRA_SINGLE := (newid, m, k, 1, 1, map (fun j -> [j]) (0--9)) :: !EXTRA_SINGLE);;
 
 let REFLECTXF = [8;9;6;7;4;5;2;3;0;1] and TURNFG = [4;7;1;9;3;6;0;8;2;5];;
 
@@ -55,5 +55,5 @@ let () =
 
 (* the specs themselves *)
 let () = List.iter (fun (i, m, k, lo, hi, al) ->
-    if not (Hashtbl.mem SPEC_TBL i) then Hashtbl.replace SPEC_TBL i (spec_theorem m k lo hi al))
+    if not (locked_mem SPEC_TBL i) then locked_replace SPEC_TBL i (spec_theorem m k lo hi al))
   !EXTRA_SINGLE;;

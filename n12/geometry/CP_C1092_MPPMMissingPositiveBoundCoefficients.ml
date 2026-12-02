@@ -39,21 +39,26 @@ let C1092MPBC_PROD tm = SUBGOAL_THEN tm ASSUME_TAC THENL
   [REPEAT((MATCH_MP_TAC REAL_LE_MUL ORELSE MATCH_MP_TAC REAL_LT_MUL) THEN CONJ_TAC) THEN
    (C1092MPBC_LIN ORELSE NLIN_TAC []); ALL_TAC];;
 
-let C1092MPBC_POS_OF_MUL = prove
+let C1092MPBC_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k x. &0 < k /\ &0 < k * x ==> &0 < x`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM REAL_NOT_LE] THEN DISCH_TAC THEN
-  MP_TAC(SPECL [`k:real`; `--x`] REAL_LE_MUL) THEN ASM_REAL_ARITH_TAC);;
+  MP_TAC(SPECL [`k:real`; `--x`] REAL_LE_MUL) THEN ASM_REAL_ARITH_TAC));;
 
 (* the central bounds, the unit relation and c, s > 0 as assumptions *)
-let C1092MPBC_BOUNDS_TAC =
-  FIRST_ASSUM(fun th -> if can (term_match [] `c1092mpbp_data c s u v a`) (concl th) then
+let C1092MPBC_BOUNDS_TAC = par_future (fun () ->
+ FIRST_ASSUM(fun th -> if can (term_match [] `c1092mpbp_data c s u v a`) (concl th) then
     MP_TAC(MATCH_MP C1092MPBP_CENTRAL_BOUNDS
       (CONJ (ASSUME `c * c + s * s = &1`) (CONJ (ASSUME `&1 < a`) th))) else NO_TAC) THEN
   STRIP_TAC THEN
-  SUBGOAL_THEN `&0 < c /\ &0 < s` STRIP_ASSUME_TAC THENL [C1092MPBC_LIN; ALL_TAC];;
+  SUBGOAL_THEN `&0 < c /\ &0 < s` STRIP_ASSUME_TAC THENL [C1092MPBC_LIN; ALL_TAC]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MPBC_POS_OF_MUL = par_force C1092MPBC_POS_OF_MUL
+and C1092MPBC_BOUNDS_TAC = par_force C1092MPBC_BOUNDS_TAC;;
 
 (* Lean: half_specs *)
-let C1092MPBC_HALF_SPECS = prove
+let C1092MPBC_HALF_SPECS = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &1 < a /\ c1092mpbp_data c s u v a
      ==> &0 < C1092WPS_half c s /\ C1092WPS_half c s < &1 / &2 /\
          C1092WPS_half c s <= c1092mpba_diagonal /\
@@ -83,10 +88,11 @@ let C1092MPBC_HALF_SPECS = prove
     REWRITE_TAC[c1092sps_sinH] THEN
     MP_TAC(SPEC `q:real` REAL_LE_POW_2) THEN DISCH_TAC THEN
     ASM_SIMP_TAC[REAL_EQ_RDIV_EQ; REAL_ARITH `&0 <= x ==> &0 < &1 + x`] THEN
-    ASM_REAL_ARITH_TAC]);;
+    ASM_REAL_ARITH_TAC]));;
 
 (* Lean: bottom_coefficients *)
-let C1092MPBC_BOTTOM_COEFFICIENTS = prove
+let C1092MPBC_BOTTOM_COEFFICIENTS = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &1 < a /\ a <= &1001 / &1000 /\ c1092mpbp_data c s u v a
      ==> &3 / &100 < c1092mpbc_bottomA a c s /\
          c1092mpbc_bottomB a c s < --(&1453 / &1250)`,
@@ -107,10 +113,11 @@ let C1092MPBC_BOTTOM_COEFFICIENTS = prove
     REWRITE_TAC[c1092mpbc_bottomB] THEN
     C1092MPBC_PROD `&0 < s * (a - &1)` THEN
     C1092MPBC_PROD `&0 <= s * (&1 - c)` THEN
-    C1092MPBC_LIN]);;
+    C1092MPBC_LIN]));;
 
 (* Lean: left_plus_coefficient *)
-let C1092MPBC_LEFT_PLUS_COEFFICIENT = prove
+let C1092MPBC_LEFT_PLUS_COEFFICIENT = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &1 < a /\ a <= &1001 / &1000 /\ c1092mpbp_data c s u v a
      ==> --(&11 / &50) < c1092mpbc_leftPlusB a c s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1092MPBC_BOUNDS_TAC THEN
@@ -124,15 +131,21 @@ let C1092MPBC_LEFT_PLUS_COEFFICIENT = prove
   C1092MPBC_PROD `&0 <= (a - &1) * (c * (c + s) / &2)` THEN
   ONCE_REWRITE_TAC[REAL_ARITH `x < y <=> &0 < y - x`] THEN
   MATCH_MP_TAC C1092MPBC_POS_OF_MUL THEN EXISTS_TAC `c:real` THEN
-  ASM_REWRITE_TAC[] THEN C1092MPBC_LIN);;
+  ASM_REWRITE_TAC[] THEN C1092MPBC_LIN));;
 
 (* Lean: left_minus_at_one (private) *)
-let C1092MPBC_LEFT_MINUS_AT_ONE = prove
+let C1092MPBC_LEFT_MINUS_AT_ONE = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &1 < a /\ c1092mpbp_data c s u v a
      ==> --(&3 / &4) < c1092mpbc_leftMinusA (&1) c s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1092MPBC_BOUNDS_TAC THEN
   REWRITE_TAC[c1092mpbc_leftMinusA; REAL_POW_2] THEN
-  NLIN_TAC [SQ_NONNEG `c - s`]);;
+  NLIN_TAC [SQ_NONNEG `c - s`]));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C1092MPBC_HALF_SPECS = par_force C1092MPBC_HALF_SPECS
+and C1092MPBC_BOTTOM_COEFFICIENTS = par_force C1092MPBC_BOTTOM_COEFFICIENTS
+and C1092MPBC_LEFT_PLUS_COEFFICIENT = par_force C1092MPBC_LEFT_PLUS_COEFFICIENT
+and C1092MPBC_LEFT_MINUS_AT_ONE = par_force C1092MPBC_LEFT_MINUS_AT_ONE;;
 
 (* Lean: left_minus_coefficients *)
 let C1092MPBC_LEFT_MINUS_COEFFICIENTS = prove

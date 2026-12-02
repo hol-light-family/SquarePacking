@@ -23,21 +23,27 @@ let C1092MPS_PROD_TAC tms =
      ALL_TAC]) tms;;
 
 (* x <= 0 from b * x <= 0 with b > 0 *)
-let C1092MPS_POS_MUL = prove
+let C1092MPS_POS_MUL = par_future (fun () ->
+ prove
  (`forall b x. &0 < b /\ b * x <= &0 ==> x <= &0`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
   SUBGOAL_THEN `&0 < b * x` MP_TAC THENL
-   [MATCH_MP_TAC REAL_LT_MUL THEN ASM_REWRITE_TAC[]; ASM_REAL_ARITH_TAC]);;
+   [MATCH_MP_TAC REAL_LT_MUL THEN ASM_REWRITE_TAC[]; ASM_REAL_ARITH_TAC]));;
 
 (* Lean: sine_bound *)
-let C1092MPS_SINE_BOUND = prove
+let C1092MPS_SINE_BOUND = par_future (fun () ->
+ prove
  (`forall b t. c977cc_normal b t ==> t <= &5 / &7`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN C1092MPS_NORMAL_TAC THEN
   C1092MPS_PROD_TAC [`&0 <= (b - t) * (b + t)`] THEN
-  NLIN_TAC [SQ_NONNEG `t - &5 / &7`]);;
+  NLIN_TAC [SQ_NONNEG `t - &5 / &7`]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MPS_POS_MUL = par_force C1092MPS_POS_MUL
+and C1092MPS_SINE_BOUND = par_force C1092MPS_SINE_BOUND;;
 
 (* Lean: negative_transverse_ge *)
-let C1092MPS_NEGATIVE_TRANSVERSE_GE = prove
+let C1092MPS_NEGATIVE_TRANSVERSE_GE = par_future (fun () ->
+ prove
  (`forall d r b t. c977cc_normal d r /\ c977cc_normal b t /\ &0 <= b * r - t * d
      ==> d * (&1 - b + t - t pow 2) + r * (--(&39 / &100) - b - t + b * t) <= &0`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1092MPS_NORMAL_TAC THEN
@@ -52,10 +58,11 @@ let C1092MPS_NEGATIVE_TRANSVERSE_GE = prove
     d * (b - &1 - (&39 / &100) * t) +
     (b * r - t * d) * (--(&39 / &100) - b - t + b * t)` SUBST1_TAC THENL
    [UNDISCH_TAC `b pow 2 + t pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: one_minus *)
-let C1092MPS_ONE_MINUS = prove
+let C1092MPS_ONE_MINUS = par_future (fun () ->
+ prove
  (`forall b t. c977cc_normal b t ==> &1 - b <= (&3 / &5) * t pow 2`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN C1092MPS_NORMAL_TAC THEN
   C1092MPS_PROD_TAC [`&0 <= t pow 2 * ((&3 / &5) * (&1 + b) - &1)`] THEN
@@ -65,10 +72,14 @@ let C1092MPS_ONE_MINUS = prove
      [MATCH_MP_TAC REAL_LT_MUL THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
     UNDISCH_TAC `&0 <= t pow 2 * ((&3 / &5) * (&1 + b) - &1)` THEN
     UNDISCH_TAC `b pow 2 + t pow 2 = &1` THEN REAL_ARITH_TAC;
-    REAL_ARITH_TAC]);;
+    REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MPS_NEGATIVE_TRANSVERSE_GE = par_force C1092MPS_NEGATIVE_TRANSVERSE_GE
+and C1092MPS_ONE_MINUS = par_force C1092MPS_ONE_MINUS;;
 
 (* Lean: negative_transverse_le *)
-let C1092MPS_NEGATIVE_TRANSVERSE_LE = prove
+let C1092MPS_NEGATIVE_TRANSVERSE_LE = par_future (fun () ->
+ prove
  (`forall d r b t. c977cc_normal d r /\ c977cc_normal b t /\ &0 < t
      ==> d * (&1 - b - (&13 / &20) * t pow 2 - (&1 / &25) * b * t) +
          r * (--(&7 / &20) - (&1 / &25) * t pow 2 + (&13 / &20) * b * t - t) < &0`,
@@ -83,10 +94,11 @@ let C1092MPS_NEGATIVE_TRANSVERSE_LE = prove
   C1092MPS_PROD_TAC
    [`&0 < d * --(&1 - b - (&13 / &20) * t pow 2 - (&1 / &25) * b * t)`;
     `&0 <= r * --(--(&7 / &20) - (&1 / &25) * t pow 2 + (&13 / &20) * b * t - t)`] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: negative_longitudinal_ge *)
-let C1092MPS_NEGATIVE_LONGITUDINAL_GE = prove
+let C1092MPS_NEGATIVE_LONGITUDINAL_GE = par_future (fun () ->
+ prove
  (`forall d r b t. c977cc_normal d r /\ c977cc_normal b t /\ &0 <= b * r - t * d
      ==> b * (&7 / &10 - d - (&7 / &20) * r pow 2 - (&3 / &20) * d * r) +
          t * (&17 / &20 - r - (&3 / &20) * r pow 2 + (&7 / &20) * d * r) <= &0`,
@@ -109,10 +121,11 @@ let C1092MPS_NEGATIVE_LONGITUDINAL_GE = prove
     (b * r - t * d) * (&17 / &20 - r - (&3 / &20) * r pow 2 + (&7 / &20) * d * r)`
    SUBST1_TAC THENL
    [UNDISCH_TAC `d pow 2 + r pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: negative_longitudinal_le *)
-let C1092MPS_NEGATIVE_LONGITUDINAL_LE = prove
+let C1092MPS_NEGATIVE_LONGITUDINAL_LE = par_future (fun () ->
+ prove
  (`forall d r b t. c977cc_normal d r /\ c977cc_normal b t
      ==> b + t - (b * d + t * r) * (&1 - (&7 / &20) * (d + r)) <= &27 / &28`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1092MPS_NORMAL_TAC THEN
@@ -123,10 +136,11 @@ let C1092MPS_NEGATIVE_LONGITUDINAL_LE = prove
    [ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   C1092MPS_PROD_TAC
    [`&0 <= (b + t) * ((d + r) * (&1 - (&7 / &20) * (d + r)) - &13 / &20)`] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: positive_longitudinal *)
-let C1092MPS_POSITIVE_LONGITUDINAL = prove
+let C1092MPS_POSITIVE_LONGITUDINAL = par_future (fun () ->
+ prove
  (`forall d r. c977cc_normal d r
      ==> &7 / &10 - d - (&7 / &20) * r pow 2 - (&3 / &20) * d * r <= &0 /\
          --(&17 / &20) + r + (&3 / &20) * r pow 2 - (&7 / &20) * d * r < &0`,
@@ -134,10 +148,11 @@ let C1092MPS_POSITIVE_LONGITUDINAL = prove
   MP_TAC(SPECL [`d:real`; `r:real`] C1092MPS_SINE_BOUND) THEN
   ASM_REWRITE_TAC[] THEN DISCH_TAC THEN C1092MPS_NORMAL_TAC THEN
   C1092MPS_PROD_TAC [`&0 <= d * r`; `&0 <= r * (d - r)`] THEN
-  CONJ_TAC THEN NLIN_TAC [SQ_NONNEG `r:real`]);;
+  CONJ_TAC THEN NLIN_TAC [SQ_NONNEG `r:real`]));;
 
 (* Lean: positive_transverse *)
-let C1092MPS_POSITIVE_TRANSVERSE = prove
+let C1092MPS_POSITIVE_TRANSVERSE = par_future (fun () ->
+ prove
  (`forall d r b t. c977cc_normal d r /\ c977cc_normal b t /\ &0 < t
      ==> --d * (b + t - &1 - (&61 / &100) * b * t) +
          r * (t - b - &39 / &100 - (&61 / &100) * t pow 2) < &0`,
@@ -153,10 +168,11 @@ let C1092MPS_POSITIVE_TRANSVERSE = prove
   C1092MPS_PROD_TAC
    [`&0 < d * (b + t - &1 - (&61 / &100) * b * t)`;
     `&0 <= r * --(t - b - &39 / &100 - (&61 / &100) * t pow 2)`] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: small_of_support *)
-let C1092MPS_SMALL_OF_SUPPORT = prove
+let C1092MPS_SMALL_OF_SUPPORT = par_future (fun () ->
+ prove
  (`forall d r b t a u v.
      c977cc_normal d r /\ c977cc_normal b t /\ &1 < a /\ &0 < u /\ &0 < v /\
      u <= (&7 / &20) * (d + r) /\
@@ -209,10 +225,11 @@ let C1092MPS_SMALL_OF_SUPPORT = prove
   C1092MPS_PROD_TAC
    [`&0 <= (&99 / &100 - d) * (&99 / &100 + d)`;
     `&0 < (&7 / &50 - r) * (&7 / &50 + r)`] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: small_negative_longitudinal *)
-let C1092MPS_SMALL_NEGATIVE_LONGITUDINAL = prove
+let C1092MPS_SMALL_NEGATIVE_LONGITUDINAL = par_future (fun () ->
+ prove
  (`forall d r b t. c977cc_normal d r /\ c977cc_normal b t /\ r < &7 / &50 /\ &99 / &100 < d
      ==> b * (&27 / &20 - d - (&7 / &20) * d * r - (&17 / &20) * r pow 2) +
          t * (&1 + r - (&17 / &20) * d * r + (&7 / &20) * r pow 2) < &1`,
@@ -243,10 +260,11 @@ let C1092MPS_SMALL_NEGATIVE_LONGITUDINAL = prove
    [ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   SPEC_TAC(`b * FF + t * GG`,`x:real`) THEN GEN_TAC THEN
   CONV_TAC REAL_RAT_REDUCE_CONV THEN DISCH_TAC THEN
-  NLIN_TAC [SQ_NONNEG `x - &1`]);;
+  NLIN_TAC [SQ_NONNEG `x - &1`]));;
 
 (* Lean: small_negative_transverse *)
-let C1092MPS_SMALL_NEGATIVE_TRANSVERSE = prove
+let C1092MPS_SMALL_NEGATIVE_TRANSVERSE = par_future (fun () ->
+ prove
  (`forall d r b t. c977cc_normal d r /\ c977cc_normal b t /\ r < &7 / &50 /\
              &99 / &100 < d /\ &0 < t
      ==> d * (&1 - b - (&13 / &20) * t pow 2 - (&1 / &25) * b * t) +
@@ -275,20 +293,22 @@ let C1092MPS_SMALL_NEGATIVE_TRANSVERSE = prove
     ASSUME_TAC THENL [NLIN_TAC [SQ_NONNEG `t - &2429 / &5380`]; ALL_TAC] THEN
   UNDISCH_TAC `&7 / &20 + (&1 / &25) * t pow 2 - (&13 / &20) * b * t + t = g` THEN
   DISCH_THEN(ASSUME_TAC o SYM) THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: small_positive_longitudinal *)
-let C1092MPS_SMALL_POSITIVE_LONGITUDINAL = prove
+let C1092MPS_SMALL_POSITIVE_LONGITUDINAL = par_future (fun () ->
+ prove
  (`forall d r. c977cc_normal d r /\ r < &7 / &50 /\ &99 / &100 < d
      ==> &7 / &10 - d - (&7 / &20) * r pow 2 + (&3 / &20) * d * r < &0 /\
          --(&17 / &20) - r + (&3 / &20) * r pow 2 + (&7 / &20) * d * r < &0`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1092MPS_NORMAL_TAC THEN
   C1092MPS_PROD_TAC [`&0 <= r * (&1 - d)`; `&0 <= (&7 / &50 - r) * (&7 / &50 + r)`;
                      `&0 <= d * r`] THEN
-  CONJ_TAC THEN NLIN_TAC [SQ_NONNEG `r:real`]);;
+  CONJ_TAC THEN NLIN_TAC [SQ_NONNEG `r:real`]));;
 
 (* Lean: small_positive_transverse *)
-let C1092MPS_SMALL_POSITIVE_TRANSVERSE = prove
+let C1092MPS_SMALL_POSITIVE_TRANSVERSE = par_future (fun () ->
+ prove
  (`forall d r b t. c977cc_normal d r /\ c977cc_normal b t /\ r < &7 / &50 /\
              &99 / &100 < d /\ &9 / &20 < t /\ b < &9 / &10
      ==> &0 < d * (b + t - &1 - (&61 / &100) * b * t) -
@@ -315,4 +335,15 @@ let C1092MPS_SMALL_POSITIVE_TRANSVERSE = prove
   C1092MPS_PROD_TAC
    [`&0 < (d - &99 / &100) * (b + t - &1 - (&61 / &100) * b * t)`;
     `&0 <= r * (&129 / &200 - (b - t - &11 / &100 + (&61 / &100) * t pow 2))`] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
+(* the 10 computations above are independent and run in parallel (par.ml) *)
+let C1092MPS_NEGATIVE_TRANSVERSE_LE = par_force C1092MPS_NEGATIVE_TRANSVERSE_LE
+and C1092MPS_NEGATIVE_LONGITUDINAL_GE = par_force C1092MPS_NEGATIVE_LONGITUDINAL_GE
+and C1092MPS_NEGATIVE_LONGITUDINAL_LE = par_force C1092MPS_NEGATIVE_LONGITUDINAL_LE
+and C1092MPS_POSITIVE_LONGITUDINAL = par_force C1092MPS_POSITIVE_LONGITUDINAL
+and C1092MPS_POSITIVE_TRANSVERSE = par_force C1092MPS_POSITIVE_TRANSVERSE
+and C1092MPS_SMALL_OF_SUPPORT = par_force C1092MPS_SMALL_OF_SUPPORT
+and C1092MPS_SMALL_NEGATIVE_LONGITUDINAL = par_force C1092MPS_SMALL_NEGATIVE_LONGITUDINAL
+and C1092MPS_SMALL_NEGATIVE_TRANSVERSE = par_force C1092MPS_SMALL_NEGATIVE_TRANSVERSE
+and C1092MPS_SMALL_POSITIVE_LONGITUDINAL = par_force C1092MPS_SMALL_POSITIVE_LONGITUDINAL
+and C1092MPS_SMALL_POSITIVE_TRANSVERSE = par_force C1092MPS_SMALL_POSITIVE_TRANSVERSE;;

@@ -53,39 +53,44 @@ let C977IF_FACE_TAC =
   REPEAT(POP_ASSUM MP_TAC) THEN REAL_ARITH_TAC;;
 
 (* Lean: marker_nine_ten_faces *)
-let C977IF_MARKER_NINE_TEN_FACES = prove
+let C977IF_MARKER_NINE_TEN_FACES = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &0 <= c /\ &0 <= s /\
      linside c s u v a (&47 / &20) (&33 / &20) /\
      ~linside c s u v a (&47 / &20) (&47 / &20)
      ==> c977if_tenuu c s u v a \/ c977if_tenuv c s u v a`,
-  C977IF_FACE_TAC);;
+  C977IF_FACE_TAC));;
 
 (* Lean: marker_eleven_ten_faces *)
-let C977IF_MARKER_ELEVEN_TEN_FACES = prove
+let C977IF_MARKER_ELEVEN_TEN_FACES = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &0 <= c /\ &0 <= s /\
      linside c s u v a (&33 / &20) (&47 / &20) /\
      ~linside c s u v a (&47 / &20) (&47 / &20)
      ==> c977if_tenuu c s u v a \/ c977if_tenlv c s u v a`,
-  C977IF_FACE_TAC);;
+  C977IF_FACE_TAC));;
 
 (* Lean: marker_eight_ten_faces_ge *)
-let C977IF_MARKER_EIGHT_TEN_FACES_GE = prove
+let C977IF_MARKER_EIGHT_TEN_FACES_GE = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &0 <= c /\ &0 <= s /\ s <= c /\
      linside c s u v a (&33 / &20) (&33 / &20) /\
      ~linside c s u v a (&47 / &20) (&47 / &20)
      ==> c977if_tenuu c s u v a \/ c977if_tenuv c s u v a`,
-  C977IF_FACE_TAC);;
+  C977IF_FACE_TAC));;
 
 (* Lean: marker_eight_ten_faces_le *)
-let C977IF_MARKER_EIGHT_TEN_FACES_LE = prove
+let C977IF_MARKER_EIGHT_TEN_FACES_LE = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &0 <= c /\ &0 <= s /\ c <= s /\
      linside c s u v a (&33 / &20) (&33 / &20) /\
      ~linside c s u v a (&47 / &20) (&47 / &20)
      ==> c977if_tenuu c s u v a \/ c977if_tenlv c s u v a`,
-  C977IF_FACE_TAC);;
+  C977IF_FACE_TAC));;
 
 (* Lean: marker_eight_ten_faces_eq *)
-let C977IF_MARKER_EIGHT_TEN_FACES_EQ = prove
+let C977IF_MARKER_EIGHT_TEN_FACES_EQ = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &0 <= c /\ &0 <= s /\ c = s /\
      linside c s u v a (&33 / &20) (&33 / &20) /\
      ~linside c s u v a (&47 / &20) (&47 / &20)
@@ -95,10 +100,17 @@ let C977IF_MARKER_EIGHT_TEN_FACES_EQ = prove
   REWRITE_TAC[IMP_CONJ] THEN REPEAT DISCH_TAC THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `c:real = s`)) THEN
   POP_ASSUM MP_TAC THEN REWRITE_TAC[CONTRAPOS_THM; REAL_NOT_LE] THEN
-  REPEAT(POP_ASSUM MP_TAC) THEN REAL_ARITH_TAC);;
+  REPEAT(POP_ASSUM MP_TAC) THEN REAL_ARITH_TAC));;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C977IF_MARKER_NINE_TEN_FACES = par_force C977IF_MARKER_NINE_TEN_FACES
+and C977IF_MARKER_ELEVEN_TEN_FACES = par_force C977IF_MARKER_ELEVEN_TEN_FACES
+and C977IF_MARKER_EIGHT_TEN_FACES_GE = par_force C977IF_MARKER_EIGHT_TEN_FACES_GE
+and C977IF_MARKER_EIGHT_TEN_FACES_LE = par_force C977IF_MARKER_EIGHT_TEN_FACES_LE
+and C977IF_MARKER_EIGHT_TEN_FACES_EQ = par_force C977IF_MARKER_EIGHT_TEN_FACES_EQ;;
 
 (* Lean: marker_eight_ten_face_cover *)
-let C977IF_MARKER_EIGHT_TEN_FACE_COVER = prove
+let C977IF_MARKER_EIGHT_TEN_FACE_COVER = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &0 <= c /\ &0 <= s /\
      linside c s u v a (&33 / &20) (&33 / &20) /\
      ~linside c s u v a (&47 / &20) (&47 / &20)
@@ -108,10 +120,11 @@ let C977IF_MARKER_EIGHT_TEN_FACE_COVER = prove
    [DISJ1_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC C977IF_MARKER_EIGHT_TEN_FACES_GE THEN ASM_REWRITE_TAC[];
     DISJ2_TAC THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC C977IF_MARKER_EIGHT_TEN_FACES_LE THEN ASM_REWRITE_TAC[]]);;
+    MATCH_MP_TAC C977IF_MARKER_EIGHT_TEN_FACES_LE THEN ASM_REWRITE_TAC[]]));;
 
 (* the owned marker k and the missing marker 10 of the singleton square i of code m *)
-let C977IF_CODE_FACTS = prove
+let C977IF_CODE_FACTS = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l i. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc977ri_family /\
      i < 12
      ==> a i * a i + b i * b i = &1 /\ &0 < l /\
@@ -143,7 +156,10 @@ let C977IF_CODE_FACTS = prove
     FIRST_X_ASSUM(MP_TAC o SPEC `8`)] THEN
   ASM_REWRITE_TAC[MARKER_EXPLICIT; VECTOR_2; bitset_bits 512; bitset_bits 2048; bitset_bits 256;
                   IN_SET_OF_LIST; MEM] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
+  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C977IF_MARKER_EIGHT_TEN_FACE_COVER = par_force C977IF_MARKER_EIGHT_TEN_FACE_COVER
+and C977IF_CODE_FACTS = par_force C977IF_CODE_FACTS;;
 
 let C977IF_CODE_TAC face_th =
   REPEAT STRIP_TAC THEN
@@ -162,7 +178,8 @@ let C977IF_CODE_TAC face_th =
   face_th;;
 
 (* Lean: code_512_ten_faces *)
-let C977IF_CODE_512_TEN_FACES = prove
+let C977IF_CODE_512_TEN_FACES = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l i. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc977ri_family /\
      i < 12 /\ ownmask (c1 i) (c2 i) (a i) (b i) l = 512
      ==> exists c' s' u' v' a'. c' * c' + s' * s' = &1 /\ &0 < a' /\
@@ -170,10 +187,11 @@ let C977IF_CODE_512_TEN_FACES = prove
                          (--b i * c1 i + a i * c2 i - l / &2) l c' s' u' v' a' /\
            (c977if_tenuu c' s' u' v' a' \/ c977if_tenuv c' s' u' v' a')`,
   C977IF_CODE_TAC
-   (MATCH_MP_TAC C977IF_MARKER_NINE_TEN_FACES THEN ASM_REWRITE_TAC[] THEN ASM_SIMP_TAC[]));;
+   (MATCH_MP_TAC C977IF_MARKER_NINE_TEN_FACES THEN ASM_REWRITE_TAC[] THEN ASM_SIMP_TAC[])));;
 
 (* Lean: code_2048_ten_faces *)
-let C977IF_CODE_2048_TEN_FACES = prove
+let C977IF_CODE_2048_TEN_FACES = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l i. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc977ri_family /\
      i < 12 /\ ownmask (c1 i) (c2 i) (a i) (b i) l = 2048
      ==> exists c' s' u' v' a'. c' * c' + s' * s' = &1 /\ &0 < a' /\
@@ -181,10 +199,11 @@ let C977IF_CODE_2048_TEN_FACES = prove
                          (--b i * c1 i + a i * c2 i - l / &2) l c' s' u' v' a' /\
            (c977if_tenuu c' s' u' v' a' \/ c977if_tenlv c' s' u' v' a')`,
   C977IF_CODE_TAC
-   (MATCH_MP_TAC C977IF_MARKER_ELEVEN_TEN_FACES THEN ASM_REWRITE_TAC[] THEN ASM_SIMP_TAC[]));;
+   (MATCH_MP_TAC C977IF_MARKER_ELEVEN_TEN_FACES THEN ASM_REWRITE_TAC[] THEN ASM_SIMP_TAC[])));;
 
 (* Lean: code_256_ten_faces *)
-let C977IF_CODE_256_TEN_FACES = prove
+let C977IF_CODE_256_TEN_FACES = par_future (fun () ->
+ prove
  (`forall c1 c2 a b l i. NPACK c1 c2 a b l /\ IMAGE binarysum (FFP c1 c2 a b l) = ccc977ri_family /\
      i < 12 /\ ownmask (c1 i) (c2 i) (a i) (b i) l = 256
      ==> exists c' s' u' v' a'. c' * c' + s' * s' = &1 /\ &0 < a' /\
@@ -197,4 +216,8 @@ let C977IF_CODE_256_TEN_FACES = prove
    (CONJ_TAC THENL
      [MATCH_MP_TAC C977IF_MARKER_EIGHT_TEN_FACE_COVER THEN ASM_REWRITE_TAC[] THEN ASM_SIMP_TAC[];
       DISCH_TAC THEN MATCH_MP_TAC C977IF_MARKER_EIGHT_TEN_FACES_EQ THEN
-      ASM_REWRITE_TAC[] THEN ASM_SIMP_TAC[]]));;
+      ASM_REWRITE_TAC[] THEN ASM_SIMP_TAC[]])));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C977IF_CODE_512_TEN_FACES = par_force C977IF_CODE_512_TEN_FACES
+and C977IF_CODE_2048_TEN_FACES = par_force C977IF_CODE_2048_TEN_FACES
+and C977IF_CODE_256_TEN_FACES = par_force C977IF_CODE_256_TEN_FACES;;

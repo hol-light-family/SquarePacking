@@ -39,21 +39,25 @@ let C983NRO_RING tm = SUBGOAL_THEN tm ASSUME_TAC THENL
   [REPEAT(FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq(concl th) &&
      type_of(lhs(concl th)) = `:real`))) THEN CONV_TAC REAL_RING; ALL_TAC];;
 
-let C983NRO_POS_CANCEL = prove
+let C983NRO_POS_CANCEL = par_future (fun () ->
+ prove
  (`forall c g. &0 < c /\ &0 < c * g ==> &0 < g`,
-  MESON_TAC[REAL_LT_MUL_EQ]);;
+  MESON_TAC[REAL_LT_MUL_EQ]));;
 
-let C983NRO_NN_CANCEL = prove
+let C983NRO_NN_CANCEL = par_future (fun () ->
+ prove
  (`forall c g. &0 < c /\ &0 <= c * g ==> &0 <= g`,
-  MESON_TAC[REAL_LE_MUL_EQ]);;
+  MESON_TAC[REAL_LE_MUL_EQ]));;
 
-let C983NRO_UNIT_LE = prove
+let C983NRO_UNIT_LE = par_future (fun () ->
+ prove
  (`forall x y. x pow 2 + y pow 2 = &1 ==> x <= &1`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  NLIN_TAC ~deg2:false [SQ_NONNEG `x - &1`; SQ_NONNEG `y:real`]);;
+  NLIN_TAC ~deg2:false [SQ_NONNEG `x - &1`; SQ_NONNEG `y:real`]));;
 
 (* Lean: unit_sum (private) *)
-let C983NRO_UNIT_SUM = prove
+let C983NRO_UNIT_SUM = par_future (fun () ->
+ prove
  (`forall a b. &0 < a /\ &0 <= b /\ a pow 2 + b pow 2 = &1 ==> &1 + (&4 / &5) * a * b <= a + b`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   DISJ_CASES_TAC(REAL_ARITH `b <= a \/ a <= b`) THENL
@@ -63,29 +67,39 @@ let C983NRO_UNIT_SUM = prove
     ANTS_TAC THENL
      [REPEAT CONJ_TAC THEN TRY C983NRO_LIN THEN
       UNDISCH_TAC `a pow 2 + b pow 2 = &1` THEN REAL_ARITH_TAC;
-      STRIP_TAC THEN C983NRO_LIN]]);;
+      STRIP_TAC THEN C983NRO_LIN]]));;
 
 (* Lean: upper_pp (private) *)
-let C983NRO_UPPER_PP = prove
+let C983NRO_UPPER_PP = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny.
      &0 <= nx * c + ny * s /\ &0 <= --nx * s + ny * c
      ==> ABT_upper c s u v a nx ny =
          (nx * c + ny * s) * (u + a) + (--nx * s + ny * c) * (v + a)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[C981SF_UPPER_IN_BANDS] THEN
-  ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN REAL_ARITH_TAC);;
+  ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`] THEN REAL_ARITH_TAC));;
 
 (* Lean: upper_pn (private) *)
-let C983NRO_UPPER_PN = prove
+let C983NRO_UPPER_PN = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny.
      &0 <= nx * c + ny * s /\ --nx * s + ny * c <= &0
      ==> ABT_upper c s u v a nx ny =
          (nx * c + ny * s) * (u + a) + (--nx * s + ny * c) * v`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[C981SF_UPPER_IN_BANDS] THEN
   ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`; REAL_ARITH `x <= &0 ==> abs x = --x`] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
+(* the 6 computations above are independent and run in parallel (par.ml) *)
+let C983NRO_POS_CANCEL = par_force C983NRO_POS_CANCEL
+and C983NRO_NN_CANCEL = par_force C983NRO_NN_CANCEL
+and C983NRO_UNIT_LE = par_force C983NRO_UNIT_LE
+and C983NRO_UNIT_SUM = par_force C983NRO_UNIT_SUM
+and C983NRO_UPPER_PP = par_force C983NRO_UPPER_PP
+and C983NRO_UPPER_PN = par_force C983NRO_UPPER_PN;;
 
 (* Lean: north_floor *)
-let C983NRO_NORTH_FLOOR = prove
+let C983NRO_NORTH_FLOOR = par_future (fun () ->
+ prove
  (`forall c s u v a h k.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ octoqp_data c s u v a /\
      &0 < h /\ &0 <= k /\ k < &3 / &4 /\ h pow 2 + k pow 2 = &1
@@ -131,21 +145,23 @@ let C983NRO_NORTH_FLOOR = prove
     C983NRO_PROD `&0 < (h * c + k * --s) * ((u + a) - (&1 - --s))` THEN
     C983NRO_PROD `&0 <= --(h * --s - k * c) * ((c + --s - &1) - v)` THEN
     C983NRO_RING `k * c pow 2 + k * (--s) pow 2 = k` THEN
-    C983NRO_LIN]);;
-let C983NRO_UPPER_IN_BANDS_NP = prove
+    C983NRO_LIN]));;
+let C983NRO_UPPER_IN_BANDS_NP = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny.
      nx * c + ny * s <= &0 /\ &0 <= --nx * s + ny * c
      ==> ABT_upper c s u v a nx ny =
          (nx * c + ny * s) * u + (--nx * s + ny * c) * (v + a)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[C981SF_UPPER_IN_BANDS] THEN
   ASM_SIMP_TAC[REAL_ARITH `&0 <= x ==> abs x = x`; REAL_ARITH `x <= &0 ==> abs x = --x`] THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
 
-let C983NRO_E_TAC =
-  REPEAT GEN_TAC THEN REWRITE_TAC[ccntf_data; IMP_CONJ] THEN REPEAT DISCH_TAC THEN
-  FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `s = --t`));;
+let C983NRO_E_TAC = par_future (fun () ->
+ REPEAT GEN_TAC THEN REWRITE_TAC[ccntf_data; IMP_CONJ] THEN REPEAT DISCH_TAC THEN
+  FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `s = --t`)));;
 (* Lean: north_shallow_floor *)
-let C983NRO_NORTH_SHALLOW_FLOOR = prove
+let C983NRO_NORTH_SHALLOW_FLOOR = par_future (fun () ->
+ prove
  (`forall c s u v a h k.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ octoqp_data c s u v a /\
      &0 < h /\ &0 <= k /\ k <= &9 / &41 /\ h pow 2 + k pow 2 = &1
@@ -179,10 +195,16 @@ let C983NRO_NORTH_SHALLOW_FLOOR = prove
   C983NRO_PROD `&0 < h * ((c + --s - (&37 / &50) * c * --s) - &26 / &25)` THEN
   C983NRO_PROD `&0 <= k * (&1 - (c - --s + &13 / &50 + (&37 / &50) * (--s) pow 2))` THEN
   C983NRO_RING `k * c pow 2 + k * (--s) pow 2 = k` THEN
-  C983NRO_LIN);;
+  C983NRO_LIN));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C983NRO_NORTH_FLOOR = par_force C983NRO_NORTH_FLOOR
+and C983NRO_UPPER_IN_BANDS_NP = par_force C983NRO_UPPER_IN_BANDS_NP
+and C983NRO_E_TAC = par_force C983NRO_E_TAC
+and C983NRO_NORTH_SHALLOW_FLOOR = par_force C983NRO_NORTH_SHALLOW_FLOOR;;
 
 (* Lean: southeast_first_minorant (private) *)
-let C983NRO_SOUTHEAST_FIRST_MINORANT = prove
+let C983NRO_SOUTHEAST_FIRST_MINORANT = par_future (fun () ->
+ prove
  (`forall c s u v a t h k.
      c * c + s * s = &1 /\ &0 < a /\ ccntf_data c s u v a t /\
      (&4 / &5) * t - c <= v /\ &0 < h /\ &0 <= k
@@ -203,9 +225,10 @@ let C983NRO_SOUTHEAST_FIRST_MINORANT = prove
     MP_TAC(SPECL [`c:real`; `--t`; `u:real`; `v:real`; `a:real`; `k:real`; `h:real`]
       C983NRO_UPPER_IN_BANDS_NP) THEN
     ANTS_TAC THENL [CONJ_TAC THEN C983NRO_LIN; DISCH_THEN SUBST1_TAC] THEN
-    C983NRO_PROD `&0 <= --(k * c - h * t) * ((&13 / &50) * c - u)` THEN C983NRO_LIN]);;
+    C983NRO_PROD `&0 <= --(k * c - h * t) * ((&13 / &50) * c - u)` THEN C983NRO_LIN]));;
 (* Lean: first_steeper (private) *)
-let C983NRO_FIRST_STEEPER = prove
+let C983NRO_FIRST_STEEPER = par_future (fun () ->
+ prove
  (`forall c t h k.
      &0 < c /\ &0 < t /\ &0 < h /\ &0 <= k /\
      c pow 2 + t pow 2 = &1 /\ h pow 2 + k pow 2 = &1 /\ k * c - h * t <= &0
@@ -226,10 +249,14 @@ let C983NRO_FIRST_STEEPER = prove
   C983NRO_PROD `&0 <= (h * t - k * c) * (t - (h * t - k * c))` THEN
   C983NRO_PROD `&0 <= (h * c + k * t) * (&1 - (h * c + k * t))` THEN
   C983NRO_PROD `&0 <= (h * t - k * c) * c` THEN
-  C983NRO_LIN);;
+  C983NRO_LIN));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983NRO_SOUTHEAST_FIRST_MINORANT = par_force C983NRO_SOUTHEAST_FIRST_MINORANT
+and C983NRO_FIRST_STEEPER = par_force C983NRO_FIRST_STEEPER;;
 
 (* Lean: southeast_first_shallow *)
-let C983NRO_SOUTHEAST_FIRST_SHALLOW = prove
+let C983NRO_SOUTHEAST_FIRST_SHALLOW = par_future (fun () ->
+ prove
  (`forall c s u v a t h k.
      c * c + s * s = &1 /\ &0 < a /\ ccntf_data c s u v a t /\
      (&4 / &5) * t - c <= v /\ &0 < h /\ &0 <= k /\ k <= &9 / &41 /\ h pow 2 + k pow 2 = &1
@@ -283,18 +310,22 @@ let C983NRO_SOUTHEAST_FIRST_SHALLOW = prove
     MP_TAC(SPECL [`c:real`; `t:real`; `h:real`; `k:real`] C983NRO_FIRST_STEEPER) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN C983NRO_LIN; DISCH_TAC] THEN
     SUBGOAL_THEN `k * c - h * t <= &0` (fun th -> FIRST_X_ASSUM(MP_TAC o C MP th)) THENL
-     [C983NRO_LIN; DISCH_TAC THEN C983NRO_LIN]]);;
-let C983NRO_INPUT_TAC =
-  FIRST_X_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[ocrtd_input; ocrtd_rightprofile] o
+     [C983NRO_LIN; DISCH_TAC THEN C983NRO_LIN]]));;
+let C983NRO_INPUT_TAC = par_future (fun () ->
+ FIRST_X_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[ocrtd_input; ocrtd_rightprofile] o
     check (fun th -> can (term_match [] `ocrtd_input cE sE uE vE aE cN sN uN vN aN cR sR uR vR aR`) (concl th))) THEN
   FIRST_ASSUM(MAP_EVERY ASSUME_TAC o CONJUNCTS o REWRITE_RULE[ccntf_data] o
     check (fun th -> concl th = `ccntf_data cE sE uE vE aE (--sE)`)) THEN
   SUBGOAL_THEN `&1 < aN /\ &1 < aR` STRIP_ASSUME_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `cR pow 2 + (--sR) pow 2 = &1` ASSUME_TAC THENL
-   [UNDISCH_TAC `cR * cR + sR * sR = &1` THEN CONV_TAC REAL_RING; ALL_TAC];;
+   [UNDISCH_TAC `cR * cR + sR * sR = &1` THEN CONV_TAC REAL_RING; ALL_TAC]);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983NRO_SOUTHEAST_FIRST_SHALLOW = par_force C983NRO_SOUTHEAST_FIRST_SHALLOW
+and C983NRO_INPUT_TAC = par_force C983NRO_INPUT_TAC;;
 
 (* Lean: first_bar_shallow_impossible *)
-let C983NRO_FIRST_BAR_SHALLOW_IMPOSSIBLE = prove
+let C983NRO_FIRST_BAR_SHALLOW_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cE sE uE vE aE cN sN uN vN aN cR sR uR vR aR.
      cE * cE + sE * sE = &1 /\ &0 < aE /\ cN * cN + sN * sN = &1 /\ &0 < aN /\
      cR * cR + sR * sR = &1 /\ &0 < aR /\
@@ -314,10 +345,11 @@ let C983NRO_FIRST_BAR_SHALLOW_IMPOSSIBLE = prove
   MP_TAC(SPECL [`cR:real`; `sR:real`; `uR:real`; `vR:real`; `aR:real`] ABT_OWNU) THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
   MATCH_MP_TAC(SPECL [`cR:real`; `--sR`; `uR:real`; `vR:real`; `aR:real`] OC983NWE_SHALLOW_IMPOSSIBLE) THEN
-  ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN C983NRO_LIN);;
+  ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN C983NRO_LIN));;
 
 (* Lean: second_scalar (private) *)
-let C983NRO_SECOND_SCALAR = prove
+let C983NRO_SECOND_SCALAR = par_future (fun () ->
+ prove
  (`forall c t h k.
      &0 < c /\ &0 < t /\ t <= c /\ &0 < h /\ &0 <= k /\
      c pow 2 + t pow 2 = &1 /\ h pow 2 + k pow 2 = &1
@@ -398,9 +430,13 @@ let C983NRO_SECOND_SCALAR = prove
      [C983NRO_LIN; ALL_TAC] THEN
     SUBGOAL_THEN `&0 <= (k * t + h * c) * (&1 - e) - (&1 - r)` MP_TAC THENL
      [MATCH_MP_TAC C983NRO_NN_CANCEL THEN EXISTS_TAC `&1 + t` THEN
-      ASM_REWRITE_TAC[] THEN C983NRO_LIN; REAL_ARITH_TAC]]);;
+      ASM_REWRITE_TAC[] THEN C983NRO_LIN; REAL_ARITH_TAC]]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983NRO_FIRST_BAR_SHALLOW_IMPOSSIBLE = par_force C983NRO_FIRST_BAR_SHALLOW_IMPOSSIBLE
+and C983NRO_SECOND_SCALAR = par_force C983NRO_SECOND_SCALAR;;
 (* Lean: southeast_second_floor *)
-let C983NRO_SOUTHEAST_SECOND_FLOOR = prove
+let C983NRO_SOUTHEAST_SECOND_FLOOR = par_future (fun () ->
+ prove
  (`forall c s u v a t h k.
      c * c + s * s = &1 /\ &0 < a /\ ccntf_data c s u v a t /\
      --(&1) <= --t * (u + a) + c * v /\ &0 < h /\ &0 <= k /\ h pow 2 + k pow 2 = &1
@@ -453,10 +489,11 @@ let C983NRO_SOUTHEAST_SECOND_FLOOR = prove
     SUBGOAL_THEN `k * c - h * t <= &0` (fun th ->
       FIRST_X_ASSUM(MP_TAC o C MP th o check (fun th' -> is_imp(concl th') &&
         lhand(concl th') = `k * c - h * t <= &0`))) THENL
-     [C983NRO_LIN; DISCH_TAC THEN C983NRO_LIN]]);;
+     [C983NRO_LIN; DISCH_TAC THEN C983NRO_LIN]]));;
 
 (* Lean: wall_of_floors (private) *)
-let C983NRO_WALL_OF_FLOORS = prove
+let C983NRO_WALL_OF_FLOORS = par_future (fun () ->
+ prove
  (`forall cN sN uN vN aN cE sE uE vE aE cR sR uR vR aR.
      cN * cN + sN * sN = &1 /\ &0 < aN /\ cE * cE + sE * sE = &1 /\ &0 < aE /\
      cR * cR + sR * sR = &1 /\ &0 < aR /\ &1 < aR /\
@@ -476,10 +513,11 @@ let C983NRO_WALL_OF_FLOORS = prove
   C983NRO_PROD `&0 < cR * (vR - (&1 - r))` THEN
   MATCH_MP_TAC(SPECL [`cR:real`; `--sR`; `uR:real`; `vR:real`; `aR:real`] OC983NWE_UNIVERSAL_IMPOSSIBLE) THEN
   REPEAT CONJ_TAC THEN TRY C983NRO_LIN THEN
-  UNDISCH_TAC `cR * cR + sR * sR = &1` THEN CONV_TAC REAL_RING);;
+  UNDISCH_TAC `cR * cR + sR * sR = &1` THEN CONV_TAC REAL_RING));;
 
 (* Lean: threshold_phase (private) *)
-let C983NRO_THRESHOLD_PHASE = prove
+let C983NRO_THRESHOLD_PHASE = par_future (fun () ->
+ prove
  (`forall h k. &0 < h /\ &0 <= k /\ h pow 2 + k pow 2 = &1 /\ &9 / &41 <= k
          ==> &1 <= k + (&4 / &5) * h`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -488,10 +526,15 @@ let C983NRO_THRESHOLD_PHASE = prove
   C983NRO_PROD `&0 <= (&41 * k - &9) * (&1 - k)` THEN
   REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
   C983NRO_PROD `&0 < (&1 - (k + (&4 / &5) * h)) * (&1 - k + (&4 / &5) * h)` THEN
-  C983NRO_LIN);;
+  C983NRO_LIN));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C983NRO_SOUTHEAST_SECOND_FLOOR = par_force C983NRO_SOUTHEAST_SECOND_FLOOR
+and C983NRO_WALL_OF_FLOORS = par_force C983NRO_WALL_OF_FLOORS
+and C983NRO_THRESHOLD_PHASE = par_force C983NRO_THRESHOLD_PHASE;;
 
 (* Lean: threshold_floors (private) *)
-let C983NRO_THRESHOLD_FLOORS = prove
+let C983NRO_THRESHOLD_FLOORS = par_future (fun () ->
+ prove
  (`forall h k. &0 < h /\ &0 <= k /\ h pow 2 + k pow 2 = &1 /\ &9 / &41 <= k
          ==> &1 - (&1 - k) / h <= &1 + (&4 / &5) * k - h /\
              &1 - (&1 - k) / h <= k - h / &50`,
@@ -524,10 +567,11 @@ let C983NRO_THRESHOLD_FLOORS = prove
       CONJ_TAC THEN C983NRO_LIN; ALL_TAC] THEN
     C983NRO_RING `h * (k - h / &50 - (&1 - r)) = (&1 - h) * (&1 - k) - h pow 2 / &50` THEN
     ONCE_REWRITE_TAC[GSYM REAL_SUB_LE] THEN MATCH_MP_TAC C983NRO_NN_CANCEL THEN
-    EXISTS_TAC `h:real` THEN CONJ_TAC THEN C983NRO_LIN]);;
+    EXISTS_TAC `h:real` THEN CONJ_TAC THEN C983NRO_LIN]));;
 
 (* Lean: first_fixed_vertex (private) *)
-let C983NRO_FIRST_FIXED_VERTEX = prove
+let C983NRO_FIRST_FIXED_VERTEX = par_future (fun () ->
+ prove
  (`forall c t. &0 < c /\ &0 < t /\ t <= c /\ c pow 2 + t pow 2 = &1 /\ t <= &9 / &41
      ==> &1 <= c + t * (&1 + (&4 / &5) * t - c) /\
          &1 / &5 <= (&9 / &41) * (c + t * (&1 + (&4 / &5) * t - c)) +
@@ -550,9 +594,13 @@ let C983NRO_FIRST_FIXED_VERTEX = prove
                 ((&4 / &5) * ((&40 * c + &9 * t) / &41) - &1 / &5 - (&40 * t - &9 * c) / &41)` THEN
   C983NRO_PROD `&0 <= (&1 - c) * ((&4 / &5) * c + t - &1 / &5)` THEN
   C983NRO_RING `(c + t * (&1 + (&4 / &5) * t - c)) - &1 = (&1 - c) * ((&4 / &5) * c + t - &1 / &5)` THEN
-  CONJ_TAC THEN C983NRO_LIN);;
+  CONJ_TAC THEN C983NRO_LIN));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983NRO_THRESHOLD_FLOORS = par_force C983NRO_THRESHOLD_FLOORS
+and C983NRO_FIRST_FIXED_VERTEX = par_force C983NRO_FIRST_FIXED_VERTEX;;
 (* Lean: southeast_first_steep *)
-let C983NRO_SOUTHEAST_FIRST_STEEP = prove
+let C983NRO_SOUTHEAST_FIRST_STEEP = par_future (fun () ->
+ prove
  (`forall c s u v a t h k.
      c * c + s * s = &1 /\ &0 < a /\ ccntf_data c s u v a t /\
      (&4 / &5) * t - c <= v /\ &0 < h /\ &0 <= k /\ &9 / &41 <= k /\ h pow 2 + k pow 2 = &1
@@ -606,10 +654,11 @@ let C983NRO_SOUTHEAST_FIRST_STEEP = prove
     ANTS_TAC THENL [C983NRO_LIN; DISCH_TAC] THEN
     MP_TAC(SPECL [`c:real`; `t:real`; `h:real`; `k:real`] C983NRO_FIRST_STEEPER) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN C983NRO_LIN; DISCH_TAC] THEN
-    C983NRO_LIN]);;
+    C983NRO_LIN]));;
 
 (* Lean: second_bar_impossible *)
-let C983NRO_SECOND_BAR_IMPOSSIBLE = prove
+let C983NRO_SECOND_BAR_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cE sE uE vE aE cN sN uN vN aN cR sR uR vR aR.
      cE * cE + sE * sE = &1 /\ &0 < aE /\ cN * cN + sN * sN = &1 /\ &0 < aN /\
      cR * cR + sR * sR = &1 /\ &0 < aR /\
@@ -631,7 +680,10 @@ let C983NRO_SECOND_BAR_IMPOSSIBLE = prove
   MATCH_MP_TAC(SPECL [`cN:real`; `sN:real`; `uN:real`; `vN:real`; `aN:real`;
                       `cE:real`; `sE:real`; `uE:real`; `vE:real`; `aE:real`;
                       `cR:real`; `sR:real`; `uR:real`; `vR:real`; `aR:real`] C983NRO_WALL_OF_FLOORS) THEN
-  ASM_REWRITE_TAC[ocrtd_rightprofile]);;
+  ASM_REWRITE_TAC[ocrtd_rightprofile]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983NRO_SOUTHEAST_FIRST_STEEP = par_force C983NRO_SOUTHEAST_FIRST_STEEP
+and C983NRO_SECOND_BAR_IMPOSSIBLE = par_force C983NRO_SECOND_BAR_IMPOSSIBLE;;
 
 (* Lean: impossible *)
 let C983NRO_IMPOSSIBLE = prove

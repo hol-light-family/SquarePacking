@@ -9,15 +9,19 @@ needs "n12/geometry/p2_base.ml";;
 needs "n12/geometry/CP_CommonCases_OutwardScalars.ml";;
 needs "n12/geometry/ClosedFrames.ml";;
 
-let CCC893_TRANSLATED = prove
+let CCC893_TRANSLATED = par_future (fun () ->
+ prove
  (`forall c s u v a x y dx dy.
      linside c s (u - (c * dx + s * dy)) (v - (--s * dx + c * dy)) a x y <=>
      linside c s u v a (x + dx) (y + dy)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
-let CCC893_UNFOLD_TAC =
-  ASSUM_LIST(fun ths -> MAP_EVERY (fun th -> STRIP_ASSUME_TAC(REWRITE_RULE[linside] th))
-    (filter (fun th -> try fst(strip_comb(concl th)) = `linside` with _ -> false) ths));;
+let CCC893_UNFOLD_TAC = par_future (fun () ->
+ ASSUM_LIST(fun ths -> MAP_EVERY (fun th -> STRIP_ASSUME_TAC(REWRITE_RULE[linside] th))
+    (filter (fun th -> try fst(strip_comb(concl th)) = `linside` with _ -> false) ths)));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCC893_TRANSLATED = par_force CCC893_TRANSLATED
+and CCC893_UNFOLD_TAC = par_force CCC893_UNFOLD_TAC;;
 
 let CCC893_FACT_TAC t =
   SUBGOAL_THEN t ASSUME_TAC THENL [RASM_ARITH_TAC; ALL_TAC];;
@@ -28,7 +32,8 @@ let CCC893_NFACT_TAC n t =
    [MP_TAC(ASSUME n) THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC; ALL_TAC];;
 
 (* Lean: positive (private) *)
-let CCC893_POSITIVE = prove
+let CCC893_POSITIVE = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
      linside c s u v a (&7 / &20) (&7 / &20) /\ linside c s u v a (&1) (&2 / &5) /\
@@ -58,10 +63,11 @@ let CCC893_POSITIVE = prove
   ASM_CASES_TAC `&20 * s < c` THENL
    [DISJ1_TAC THEN RASM_ARITH_TAC;
     NLIN_FACTS_TAC [] [`&0 <= (&20 * s - c) * (&20 * s + c)`; `&1 / &21 < s`] THEN
-    DISJ2_TAC THEN RASM_ARITH_TAC]);;
+    DISJ2_TAC THEN RASM_ARITH_TAC]));;
 
 (* Lean: negative_impossible (private) *)
-let CCC893_NEGATIVE_IMPOSSIBLE = prove
+let CCC893_NEGATIVE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a t.
      c * c + s * s = &1 /\ s = --t /\ &1 < a /\ &0 < c /\ &0 <= t /\ t <= c /\
      linside c s u v a (&7 / &20) (&7 / &20) /\ linside c s u v a (&543 / &500) (&1) /\
@@ -81,7 +87,10 @@ let CCC893_NEGATIVE_IMPOSSIBLE = prove
    [ASM_REWRITE_TAC[REAL_POW_2] THEN CONV_TAC REAL_RAT_REDUCE_CONV THEN
     UNDISCH_TAC `c * c + --t * --t = &1` THEN REAL_ARITH_TAC;
     DISCH_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCC893_POSITIVE = par_force CCC893_POSITIVE
+and CCC893_NEGATIVE_IMPOSSIBLE = par_force CCC893_NEGATIVE_IMPOSSIBLE;;
 
 (* Lean: points *)
 let CCC893_POINTS = prove

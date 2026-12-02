@@ -11,9 +11,9 @@ let cover_vars = ref (`c1:real`, `c2:real`);;
 (* coefficients (a,b,c) of a*X + b*Y + c, failing if not affine in X,Y *)
 let lin_coeffs t =
   let (x,y) = !cover_vars in
-  nlin_atoms := [x; y];
+  nlin_atoms () := [x; y];
   let p = poly_of_term t in
-  if length !nlin_atoms > 2 then failwith "lin_coeffs: other atoms" else
+  if length !(nlin_atoms ()) > 2 then failwith "lin_coeffs: other atoms" else
   let get m = try assoc m p with Failure _ -> num 0 in
   if exists (fun (m,_) -> not (mem m [[]; [0,1]; [1,1]])) p then failwith "lin_coeffs: nonlinear"
   else (get [0,1], get [1,1], get []);;

@@ -50,38 +50,50 @@ let PCNL_ARITH_TAC (asl,w as g) =
   (if hs = [] then REAL_ARITH_TAC
    else MP_TAC (end_itlist CONJ hs) THEN REAL_ARITH_TAC) g;;
 
-let PCNL_POS_OF_MUL = prove
+let PCNL_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 <= k /\ &0 < k * y ==> &0 < y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
-let PCNL_NONNEG_OF_MUL = prove
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
+let PCNL_NONNEG_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 < k /\ &0 <= k * y ==> &0 <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
 (* Lean: inside_transpose (private) *)
-let PCNL_INSIDE_TRANSPOSE = prove
+let PCNL_INSIDE_TRANSPOSE = par_future (fun () ->
+ prove
  (`forall c s u v a x y. linside c (--s) v u a x y <=> linside c s u v a y x`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
 (* Lean: lower_transpose (private) *)
-let PCNL_LOWER_TRANSPOSE = prove
+let PCNL_LOWER_TRANSPOSE = par_future (fun () ->
+ prove
  (`forall c s u v a x y. ABT_lower c (--s) v u a x y = ABT_lower c s u v a y x`,
   REWRITE_TAC[ABT_lower; tss_support_radius; lcx; lcy] THEN
   REWRITE_TAC[REAL_ARITH `abs(x * c + y * --s) = abs(y * --s + x * c)`] THEN
   REPEAT GEN_TAC THEN
   SUBGOAL_THEN `abs(x * c + y * --s) = abs(--y * s + x * c) /\
                 abs(--x * --s + y * c) = abs(y * c + x * s)` (fun th -> REWRITE_TAC[th]) THENL
-  [CONJ_TAC THEN AP_TERM_TAC THEN REAL_ARITH_TAC; REAL_ARITH_TAC]);;
+  [CONJ_TAC THEN AP_TERM_TAC THEN REAL_ARITH_TAC; REAL_ARITH_TAC]));;
 
 (* Lean: upper_transpose (private) *)
-let PCNL_UPPER_TRANSPOSE = prove
+let PCNL_UPPER_TRANSPOSE = par_future (fun () ->
+ prove
  (`forall c s u v a x y. ABT_upper c (--s) v u a x y = ABT_upper c s u v a y x`,
   REWRITE_TAC[ABT_upper; tss_support_radius; lcx; lcy] THEN REPEAT GEN_TAC THEN
   SUBGOAL_THEN `abs(x * c + y * --s) = abs(--y * s + x * c) /\
                 abs(--x * --s + y * c) = abs(y * c + x * s)` (fun th -> REWRITE_TAC[th]) THENL
-  [CONJ_TAC THEN AP_TERM_TAC THEN REAL_ARITH_TAC; REAL_ARITH_TAC]);;
+  [CONJ_TAC THEN AP_TERM_TAC THEN REAL_ARITH_TAC; REAL_ARITH_TAC]));;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let PCNL_POS_OF_MUL = par_force PCNL_POS_OF_MUL
+and PCNL_NONNEG_OF_MUL = par_force PCNL_NONNEG_OF_MUL
+and PCNL_INSIDE_TRANSPOSE = par_force PCNL_INSIDE_TRANSPOSE
+and PCNL_LOWER_TRANSPOSE = par_force PCNL_LOWER_TRANSPOSE
+and PCNL_UPPER_TRANSPOSE = par_force PCNL_UPPER_TRANSPOSE;;
 
 (* Lean: left_alternatives *)
-let PCNL_LEFT_ALTERNATIVES = prove
+let PCNL_LEFT_ALTERNATIVES = par_future (fun () ->
+ prove
  (`forall cL sL uL vL aL cA sA uA vA aA r.
      c977cc_normal cL r /\ sL = --r /\ &0 < r /\ c977cc_normal cA sA /\
      aL = aA /\ &1 < aA /\
@@ -112,10 +124,11 @@ let PCNL_LEFT_ALTERNATIVES = prove
     PCNL_LOWER_TRANSPOSE) THEN
   MP_TAC(SPECL [`cL:real`; `--r`; `uL:real`; `vL:real`; `aL:real`; `sA:real`; `cA:real`]
     PCNL_UPPER_TRANSPOSE) THEN
-  REWRITE_TAC[REAL_NEG_NEG] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[REAL_NEG_NEG] THEN REAL_ARITH_TAC));;
 
 (* Lean: northwest_vertex *)
-let PCNL_NORTHWEST_VERTEX = prove
+let PCNL_NORTHWEST_VERTEX = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA.
      c977cc_normal cA sA /\ &1 < aA /\ aA <= &1001 / &1000 /\
      linside cA sA uA vA aA (&33 / &20) (&33 / &20) /\
@@ -145,10 +158,11 @@ let PCNL_NORTHWEST_VERTEX = prove
   PCNL_PROD_TAC `sA:real` `(uA + aA) - (&33 / &20) * (cA + sA)` THEN
   PCNL_PRODLT_TAC `cA:real` `(vA + aA) - (&33 / &20) * (cA - sA)` THEN
   PCNL_PROD_TAC `sA:real` `&1001 / &1000 - aA` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: vertex_closed (private) *)
-let PCNL_VERTEX_CLOSED = prove
+let PCNL_VERTEX_CLOSED = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a
      ==> lclosed c s u v a (c * u - s * (v + a)) (s * u + c * (v + a))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[lclosed] THEN
@@ -156,10 +170,15 @@ let PCNL_VERTEX_CLOSED = prove
                 --s * (c * u - s * (v + a)) + c * (s * u + c * (v + a)) = v + a`
   (fun th -> REWRITE_TAC[th]) THENL
   [CONJ_TAC THEN UNDISCH_TAC `c * c + s * s = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let PCNL_LEFT_ALTERNATIVES = par_force PCNL_LEFT_ALTERNATIVES
+and PCNL_NORTHWEST_VERTEX = par_force PCNL_NORTHWEST_VERTEX
+and PCNL_VERTEX_CLOSED = par_force PCNL_VERTEX_CLOSED;;
 
 (* Lean: left_axis_impossible (private) *)
-let PCNL_LEFT_AXIS_IMPOSSIBLE = prove
+let PCNL_LEFT_AXIS_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cL sL uL vL aL cA sA uA vA aA r.
      cA * cA + sA * sA = &1 /\ &0 < aA /\
      c977cc_normal cL r /\ sL = --r /\ linside cL sL uL vL aL (&1) (&1) /\
@@ -175,10 +194,11 @@ let PCNL_LEFT_AXIS_IMPOSSIBLE = prove
   REWRITE_TAC[linside] THEN STRIP_TAC THEN
   PCNL_PRODLT_TAC `cL:real` `&1 - (cA * uA - sA * (vA + aA))` THEN
   PCNL_PROD_TAC `r:real` `(sA * uA + cA * (vA + aA)) - &1` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: circle_chord (private) *)
-let PCNL_CIRCLE_CHORD = prove
+let PCNL_CIRCLE_CHORD = par_future (fun () ->
+ prove
  (`forall l r. c977cc_normal l r ==> &1 - l <= (&3 / &7) * r`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN PCNL_NORMAL_TAC THEN
   PCNL_PROD_TAC `r:real` `(&3 / &7) * (&1 + l) - r` THEN
@@ -187,7 +207,10 @@ let PCNL_CIRCLE_CHORD = prove
   [UNDISCH_TAC `l pow 2 + r pow 2 = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
   SUBGOAL_THEN `&0 <= (&3 / &7) * r - (&1 - l)` MP_TAC THENL
   [MATCH_MP_TAC PCNL_NONNEG_OF_MUL THEN EXISTS_TAC `&1 + l` THEN
-   CONJ_TAC THEN RASM_ARITH_TAC; REAL_ARITH_TAC]);;
+   CONJ_TAC THEN RASM_ARITH_TAC; REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PCNL_LEFT_AXIS_IMPOSSIBLE = par_force PCNL_LEFT_AXIS_IMPOSSIBLE
+and PCNL_CIRCLE_CHORD = par_force PCNL_CIRCLE_CHORD;;
 
 (* Lean: negative_left_margin *)
 let PCNL_NEGATIVE_LEFT_MARGIN = prove

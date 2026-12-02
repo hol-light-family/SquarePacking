@@ -30,13 +30,18 @@ let OCWPCP_USE th tms =
   ANTS_TAC THENL [REPEAT CONJ_TAC THEN (FIRST_ASSUM ACCEPT_TAC ORELSE RASM_ARITH_TAC);
                   DISCH_THEN(STRIP_ASSUME_TAC)];;
 
-let OCWPCP_NONNEG_OF_MUL = prove
+let OCWPCP_NONNEG_OF_MUL = par_future (fun () ->
+ prove
  (`forall k y. &0 < k /\ &0 <= k * y ==> &0 <= y`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
-let OCWPCP_CANCEL = prove
+let OCWPCP_CANCEL = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ k * x = k * y ==> x = y`,
-  MESON_TAC[REAL_EQ_MUL_LCANCEL; REAL_LT_IMP_NZ]);;
+  MESON_TAC[REAL_EQ_MUL_LCANCEL; REAL_LT_IMP_NZ]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCWPCP_NONNEG_OF_MUL = par_force OCWPCP_NONNEG_OF_MUL
+and OCWPCP_CANCEL = par_force OCWPCP_CANCEL;;
 
 (* Lean: kappa_complement (private) *)
 let OCWPCP_KAPPA_COMPLEMENT = prove

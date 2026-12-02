@@ -35,7 +35,8 @@ let C981UP_POSITIVE_FACES = prove
   ASM_REWRITE_TAC[]);;
 
 (* Lean: positive *)
-let C981UP_POSITIVE = prove
+let C981UP_POSITIVE = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
      linside c s u v a (&47 / &20) (&47 / &20) /\ linside c s u v a (&113 / &50) (&3) /\
      ~linside c s u v a (&2) (&12 / &5) /\ ~linside c s u v a (&2) (&3) /\
@@ -63,10 +64,11 @@ let C981UP_POSITIVE = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[REAL_POW_2] THEN ASM_REAL_ARITH_TAC; DISCH_TAC] THEN
   MP_TAC(SPECL [`c:real`; `s:real`] C981HA_SINE38_SHORT) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[REAL_POW_2] THEN ASM_REAL_ARITH_TAC; DISCH_TAC] THEN
-  ASM_REWRITE_TAC[linside] THEN RASM_ARITH_TAC);;
+  ASM_REWRITE_TAC[linside] THEN RASM_ARITH_TAC));;
 
 (* Lean: negative_faces (private) *)
-let C981UP_NEGATIVE_FACES = prove
+let C981UP_NEGATIVE_FACES = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ &0 < c /\ s <= &0 /\ --s <= c /\
      linside c s u v a (&47 / &20) (&47 / &20) /\ linside c s u v a (&113 / &50) (&3) /\
      ~linside c s u v a (&2) (&12 / &5) /\ ~linside c s u v a (&2) (&3) /\
@@ -90,7 +92,10 @@ let C981UP_NEGATIVE_FACES = prove
   [FIRST_X_ASSUM(DISJ_CASES_TAC o check (is_disj o concl)) THEN RASM_ARITH_TAC;
    ALL_TAC] THEN
   C981UP_FACE `~linside c s u v a (&3) (&3)` `v + a <= --(&3) * s + &3 * c` THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981UP_POSITIVE = par_force C981UP_POSITIVE
+and C981UP_NEGATIVE_FACES = par_force C981UP_NEGATIVE_FACES;;
 
 (* Lean: nonpositive *)
 let C981UP_NONPOSITIVE = prove

@@ -15,20 +15,23 @@ let C983LFS_EQ_HINT p th =
                     (AP_THM (AP_TERM `(-):real->real->real` th) r) in
   TRANS th1 (REWRITE_CONV[REAL_SUB_REFL; REAL_MUL_RZERO] (rand(concl th1)));;
 
-let C983LFS_POS_CANCEL = prove
+let C983LFS_POS_CANCEL = par_future (fun () ->
+ prove
  (`forall k x. &0 < k /\ &0 < x * k ==> &0 < x`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
-let C983LFS_NONNEG_CANCEL = prove
+let C983LFS_NONNEG_CANCEL = par_future (fun () ->
+ prove
  (`forall k x. &0 < k /\ &0 <= x * k ==> &0 <= x`,
-  REPEAT STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT STRIP_TAC THEN NLIN_TAC []));;
 
-let C983LFS_DEN_TAC =
-  REPEAT CONJ_TAC THEN
-  (MATCH_MP_TAC(REAL_ARITH `forall z. &0 <= z ==> &0 < &1 + z`) THEN REWRITE_TAC[REAL_LE_POW_2]);;
+let C983LFS_DEN_TAC = par_future (fun () ->
+ REPEAT CONJ_TAC THEN
+  (MATCH_MP_TAC(REAL_ARITH `forall z. &0 <= z ==> &0 < &1 + z`) THEN REWRITE_TAC[REAL_LE_POW_2]));;
 
 (* Lean: half_data *)
-let C983LFS_HALF_DATA = prove
+let C983LFS_HALF_DATA = par_future (fun () ->
+ prove
  (`forall c s. &0 < c /\ &0 < s /\ c pow 2 + s pow 2 = &1 /\ &4 * s < &3 * c
          ==> &0 < s / (&1 + c) /\ s / (&1 + c) < &1 / &3 /\
              s * (s / (&1 + c)) = &1 - c /\
@@ -48,36 +51,50 @@ let C983LFS_HALF_DATA = prove
     UNDISCH_TAC `c pow 2 + s pow 2 = &1` THEN UNDISCH_TAC `&0 < &1 + c` THEN
     CONV_TAC REAL_FIELD;
     UNDISCH_TAC `c pow 2 + s pow 2 = &1` THEN UNDISCH_TAC `&0 < &1 + c` THEN
-    CONV_TAC REAL_FIELD]);;
+    CONV_TAC REAL_FIELD]));;
 
 (* Lean: cosine_lower *)
-let C983LFS_COSINE_LOWER = prove
+let C983LFS_COSINE_LOWER = par_future (fun () ->
+ prove
  (`forall d t. &0 < d /\ &0 < t /\ d pow 2 + t pow 2 = &1 /\ &3 * t < &2 * d ==> &83 / &100 < d`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   NLIN_FACTS_TAC [] [`&0 < (&2 * d - &3 * t) * (&2 * d + &3 * t)`] THEN
-  NLIN_TAC []);;
+  NLIN_TAC []));;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let C983LFS_POS_CANCEL = par_force C983LFS_POS_CANCEL
+and C983LFS_NONNEG_CANCEL = par_force C983LFS_NONNEG_CANCEL
+and C983LFS_DEN_TAC = par_force C983LFS_DEN_TAC
+and C983LFS_HALF_DATA = par_force C983LFS_HALF_DATA
+and C983LFS_COSINE_LOWER = par_force C983LFS_COSINE_LOWER;;
 
 (* Lean: denominator_pos (private) *)
-let C983LFS_DENOMINATOR_POS = prove
+let C983LFS_DENOMINATOR_POS = par_future (fun () ->
+ prove
  (`forall x z. &0 < (&1 + x pow 2) * (&1 + z pow 2)`,
-  REPEAT GEN_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN C983LFS_DEN_TAC);;
+  REPEAT GEN_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN C983LFS_DEN_TAC));;
 
 (* Lean: sigma_identity *)
-let C983LFS_SIGMA_IDENTITY = prove
+let C983LFS_SIGMA_IDENTITY = par_future (fun () ->
+ prove
  (`forall l h d t x z. l = (&1 - x pow 2) / (&1 + x pow 2) /\ h = &2 * x / (&1 + x pow 2) /\
                  d = (&1 - z pow 2) / (&1 + z pow 2) /\ t = &2 * z / (&1 + z pow 2)
      ==> (h * d - l * t) * ((&1 + x pow 2) * (&1 + z pow 2)) = &2 * (x - z) * (&1 + x * z)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT(FIRST_X_ASSUM SUBST1_TAC) THEN
   SUBGOAL_THEN `&0 < &1 + x pow 2 /\ &0 < &1 + z pow 2` MP_TAC THENL
-   [C983LFS_DEN_TAC; CONV_TAC REAL_FIELD]);;
+   [C983LFS_DEN_TAC; CONV_TAC REAL_FIELD]));;
 
 (* Lean: sine_identity *)
-let C983LFS_SINE_IDENTITY = prove
+let C983LFS_SINE_IDENTITY = par_future (fun () ->
+ prove
  (`forall (l:real) h (d:real) t x z. h = &2 * x / (&1 + x pow 2) /\ t = &2 * z / (&1 + z pow 2)
      ==> (h - t) * ((&1 + x pow 2) * (&1 + z pow 2)) = &2 * (x - z) * (&1 - x * z)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT(FIRST_X_ASSUM SUBST1_TAC) THEN
   SUBGOAL_THEN `&0 < &1 + x pow 2 /\ &0 < &1 + z pow 2` MP_TAC THENL
-   [C983LFS_DEN_TAC; CONV_TAC REAL_FIELD]);;
+   [C983LFS_DEN_TAC; CONV_TAC REAL_FIELD]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C983LFS_DENOMINATOR_POS = par_force C983LFS_DENOMINATOR_POS
+and C983LFS_SIGMA_IDENTITY = par_force C983LFS_SIGMA_IDENTITY
+and C983LFS_SINE_IDENTITY = par_force C983LFS_SINE_IDENTITY;;
 
 (* Lean: forward_w_large *)
 let C983LFS_FORWARD_W_LARGE = prove

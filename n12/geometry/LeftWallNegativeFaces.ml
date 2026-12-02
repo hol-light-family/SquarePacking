@@ -10,7 +10,8 @@ needs "n12/geometry/C977NegativeCorner.ml";;
 needs "n12/geometry/FourSquareBLBridge.ml";;
 
 (* Lean: faces *)
-let LWNF_FACES = prove
+let LWNF_FACES = par_future (fun () ->
+ prove
  (`forall c s u v a t.
      c * c + s * s = &1 /\ s = --t /\ c977cc_normal c t /\ &1 < a /\
      lcont c s u v a /\
@@ -40,10 +41,11 @@ let LWNF_FACES = prove
   SUBGOAL_THEN `v + a <= (&457 / &500) * t + &3 * c` ASSUME_TAC THENL
    [MP_TAC(ASSUME `~linside c (--t) u v a (&457 / &500) (&3)`) THEN REWRITE_TAC[linside] THEN
     RASM_ARITH_TAC; ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC);;
+  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC));;
 
 (* Lean: far_margin (private) *)
-let LWNF_FAR_MARGIN = prove
+let LWNF_FAR_MARGIN = par_future (fun () ->
+ prove
  (`forall d t. c977cc_normal d t
      ==> &0 < d + t - (&113 / &100) * d * t - &19 / &25 - (&77 / &500) * t pow 2`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
@@ -53,7 +55,10 @@ let LWNF_FAR_MARGIN = prove
    [`&0 <= d * t`; `&0 <= (d + t - &1) * (&10 / &7 - (d + t))`;
     `&1 + (&14 / &17) * d * t <= d + t`; `d * t <= &1 / &2`;
     `&0 <= (d - t) * (d + t)`; `t pow 2 <= &1 / &2`] THEN
-  NLIN_TAC []);;
+  NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let LWNF_FACES = par_force LWNF_FACES
+and LWNF_FAR_MARGIN = par_force LWNF_FAR_MARGIN;;
 
 (* Lean: lower_face_and_tilt *)
 let LWNF_LOWER_FACE_AND_TILT = prove

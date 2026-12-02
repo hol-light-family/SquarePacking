@@ -27,13 +27,17 @@ needs "n12/geometry/ClosedFrames.ml";;
 needs "n12/geometry/CP_C981_CornerAdvance.ml";;
 
 (* Lean: S12.turnFrame_inside *)
-let C1090RE_TURN_INSIDE = prove
+let C1090RE_TURN_INSIDE = par_future (fun () ->
+ prove
  (`forall c s u v a x y. linside (--s) c v (--u - a) a x y <=> linside c s u v a x y`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
 (* goals P k from an assumption !i. i < 12 ==> P i (or two-index forms) *)
-let C1090RE_BY_FORALL_TAC =
-  FIRST_ASSUM(fun th -> MATCH_MP_TAC th THEN REWRITE_TAC[ARITH] THEN NO_TAC);;
+let C1090RE_BY_FORALL_TAC = par_future (fun () ->
+ FIRST_ASSUM(fun th -> MATCH_MP_TAC th THEN REWRITE_TAC[ARITH] THEN NO_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1090RE_TURN_INSIDE = par_force C1090RE_TURN_INSIDE
+and C1090RE_BY_FORALL_TAC = par_force C1090RE_BY_FORALL_TAC;;
 
 let C1090RE_SIDE_TAC =
   FIRST
@@ -58,7 +62,8 @@ let C1090RE_BOX = prove
   REWRITE_TAC[c1090ro_input; lcont] THEN MESON_TAC[]);;
 
 (* Lean: nonnegative_northeast_impossible *)
-let C1090RE_NONNEGATIVE_NORTHEAST_IMPOSSIBLE = prove
+let C1090RE_NONNEGATIVE_NORTHEAST_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa cN sN uN vN aN.
      (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090ro_input qc qs qu qv qa /\
      cN * cN + sN * sN = &1 /\ &0 < aN /\ aN = qa 6 /\
@@ -112,10 +117,11 @@ let C1090RE_NONNEGATIVE_NORTHEAST_IMPOSSIBLE = prove
       MAP_EVERY EXISTS_TAC [`&6 / &5`; `&3`; `&2`; `&3`; `&1 / &4`] THEN
       ASM_REWRITE_TAC[] THEN CONV_TAC REAL_RAT_REDUCE_CONV THEN REWRITE_TAC[];
       ALL_TAC] THEN
-    C1090RE_CLASH_TAC `7` `11` `&7 / &5` `&3`]);;
+    C1090RE_CLASH_TAC `7` `11` `&7 / &5` `&3`]));;
 
 (* Lean: negative_alternative *)
-let C1090RE_NEGATIVE_ALTERNATIVE = prove
+let C1090RE_NEGATIVE_ALTERNATIVE = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa cN sN uN vN aN.
      (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090ro_input qc qs qu qv qa /\
      cN * cN + sN * sN = &1 /\ &0 < aN /\
@@ -143,10 +149,11 @@ let C1090RE_NEGATIVE_ALTERNATIVE = prove
            X_GEN_TAC `y:real` THEN DISCH_TAC THEN DISCH_TAC THEN
            MATCH_MP_TAC C1090RO_FOREIGN THEN EXISTS_TAC `10` THEN
            ASM_REWRITE_TAC[ARITH] THEN
-           MATCH_MP_TAC C1090RO_RIGHT_BAR THEN ASM_REWRITE_TAC[]]]);;
+           MATCH_MP_TAC C1090RO_RIGHT_BAR THEN ASM_REWRITE_TAC[]]]));;
 
 (* Lean: shallow_top_impossible *)
-let C1090RE_SHALLOW_TOP_IMPOSSIBLE = prove
+let C1090RE_SHALLOW_TOP_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa cW sW uW vW aW.
      (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090ro_input qc qs qu qv qa /\
      cW * cW + sW * sW = &1 /\ &0 < aW /\ aW = qa 11 /\
@@ -168,7 +175,11 @@ let C1090RE_SHALLOW_TOP_IMPOSSIBLE = prove
     C1090RE_SIDE_TAC; C1090RE_SIDE_TAC; C1090RE_SIDE_TAC; C1090RE_SIDE_TAC; C1090RE_SIDE_TAC;
     C1090RE_BY_FORALL_TAC;
     REWRITE_TAC[ldisj; C1090RO_INSIDE_TRANSLATED] THEN ASM_REWRITE_TAC[] THEN
-    REPEAT GEN_TAC THEN MATCH_MP_TAC C1090RO_APART_AT THEN ASM_REWRITE_TAC[ARITH]]);;
+    REPEAT GEN_TAC THEN MATCH_MP_TAC C1090RO_APART_AT THEN ASM_REWRITE_TAC[ARITH]]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1090RE_NONNEGATIVE_NORTHEAST_IMPOSSIBLE = par_force C1090RE_NONNEGATIVE_NORTHEAST_IMPOSSIBLE
+and C1090RE_NEGATIVE_ALTERNATIVE = par_force C1090RE_NEGATIVE_ALTERNATIVE
+and C1090RE_SHALLOW_TOP_IMPOSSIBLE = par_force C1090RE_SHALLOW_TOP_IMPOSSIBLE;;
 
 (* N = R.translated 2 3, T = W.translated 2 3 *)
 let c1090re_sub = map (subst [`(qa:num->real) 6`, `aR:real`; `(qa:num->real) 11`, `aW:real`]);;

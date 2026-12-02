@@ -6,7 +6,7 @@
 (* ========================================================================= *)
 
 needs "n12/cert/CR_Plan.ml";;
-needs "shared/tools/domains.ml";;
+needs "shared/tools/par.ml";;
 
 (* executable forms of library functions on numerals *)
 let CR_EL_NUM = prove
@@ -46,18 +46,12 @@ let make_cr_cs () =
   Compute.add_thms (cr_base_thms ()) cs;
   List.iter (fun c -> Compute.add_conv c cs) (cr_base_convs ());
   cs;;
-let cr_cs_pool = ref ([] : Compute.compset list);;
 
-(* one compset per OCaml domain (compute.ml state is not domain safe) *)
-let cr_cs_tbl = Array.make 4096 None;;
-let cr_cs_gen = ref 0;;
-let cr_cs () =
-  let i = (Domain.self () :> int) land 4095 in
-  match cr_cs_tbl.(i) with
-    Some (g, cs) when g = !cr_cs_gen -> cs
-  | _ -> let cs = make_cr_cs () in cr_cs_tbl.(i) <- Some (!cr_cs_gen, cs); cs;;
+(* one compset per domain (compute.ml state is not domain safe), see par_local *)
+let cr_cs_cell = ref (par_local make_cr_cs);;
+let cr_cs () = !cr_cs_cell ();;
 (* call after extending cr_extra_thms / cr_extra_convs *)
-let cr_cs_reset () = incr cr_cs_gen; cr_cs_pool := [];;
+let cr_cs_reset () = cr_cs_cell := par_local make_cr_cs;;
 
 let CR_EVAL_CONV tm = Compute.CBV_CONV (cr_cs ()) tm;;
 
@@ -70,34 +64,10 @@ let cr_prove_by_eval defs tm =
   else failwith ("cr_prove_by_eval: evaluates to " ^ string_of_term (rhs (concl th)));;
 
 (* ------------------------------------------------------------------------- *)
-(* A small Domain pool: map f over items with nd domains (results in order). *)
+(* Map f over items in parallel (results in order), shared/tools/par.ml, on  *)
+(* all the domains allowed (sq_domain_cap); the argument nd, the number of   *)
+(* domains the callers used to ask for, is ignored.                          *)
 (* f must not touch shared mutable state (other than read-only data).        *)
 (* ------------------------------------------------------------------------- *)
-let cr_parallel_map nd (f : 'a -> 'b) (items : 'a list) : 'b list =
-  let nd = sq_ndomains nd in
-  let arr = Array.of_list items in
-  let n = Array.length arr in
-  let res = Array.make n None in
-  let next = Atomic.make 0 in
-  let worker () =
-    let rec loop () =
-      let i = Atomic.fetch_and_add next 1 in
-      if i < n then begin
-        res.(i) <- Some (try Ok (f arr.(i)) with e -> Error (Printexc.to_string e));
-        loop ()
-      end in
-    loop () in
-  (* compsets for the workers, built here in the main domain *)
-  let k = max 0 (nd - 1) in
-  while List.length !cr_cs_pool < k do cr_cs_pool := make_cr_cs () :: !cr_cs_pool done;
-  let pool = Array.of_list !cr_cs_pool in
-  let gen = !cr_cs_gen in
-  let ds = List.init k (fun j -> Domain.spawn (fun () ->
-      cr_cs_tbl.((Domain.self () :> int) land 4095) <- Some (gen, pool.(j));
-      worker ())) in
-  worker ();
-  List.iter Domain.join ds;
-  Array.to_list (Array.mapi (fun i r -> match r with
-      Some (Ok x) -> x
-    | Some (Error m) -> failwith (Printf.sprintf "cr_parallel_map item %d: %s" i m)
-    | None -> failwith "cr_parallel_map: missing") res);;
+let cr_parallel_map (_ : int) (f : 'a -> 'b) (items : 'a list) : 'b list =
+  par_map_named "cr_parallel_map" max_int f items;;

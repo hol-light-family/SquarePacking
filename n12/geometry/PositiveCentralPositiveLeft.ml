@@ -88,7 +88,8 @@ let PCPL_LEFT_ALTERNATIVES = prove
   RASM_ARITH_TAC);;
 
 (* Lean: vertex_bounds *)
-let PCPL_VERTEX_BOUNDS = prove
+let PCPL_VERTEX_BOUNDS = par_future (fun () ->
+ prove
  (`forall c s u v a p.
      c977cc_normal c s /\ &1 < a /\ u + a <= &2 * (c + s) /\ v + a <= &2 * c - s /\
      &1 + (c + s) * (&1 - &2 * s) + c * (&1 - p) < c * (v + a)
@@ -111,10 +112,11 @@ let PCPL_VERTEX_BOUNDS = prove
    NLIN_TAC ~deg2:false [];
    PCPL_PROD_TAC `s:real` `&2 * (c + s) - &1 - u` THEN
    PCPL_PROD_TAC `c:real` `&2 * c - s - (v + a)` THEN
-   NLIN_TAC ~deg2:false []]);;
+   NLIN_TAC ~deg2:false []]));;
 
 (* Lean: vertex_closed (private) *)
-let PCPL_VERTEX_CLOSED = prove
+let PCPL_VERTEX_CLOSED = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a
      ==> lclosed c s u v a (c * u - s * (v + a)) (s * u + c * (v + a))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[lclosed] THEN
@@ -122,10 +124,14 @@ let PCPL_VERTEX_CLOSED = prove
                 --s * (c * u - s * (v + a)) + c * (s * u + c * (v + a)) = v + a`
   (fun th -> REWRITE_TAC[th]) THENL
   [CONJ_TAC THEN UNDISCH_TAC `c * c + s * s = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PCPL_VERTEX_BOUNDS = par_force PCPL_VERTEX_BOUNDS
+and PCPL_VERTEX_CLOSED = par_force PCPL_VERTEX_CLOSED;;
 
 (* Lean: own_axis_impossible *)
-let PCPL_OWN_AXIS_IMPOSSIBLE = prove
+let PCPL_OWN_AXIS_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cO sO (uO:real) vO aO cL sL uL vL aL cA sA uA vA aA.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cA * cA + sA * sA = &1 /\ &0 < aA /\
@@ -162,10 +168,11 @@ let PCPL_OWN_AXIS_IMPOSSIBLE = prove
   PCPL_PRODLT_TAC `cL:real`
     `(&1 - (pcplb_vertexdefect cA sA + sA * (&1 - cO))) - (cA * uA - sA * (vA + aA))` THEN
   PCPL_PROD_TAC `sL:real` `(&2 - sA * (&1 - cA)) - (sA * uA + cA * (vA + aA))` THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
 
 (* Lean: central_axis_impossible *)
-let PCPL_CENTRAL_AXIS_IMPOSSIBLE = prove
+let PCPL_CENTRAL_AXIS_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cO sO (uO:real) vO aO cL sL uL vL aL cA sA uA (vA:real) aA.
      cO * cO + sO * sO = &1 /\ &0 < aO /\ cL * cL + sL * sL = &1 /\ &0 < aL /\
      cA * cA + sA * sA = &1 /\ &0 < aA /\
@@ -234,4 +241,7 @@ let PCPL_CENTRAL_AXIS_IMPOSSIBLE = prove
   PCPL_PRODLT_TAC `cO:real` `&2 * (cA + sA) - &1 - uA` THEN
   SUBGOAL_THEN `cO * (&2 * (cA + sA) - &1) <= sA * pceo_b cO sO + TT` ASSUME_TAC THENL
   [EXPAND_TAC "TT" THEN RASM_ARITH_TAC; ALL_TAC] THEN
-  NLIN_TAC ~deg2:false []);;
+  NLIN_TAC ~deg2:false []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let PCPL_OWN_AXIS_IMPOSSIBLE = par_force PCPL_OWN_AXIS_IMPOSSIBLE
+and PCPL_CENTRAL_AXIS_IMPOSSIBLE = par_force PCPL_CENTRAL_AXIS_IMPOSSIBLE;;

@@ -32,9 +32,9 @@ let mq_extended n owned =
   let owned = List.sort compare owned in
   let (_, m, k, ow, uin, uout) = slq_data n in
   if not (mq_compatible (mq_signature n) m k owned) then failwith "mq_extended: not compatible" else
-  try Hashtbl.find LQ_TABLE (m, k, owned) with Not_found ->
+  try locked_find LQ_TABLE (m, k, owned) with Not_found ->
   let th = query_theorem (-1, m, k, owned, uin, uout) in
-  Hashtbl.add LQ_TABLE (m, k, owned) th; th;;
+  locked_add LQ_TABLE (m, k, owned) th; th;;
 
 (* Lean: SingleDomain.actual (Check: budget equalities, upper <= 3, every subset of the
    interval allowed or refuted by a compatible extended query) *)

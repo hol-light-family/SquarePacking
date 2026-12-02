@@ -20,15 +20,17 @@ let C981OO_UNFOLD_TAC t =
   MP_TAC(ASSUME t) THEN REWRITE_TAC[linside] THEN CONV_TAC REAL_RAT_REDUCE_CONV THEN
   STRIP_TAC;;
 
-let C981OO_POS_OF_MUL = prove
+let C981OO_POS_OF_MUL = par_future (fun () ->
+ prove
  (`forall k x. &0 < k /\ &0 < k * x ==> &0 < x`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM REAL_NOT_LE] THEN DISCH_TAC THEN
   SUBGOAL_THEN `&0 <= k * --x` MP_TAC THENL
   [MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: components (private) *)
-let C981OO_COMPONENTS = prove
+let C981OO_COMPONENTS = par_future (fun () ->
+ prove
  (`forall c s. &0 <= c /\ &0 <= s /\ c pow 2 + s pow 2 = &1 /\ &50 / &37 < c + s
      ==> &23 / &50 < c /\ &23 / &50 < s`,
   SUBGOAL_THEN `forall x y. &0 <= x /\ &0 <= y /\ x pow 2 + y pow 2 = &1 /\ &50 / &37 < x + y
@@ -39,10 +41,14 @@ let C981OO_COMPONENTS = prove
    C981OO_PROD `&0 <= (&23 / &50 - x) * (&27 / &10 - &2 * (x + &23 / &50))` THEN
    ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THENL
-  [EXISTS_TAC `s:real`; EXISTS_TAC `c:real`] THEN ASM_REAL_ARITH_TAC);;
+  [EXISTS_TAC `s:real`; EXISTS_TAC `c:real`] THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981OO_POS_OF_MUL = par_force C981OO_POS_OF_MUL
+and C981OO_COMPONENTS = par_force C981OO_COMPONENTS;;
 
 (* Lean: vertex_margin (private) *)
-let C981OO_VERTEX_MARGIN = prove
+let C981OO_VERTEX_MARGIN = par_future (fun () ->
+ prove
  (`forall c s. &0 < c /\ &0 <= s /\ c pow 2 + s pow 2 = &1 /\ &50 / &37 < c + s
      ==> &0 < (&17 / &500) * c + (&13 / &50) * s pow 2 - (&1 - c) * (&1 - s)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -79,14 +85,18 @@ let C981OO_VERTEX_MARGIN = prove
    [UNDISCH_TAC `c * c + s * s = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
    C981OO_PROD `&0 < c * (&1 + c)` THEN
    C981OO_PROD `&0 <= (s * s) * (s + (&13 / &50) * c - &37 / &50)` THEN
-   ASM_REAL_ARITH_TAC]);;
+   ASM_REAL_ARITH_TAC]));;
 
-let C981OO_PROJECTION = prove
+let C981OO_PROJECTION = par_future (fun () ->
+ prove
  (`forall X Y. X * X + Y * Y = &2669 / &2500 ==> X < &517 / &500`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM REAL_NOT_LE] THEN DISCH_TAC THEN
   SUBGOAL_THEN `&517 / &500 * &517 / &500 <= X * X` MP_TAC THENL
   [MATCH_MP_TAC REAL_LE_MUL2 THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
-  MP_TAC(SPEC `Y:real` REAL_LE_SQUARE) THEN ASM_REAL_ARITH_TAC);;
+  MP_TAC(SPEC `Y:real` REAL_LE_SQUARE) THEN ASM_REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981OO_VERTEX_MARGIN = par_force C981OO_VERTEX_MARGIN
+and C981OO_PROJECTION = par_force C981OO_PROJECTION;;
 
 (* Lean: bounds *)
 let C981OO_BOUNDS = prove

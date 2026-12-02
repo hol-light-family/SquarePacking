@@ -50,17 +50,22 @@ let c983fmcm_r = parse_term c983fmcm_r_s;;
 let C983FMCM_FACT t tac = SUBGOAL_THEN t ASSUME_TAC THENL [tac; ALL_TAC];;
 
 (* sign transfer through a positive multiplier *)
-let C983FMCM_SGN = prove
+let C983FMCM_SGN = par_future (fun () ->
+ prove
  (`forall x m y. &0 < m /\ x * m = y
            ==> (x <= &0 <=> y <= &0) /\ (&0 <= x <=> &0 <= y) /\ (&0 < x <=> &0 < y)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
-  REPEAT CONJ_TAC THEN EQ_TAC THEN DISCH_TAC THEN NLIN_TAC []);;
+  REPEAT CONJ_TAC THEN EQ_TAC THEN DISCH_TAC THEN NLIN_TAC []));;
 
-let C983FMCM_MULT_POS = prove
+let C983FMCM_MULT_POS = par_future (fun () ->
+ prove
  (`forall w z k. &0 < (&1 + w * w) pow 2 * (&1 + z * z) pow k`,
   REPEAT GEN_TAC THEN MATCH_MP_TAC REAL_LT_MUL THEN CONJ_TAC THEN
   MATCH_MP_TAC REAL_POW_LT THEN REWRITE_TAC[REAL_ARITH `&0 < &1 + x <=> -- &1 < x`] THEN
-  MATCH_MP_TAC(REAL_ARITH `&0 <= x ==> -- &1 < x`) THEN REWRITE_TAC[REAL_LE_SQUARE]);;
+  MATCH_MP_TAC(REAL_ARITH `&0 <= x ==> -- &1 < x`) THEN REWRITE_TAC[REAL_LE_SQUARE]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983FMCM_SGN = par_force C983FMCM_SGN
+and C983FMCM_MULT_POS = par_force C983FMCM_MULT_POS;;
 
 (* half-angle coordinates of a canonical unit normal (b,t), w = t/(1+b) *)
 let C983FMCM_HALF_ANGLE = prove
@@ -108,14 +113,19 @@ let C983FMCM_HANDELMAN_TAC pcert (asl,g as gl) =
      (RASM_ARITH_TAC ORELSE (MATCH_MP_TAC REAL_POW_LE THEN RASM_ARITH_TAC))]) gl;;
 
 (* helper: section 5.1 positivity in half-angle form *)
-let C983FMCM_PGM_POS = prove
+let C983FMCM_PGM_POS = par_future (fun () ->
+ prove
  ((parse_term ("!w z. &0 <= w /\\ w <= z /\\ &1 / &4 < z /\\ z < &13 / &50 ==> &0 < " ^ c983fmcm_pgm_s ^ "")),
-  REPEAT GEN_TAC THEN STRIP_TAC THEN C983FMCM_HANDELMAN_TAC c983fmcm_hm);;
+  REPEAT GEN_TAC THEN STRIP_TAC THEN C983FMCM_HANDELMAN_TAC c983fmcm_hm));;
 
 (* helper: section 5.2 positivity in half-angle form *)
-let C983FMCM_PGP_POS = prove
+let C983FMCM_PGP_POS = par_future (fun () ->
+ prove
  ((parse_term ("!w z. z <= w /\\ w <= &5 / &12 /\\ &1 / &4 < z /\\ z < &13 / &50 ==> &0 < " ^ c983fmcm_pgp_s ^ "")),
-  REPEAT GEN_TAC THEN STRIP_TAC THEN C983FMCM_HANDELMAN_TAC c983fmcm_hp);;
+  REPEAT GEN_TAC THEN STRIP_TAC THEN C983FMCM_HANDELMAN_TAC c983fmcm_hp));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C983FMCM_PGM_POS = par_force C983FMCM_PGM_POS
+and C983FMCM_PGP_POS = par_force C983FMCM_PGP_POS;;
 
 (* goal &0 <= e (or &0 < e) with e rational in b,t,d,r (denominators b, d):
    e = n / (b * d), n * M = p in half-angle coordinates (M > 0), then ptac

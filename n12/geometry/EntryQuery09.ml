@@ -16,64 +16,123 @@ needs "n12/geometry/Cases_C713_EntryQueryBase.ml";;
 let c713eq_idx n = 2000000 + n;;
 let c713eq_register n (_, m, k, ow, uin, uout) th =
   let i = c713eq_idx n and ow = List.sort compare ow in
-  Hashtbl.replace SLQ_HIST i (i, m, k, ow, uin, uout);
-  Hashtbl.replace SLQ_TBL i (m, k, ow, th); th;;
+  locked_replace SLQ_HIST i (i, m, k, ow, uin, uout);
+  locked_replace SLQ_TBL i (m, k, ow, th); th;;
 
 (* Lean: query713_576, query713_576_checked (localQuery1572) *)
-let QUERY713_576_CHECKED = let (_, _, _, th) = slq_select 1572 in c713eq_register 576 (slq_data 1572) th;;
+let QUERY713_576_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1572 in c713eq_register 576 (slq_data 1572) th);;
 (* Lean: query713_577, query713_577_checked (localQuery1573) *)
-let QUERY713_577_CHECKED = let (_, _, _, th) = slq_select 1573 in c713eq_register 577 (slq_data 1573) th;;
+let QUERY713_577_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1573 in c713eq_register 577 (slq_data 1573) th);;
 (* Lean: query713_578, query713_578_checked (localQuery1574) *)
-let QUERY713_578_CHECKED = let (_, _, _, th) = slq_select 1574 in c713eq_register 578 (slq_data 1574) th;;
+let QUERY713_578_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1574 in c713eq_register 578 (slq_data 1574) th);;
 (* Lean: query713_579, query713_579_checked (localQuery1575) *)
-let QUERY713_579_CHECKED = let (_, _, _, th) = slq_select 1575 in c713eq_register 579 (slq_data 1575) th;;
+let QUERY713_579_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1575 in c713eq_register 579 (slq_data 1575) th);;
 (* Lean: query713_580, query713_580_checked (localQuery1576) *)
-let QUERY713_580_CHECKED = let (_, _, _, th) = slq_select 1576 in c713eq_register 580 (slq_data 1576) th;;
+let QUERY713_580_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1576 in c713eq_register 580 (slq_data 1576) th);;
 (* Lean: query713_581, query713_581_checked (localQuery1577) *)
-let QUERY713_581_CHECKED = let (_, _, _, th) = slq_select 1577 in c713eq_register 581 (slq_data 1577) th;;
+let QUERY713_581_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1577 in c713eq_register 581 (slq_data 1577) th);;
 (* Lean: query713_582, query713_582_checked (localQuery1578) *)
-let QUERY713_582_CHECKED = let (_, _, _, th) = slq_select 1578 in c713eq_register 582 (slq_data 1578) th;;
+let QUERY713_582_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1578 in c713eq_register 582 (slq_data 1578) th);;
 (* Lean: query713_583, query713_583_checked (localQuery1579) *)
-let QUERY713_583_CHECKED = let (_, _, _, th) = slq_select 1579 in c713eq_register 583 (slq_data 1579) th;;
+let QUERY713_583_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1579 in c713eq_register 583 (slq_data 1579) th);;
 (* Lean: query713_584, query713_584_checked (localQuery1580) *)
-let QUERY713_584_CHECKED = let (_, _, _, th) = slq_select 1580 in c713eq_register 584 (slq_data 1580) th;;
+let QUERY713_584_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1580 in c713eq_register 584 (slq_data 1580) th);;
 (* Lean: query713_585, query713_585_checked (localQuery1581) *)
-let QUERY713_585_CHECKED = let (_, _, _, th) = slq_select 1581 in c713eq_register 585 (slq_data 1581) th;;
+let QUERY713_585_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1581 in c713eq_register 585 (slq_data 1581) th);;
 (* Lean: query713_586, query713_586_checked (localQuery1582) *)
-let QUERY713_586_CHECKED = let (_, _, _, th) = slq_select 1582 in c713eq_register 586 (slq_data 1582) th;;
+let QUERY713_586_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1582 in c713eq_register 586 (slq_data 1582) th);;
 (* Lean: query713_587, query713_587_checked (localQuery1583) *)
-let QUERY713_587_CHECKED = let (_, _, _, th) = slq_select 1583 in c713eq_register 587 (slq_data 1583) th;;
+let QUERY713_587_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1583 in c713eq_register 587 (slq_data 1583) th);;
 (* Lean: query713_588, query713_588_checked (localQuery1584) *)
-let QUERY713_588_CHECKED = let (_, _, _, th) = slq_select 1584 in c713eq_register 588 (slq_data 1584) th;;
+let QUERY713_588_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1584 in c713eq_register 588 (slq_data 1584) th);;
 (* Lean: query713_589, query713_589_checked (localQuery1585) *)
-let QUERY713_589_CHECKED = let (_, _, _, th) = slq_select 1585 in c713eq_register 589 (slq_data 1585) th;;
+let QUERY713_589_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1585 in c713eq_register 589 (slq_data 1585) th);;
 (* Lean: query713_590, query713_590_checked (localQuery1586) *)
-let QUERY713_590_CHECKED = let (_, _, _, th) = slq_select 1586 in c713eq_register 590 (slq_data 1586) th;;
+let QUERY713_590_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1586 in c713eq_register 590 (slq_data 1586) th);;
 (* Lean: query713_591, query713_591_checked (localQuery1588) *)
-let QUERY713_591_CHECKED = let (_, _, _, th) = slq_select 1588 in c713eq_register 591 (slq_data 1588) th;;
+let QUERY713_591_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1588 in c713eq_register 591 (slq_data 1588) th);;
 (* Lean: query713_592, query713_592_checked (localQuery1591) *)
-let QUERY713_592_CHECKED = let (_, _, _, th) = slq_select 1591 in c713eq_register 592 (slq_data 1591) th;;
+let QUERY713_592_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1591 in c713eq_register 592 (slq_data 1591) th);;
 (* Lean: query713_593, query713_593_checked (localQuery1598) *)
-let QUERY713_593_CHECKED = let (_, _, _, th) = slq_select 1598 in c713eq_register 593 (slq_data 1598) th;;
+let QUERY713_593_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1598 in c713eq_register 593 (slq_data 1598) th);;
 (* Lean: query713_594, query713_594_checked (localQuery1604) *)
-let QUERY713_594_CHECKED = let (_, _, _, th) = slq_select 1604 in c713eq_register 594 (slq_data 1604) th;;
+let QUERY713_594_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1604 in c713eq_register 594 (slq_data 1604) th);;
 (* Lean: query713_595, query713_595_checked (localQuery1617) *)
-let QUERY713_595_CHECKED = let (_, _, _, th) = slq_select 1617 in c713eq_register 595 (slq_data 1617) th;;
+let QUERY713_595_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1617 in c713eq_register 595 (slq_data 1617) th);;
 (* Lean: query713_596, query713_596_checked (localQuery1626) *)
-let QUERY713_596_CHECKED = let (_, _, _, th) = slq_select 1626 in c713eq_register 596 (slq_data 1626) th;;
+let QUERY713_596_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1626 in c713eq_register 596 (slq_data 1626) th);;
 (* Lean: query713_597, query713_597_checked (localQuery1644) *)
-let QUERY713_597_CHECKED = let (_, _, _, th) = slq_select 1644 in c713eq_register 597 (slq_data 1644) th;;
+let QUERY713_597_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1644 in c713eq_register 597 (slq_data 1644) th);;
 (* Lean: query713_598, query713_598_checked (localQuery1635) *)
-let QUERY713_598_CHECKED = let (_, _, _, th) = slq_select 1635 in c713eq_register 598 (slq_data 1635) th;;
+let QUERY713_598_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1635 in c713eq_register 598 (slq_data 1635) th);;
 (* Lean: query713_599, query713_599_checked (localQuery1645) *)
-let QUERY713_599_CHECKED = let (_, _, _, th) = slq_select 1645 in c713eq_register 599 (slq_data 1645) th;;
+let QUERY713_599_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1645 in c713eq_register 599 (slq_data 1645) th);;
 (* Lean: query713_600, query713_600_checked (localQuery1646) *)
-let QUERY713_600_CHECKED = let (_, _, _, th) = slq_select 1646 in c713eq_register 600 (slq_data 1646) th;;
+let QUERY713_600_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1646 in c713eq_register 600 (slq_data 1646) th);;
 (* Lean: query713_601, query713_601_checked (localQuery1636) *)
-let QUERY713_601_CHECKED = let (_, _, _, th) = slq_select 1636 in c713eq_register 601 (slq_data 1636) th;;
+let QUERY713_601_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1636 in c713eq_register 601 (slq_data 1636) th);;
 (* Lean: query713_602, query713_602_checked (localQuery1637) *)
-let QUERY713_602_CHECKED = let (_, _, _, th) = slq_select 1637 in c713eq_register 602 (slq_data 1637) th;;
+let QUERY713_602_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1637 in c713eq_register 602 (slq_data 1637) th);;
 (* Lean: query713_603, query713_603_checked (localQuery1647) *)
-let QUERY713_603_CHECKED = let (_, _, _, th) = slq_select 1647 in c713eq_register 603 (slq_data 1647) th;;
+let QUERY713_603_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1647 in c713eq_register 603 (slq_data 1647) th);;
 (* Lean: query713_604, query713_604_checked (localQuery1638) *)
-let QUERY713_604_CHECKED = let (_, _, _, th) = slq_select 1638 in c713eq_register 604 (slq_data 1638) th;;
+let QUERY713_604_CHECKED = par_future (fun () ->
+ let (_, _, _, th) = slq_select 1638 in c713eq_register 604 (slq_data 1638) th);;
+(* the 29 computations above are independent and run in parallel (par.ml) *)
+let QUERY713_576_CHECKED = par_force QUERY713_576_CHECKED
+and QUERY713_577_CHECKED = par_force QUERY713_577_CHECKED
+and QUERY713_578_CHECKED = par_force QUERY713_578_CHECKED
+and QUERY713_579_CHECKED = par_force QUERY713_579_CHECKED
+and QUERY713_580_CHECKED = par_force QUERY713_580_CHECKED
+and QUERY713_581_CHECKED = par_force QUERY713_581_CHECKED
+and QUERY713_582_CHECKED = par_force QUERY713_582_CHECKED
+and QUERY713_583_CHECKED = par_force QUERY713_583_CHECKED
+and QUERY713_584_CHECKED = par_force QUERY713_584_CHECKED
+and QUERY713_585_CHECKED = par_force QUERY713_585_CHECKED
+and QUERY713_586_CHECKED = par_force QUERY713_586_CHECKED
+and QUERY713_587_CHECKED = par_force QUERY713_587_CHECKED
+and QUERY713_588_CHECKED = par_force QUERY713_588_CHECKED
+and QUERY713_589_CHECKED = par_force QUERY713_589_CHECKED
+and QUERY713_590_CHECKED = par_force QUERY713_590_CHECKED
+and QUERY713_591_CHECKED = par_force QUERY713_591_CHECKED
+and QUERY713_592_CHECKED = par_force QUERY713_592_CHECKED
+and QUERY713_593_CHECKED = par_force QUERY713_593_CHECKED
+and QUERY713_594_CHECKED = par_force QUERY713_594_CHECKED
+and QUERY713_595_CHECKED = par_force QUERY713_595_CHECKED
+and QUERY713_596_CHECKED = par_force QUERY713_596_CHECKED
+and QUERY713_597_CHECKED = par_force QUERY713_597_CHECKED
+and QUERY713_598_CHECKED = par_force QUERY713_598_CHECKED
+and QUERY713_599_CHECKED = par_force QUERY713_599_CHECKED
+and QUERY713_600_CHECKED = par_force QUERY713_600_CHECKED
+and QUERY713_601_CHECKED = par_force QUERY713_601_CHECKED
+and QUERY713_602_CHECKED = par_force QUERY713_602_CHECKED
+and QUERY713_603_CHECKED = par_force QUERY713_603_CHECKED
+and QUERY713_604_CHECKED = par_force QUERY713_604_CHECKED;;

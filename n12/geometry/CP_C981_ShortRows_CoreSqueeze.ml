@@ -35,7 +35,8 @@ let C981SQ_CORNER = prove
   ASM_REWRITE_TAC[]);;
 
 (* Lean: project_upper (private) *)
-let C981SQ_PROJECT_UPPER = prove
+let C981SQ_PROJECT_UPPER = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny U V. c * c + s * s = &1 /\ &0 < a /\
      (u <= U /\ U <= u + a) /\ (v <= V /\ V <= v + a)
      ==> (nx * c + ny * s) * U + (--nx * s + ny * c) * V <= ABT_upper c s u v a nx ny`,
@@ -43,10 +44,11 @@ let C981SQ_PROJECT_UPPER = prove
   MP_TAC(SPECL [`c:real`; `s:real`; `u:real`; `v:real`; `a:real`;
                 `c * U - s * V`; `s * U + c * V`; `nx:real`; `ny:real`] ABT_CLOSED_BOUNDS) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC C981SQ_CORNER THEN
-                  ASM_REWRITE_TAC[]; REAL_ARITH_TAC]);;
+                  ASM_REWRITE_TAC[]; REAL_ARITH_TAC]));;
 
 (* Lean: project_lower (private) *)
-let C981SQ_PROJECT_LOWER = prove
+let C981SQ_PROJECT_LOWER = par_future (fun () ->
+ prove
  (`forall c s u v a nx ny U V. c * c + s * s = &1 /\ &0 < a /\
      (u <= U /\ U <= u + a) /\ (v <= V /\ V <= v + a)
      ==> ABT_lower c s u v a nx ny <= (nx * c + ny * s) * U + (--nx * s + ny * c) * V`,
@@ -54,10 +56,11 @@ let C981SQ_PROJECT_LOWER = prove
   MP_TAC(SPECL [`c:real`; `s:real`; `u:real`; `v:real`; `a:real`;
                 `c * U - s * V`; `s * U + c * V`; `nx:real`; `ny:real`] ABT_CLOSED_BOUNDS) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC C981SQ_CORNER THEN
-                  ASM_REWRITE_TAC[]; REAL_ARITH_TAC]);;
+                  ASM_REWRITE_TAC[]; REAL_ARITH_TAC]));;
 
 (* Lean: core_faces *)
-let C981SQ_CORE_FACES = prove
+let C981SQ_CORE_FACES = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ c977cc_normal c s /\
      linside c s u v a (&87 / &50) (&2) /\
@@ -82,17 +85,19 @@ let C981SQ_CORE_FACES = prove
   [UNDISCH_TAC `~linside c s u v a (&33 / &20) (&47 / &20)` THEN
    REWRITE_TAC[linside] THEN RASM_ARITH_TAC; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC C981SR_CORE_BOUNDS THEN
-  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC);;
+  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC));;
 
 (* Lean: coefficient_positive (private) *)
-let C981SQ_COEFFICIENT_POSITIVE = prove
+let C981SQ_COEFFICIENT_POSITIVE = par_future (fun () ->
+ prove
  (`forall c s b t. c981sr_core c s /\ &0 < b /\ --b <= t ==> &0 < c * b + s * t`,
   REPEAT STRIP_TAC THEN C981SR_CORE_TAC THEN
   C981SQ_PROD `&0 <= s * (t + b)` THEN C981SQ_PROD `&0 < b * (c - s)` THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
 
 (* Lean: corner_faces (private) *)
-let C981SQ_CORNER_FACES = prove
+let C981SQ_CORNER_FACES = par_future (fun () ->
+ prove
  (`forall c s u v a. &0 < c /\ abs s <= c /\
      linside c s u v a (&47 / &20) (&33 / &20) /\ linside c s u v a (&3) (&87 / &50) /\
      ~linside c s u v a (&3) (&1)
@@ -102,17 +107,19 @@ let C981SQ_CORNER_FACES = prove
   C981SQ_UNFOLD_TAC `linside c s u v a (&3) (&87 / &50)` THEN
   UNDISCH_TAC `~linside c s u v a (&3) (&1)` THEN UNDISCH_TAC `abs s <= c` THEN
   REWRITE_TAC[linside; REAL_ABS_BOUNDS] THEN DISCH_THEN(CONJUNCTS_THEN ASSUME_TAC) THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: positive_corner_low (private) *)
-let C981SQ_POSITIVE_CORNER_LOW = prove
+let C981SQ_POSITIVE_CORNER_LOW = par_future (fun () ->
+ prove
  (`forall c s u v a. &0 <= s /\ linside c s u v a (&3) (&87 / &50) /\
      (u + a <= &3 * c + s \/ c - &3 * s <= v)
      ==> c - &3 * s <= v`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[linside] THEN STRIP_TAC THEN ASM_REAL_ARITH_TAC);;
+  REPEAT GEN_TAC THEN REWRITE_TAC[linside] THEN STRIP_TAC THEN ASM_REAL_ARITH_TAC));;
 
 (* Lean: advanced_faces (private) *)
-let C981SQ_ADVANCED_FACES = prove
+let C981SQ_ADVANCED_FACES = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < c /\ abs s <= c /\
      linside c s u v a (&47 / &20) (&33 / &20) /\ linside c s u v a (&3) (&87 / &50) /\
      ~linside c s u v a (&14 / &5) (&1) /\
@@ -125,10 +132,11 @@ let C981SQ_ADVANCED_FACES = prove
   C981SQ_UNFOLD_TAC `linside c s u v a (&3) (&87 / &50)` THEN
   UNDISCH_TAC `~linside c s u v a (&14 / &5) (&1)` THEN UNDISCH_TAC `abs s <= c` THEN
   REWRITE_TAC[linside; REAL_ABS_BOUNDS] THEN DISCH_THEN(CONJUNCTS_THEN ASSUME_TAC) THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: positive_advanced_modes (private) *)
-let C981SQ_POSITIVE_ADVANCED_MODES = prove
+let C981SQ_POSITIVE_ADVANCED_MODES = par_future (fun () ->
+ prove
  (`forall c s u v a. &0 < c /\ &0 <= s /\
      linside c s u v a (&47 / &20) (&33 / &20) /\ linside c s u v a (&3) (&87 / &50) /\
      ~linside c s u v a (&14 / &5) (&1)
@@ -137,7 +145,16 @@ let C981SQ_POSITIVE_ADVANCED_MODES = prove
   C981SQ_UNFOLD_TAC `linside c s u v a (&47 / &20) (&33 / &20)` THEN
   C981SQ_UNFOLD_TAC `linside c s u v a (&3) (&87 / &50)` THEN
   UNDISCH_TAC `~linside c s u v a (&14 / &5) (&1)` THEN
-  REWRITE_TAC[linside] THEN RASM_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN RASM_ARITH_TAC));;
+(* the 8 computations above are independent and run in parallel (par.ml) *)
+let C981SQ_PROJECT_UPPER = par_force C981SQ_PROJECT_UPPER
+and C981SQ_PROJECT_LOWER = par_force C981SQ_PROJECT_LOWER
+and C981SQ_CORE_FACES = par_force C981SQ_CORE_FACES
+and C981SQ_COEFFICIENT_POSITIVE = par_force C981SQ_COEFFICIENT_POSITIVE
+and C981SQ_CORNER_FACES = par_force C981SQ_CORNER_FACES
+and C981SQ_POSITIVE_CORNER_LOW = par_force C981SQ_POSITIVE_CORNER_LOW
+and C981SQ_ADVANCED_FACES = par_force C981SQ_ADVANCED_FACES
+and C981SQ_POSITIVE_ADVANCED_MODES = par_force C981SQ_POSITIVE_ADVANCED_MODES;;
 
 (* one separating-axis case of `axes` *)
 let C981SQ_CASE_TAC nx ny swap radius points =
@@ -206,7 +223,8 @@ let C981SQ_AXES = prove
      [qA,(`&47 / &20`,`&47 / &20`); qB,(`&47 / &20`,`&33 / &20`)]]);;
 
 (* Lean: backward_impossible (private) *)
-let C981SQ_BACKWARD_IMPOSSIBLE = prove
+let C981SQ_BACKWARD_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB.
      cA * cA + sA * sA = &1 /\ &0 < aA /\ cB * cB + sB * sB = &1 /\ &0 < aB /\
      &1 < aA /\ c981sr_core cA sA /\ &0 < cB /\ abs sB <= cB /\ sB <= &0 /\
@@ -239,10 +257,11 @@ let C981SQ_BACKWARD_IMPOSSIBLE = prove
     cB * (cA - &7 / &10 + (&7 / &20) * sA pow 2 + (&61 / &100) * cA * sA) +
     sB * (sA + &9 / &100 + (&61 / &100) * sA pow 2 - (&7 / &20) * cA * sA)` MP_TAC THENL
   [UNDISCH_TAC `cA * cA + sA * sA = &1` THEN CONV_TAC REAL_RING; ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: own_v_impossible (private) *)
-let C981SQ_OWN_V_IMPOSSIBLE = prove
+let C981SQ_OWN_V_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB.
      cA * cA + sA * sA = &1 /\ &0 < aA /\ cB * cB + sB * sB = &1 /\ &0 < aB /\
      &1 < aB /\ &1 < aA /\ c981sr_core cA sA /\ &0 < cB /\ abs sB <= cB /\
@@ -306,10 +325,11 @@ let C981SQ_OWN_V_IMPOSSIBLE = prove
    [MP_TAC(SPECL [`cB:real`; `sB:real`; `uB:real`; `vB:real`; `aB:real`] C981SQ_ADVANCED_FACES) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[REAL_ABS_BOUNDS] THEN ASM_REAL_ARITH_TAC; DISCH_TAC] THEN
     RASM_ARITH_TAC;
-    RASM_ARITH_TAC]]);;
+    RASM_ARITH_TAC]]));;
 
 (* Lean: a_v_impossible (private) *)
-let C981SQ_A_V_IMPOSSIBLE = prove
+let C981SQ_A_V_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall cA sA uA vA aA cB sB uB vB aB.
      cA * cA + sA * sA = &1 /\ &0 < aA /\ cB * cB + sB * sB = &1 /\ &0 < aB /\
      &1 < aB /\ c981sr_core cA sA /\ &0 < cB /\ abs sB <= cB /\
@@ -438,7 +458,11 @@ let C981SQ_A_V_IMPOSSIBLE = prove
      ASM_REWRITE_TAC[REAL_ABS_BOUNDS] THEN ASM_REAL_ARITH_TAC];
     FIRST_X_ASSUM(MATCH_MP_TAC o check (fun th -> is_imp(concl th) &&
       concl th = `cB - (&14 / &5) * sB <= vB ==> false`)) THEN
-    ASM_REAL_ARITH_TAC]]);;
+    ASM_REAL_ARITH_TAC]]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C981SQ_BACKWARD_IMPOSSIBLE = par_force C981SQ_BACKWARD_IMPOSSIBLE
+and C981SQ_OWN_V_IMPOSSIBLE = par_force C981SQ_OWN_V_IMPOSSIBLE
+and C981SQ_A_V_IMPOSSIBLE = par_force C981SQ_A_V_IMPOSSIBLE;;
 
 (* Lean: impossible *)
 let C981SQ_IMPOSSIBLE = prove

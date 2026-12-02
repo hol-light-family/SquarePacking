@@ -9,26 +9,32 @@ needs "n12/geometry/ClosedFrames.ml";;
 needs "n12/geometry/CP_CommonCases_CanonicalScalars.ml";;
 needs "n12/geometry/CentralEscapeSegment.ml";;
 
-let OCOCRG_LIN_TAC =
-  REPEAT(FIRST_X_ASSUM(fun th ->
+let OCOCRG_LIN_TAC = par_future (fun () ->
+ REPEAT(FIRST_X_ASSUM(fun th ->
     if is_forall(concl th) then ALL_TAC else NO_TAC)) THEN
   REPEAT(POP_ASSUM MP_TAC) THEN
-  REWRITE_TAC[linside; lclosed; REAL_ABS_BOUNDS] THEN REAL_ARITH_TAC;;
+  REWRITE_TAC[linside; lclosed; REAL_ABS_BOUNDS] THEN REAL_ARITH_TAC);;
 
-let OCOCRG_DIV_LT = prove
+let OCOCRG_DIV_LT = par_future (fun () ->
+ prove
  (`forall x y p q. &0 < p /\ &0 < q ==> (x / p < y / q <=> x * q < y * p)`,
   REPEAT STRIP_TAC THEN ASM_SIMP_TAC[REAL_LT_LDIV_EQ] THEN
   REWRITE_TAC[REAL_ARITH `y / q * p = (y * p) / q`] THEN
-  ASM_SIMP_TAC[REAL_LT_RDIV_EQ]);;
+  ASM_SIMP_TAC[REAL_LT_RDIV_EQ]));;
 
 (* Lean: common_interval (private) *)
-let OCOCRG_COMMON_INTERVAL = prove
+let OCOCRG_COMMON_INTERVAL = par_future (fun () ->
+ prove
  (`forall a b c d e f.
       a < d /\ a < e /\ a < f /\ b < d /\ b < e /\ b < f /\ c < d /\ c < e /\ c < f
       ==> exists x. a < x /\ b < x /\ c < x /\ x < d /\ x < e /\ x < f`,
   REPEAT STRIP_TAC THEN
   EXISTS_TAC `(max a (max b c) + min d (min e f)) / &2` THEN
-  ASM_REAL_ARITH_TAC);;
+  ASM_REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let OCOCRG_LIN_TAC = par_force OCOCRG_LIN_TAC
+and OCOCRG_DIV_LT = par_force OCOCRG_DIV_LT
+and OCOCRG_COMMON_INTERVAL = par_force OCOCRG_COMMON_INTERVAL;;
 
 (* Lean: upper_bar (private) *)
 let OCOCRG_UPPER_BAR = prove
@@ -59,7 +65,8 @@ let OCOCRG_UPPER_BAR = prove
   RASM_ARITH_TAC);;
 
 (* Lean: positive_impossible (private) *)
-let OCOCRG_POSITIVE_IMPOSSIBLE = prove
+let OCOCRG_POSITIVE_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall c s u v a h0 h1.
       c * c + s * s = &1 /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
       &13 / &20 <= h0 /\ h0 < &1 /\ &13 / &20 <= h1 /\ h1 < &1 /\
@@ -133,14 +140,18 @@ let OCOCRG_POSITIVE_IMPOSSIBLE = prove
   NLIN_FACTS_TAC []
    [`&0 <= s * u`; `&0 <= c * (v - --(&13 / &20) * s)`;
     `&0 < (a - &1) * (c + s)`; `&0 <= c * s`] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
 (* Lean: mirror, mirror_inside (private) *)
-let OCOCRG_MIRROR_INSIDE = prove
+let OCOCRG_MIRROR_INSIDE = par_future (fun () ->
+ prove
  (`forall c s u v a x y.
       linside c (--s) (&13 / &20 * c - u - a) (v + &13 / &20 * s) a x y <=>
       linside c s u v a (&13 / &20 - x) y`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let OCOCRG_POSITIVE_IMPOSSIBLE = par_force OCOCRG_POSITIVE_IMPOSSIBLE
+and OCOCRG_MIRROR_INSIDE = par_force OCOCRG_MIRROR_INSIDE;;
 
 (* Lean: local_impossible *)
 let OCOCRG_LOCAL_IMPOSSIBLE = prove

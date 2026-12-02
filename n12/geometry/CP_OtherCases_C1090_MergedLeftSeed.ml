@@ -32,7 +32,8 @@ let C1090MLS_WB_UPPER = prove
   NLIN_TAC []);;
 
 (* helper: localq_geom.ml WALL_BRIDGE_FRAME *)
-let C1090MLS_WALL_BRIDGE_FRAME = prove
+let C1090MLS_WALL_BRIDGE_FRAME = par_future (fun () ->
+ prove
  (`forall X Y c s l t.
         &1 < l /\ &0 <= c /\ &0 <= s /\ c * c + s * s = &1 /\
         l * (c + s) / &2 <= X /\
@@ -52,10 +53,11 @@ let C1090MLS_WALL_BRIDGE_FRAME = prove
   UNDISCH_TAC `vector[&457 / &500; &2] IN osq X Y c s l` THEN
   REWRITE_TAC[IN_OSQ; ABS_LT_BANDS] THEN REPEAT STRIP_TAC THEN FRAME_FACTS_TAC THEN
   REPEAT CONJ_TAC THEN TRY(ASM_REAL_ARITH_TAC THEN NO_TAC) THEN
-  NLIN_TAC [SQ_NONNEG `c - s`]);;
+  NLIN_TAC [SQ_NONNEG `c - s`]));;
 
 (* helper: left half of S12.positive_frame_wall_bounds (only the wall x >= 0) *)
-let C1090MLS_POSITIVE_LEFT_WALL = prove
+let C1090MLS_POSITIVE_LEFT_WALL = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &0 <= c /\ &0 <= s /\
                (forall x y. linside c s u v a x y ==> &0 <= x)
      ==> a * (c + s) / &2 <= lcx c s u v a`,
@@ -68,10 +70,11 @@ let C1090MLS_POSITIVE_LEFT_WALL = prove
                                  `s * (u + t) + c * (v + a - t)`]) THEN
    ASM_SIMP_TAC[TSS_INSIDE_FACE] THEN ANTS_TAC THENL
    [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]; ALL_TAC] THEN
-  REWRITE_TAC[lcx] THEN ASM_REAL_ARITH_TAC);;
+  REWRITE_TAC[lcx] THEN ASM_REAL_ARITH_TAC));;
 
 (* helper: linside as osq about the centre *)
-let C1090MLS_LINSIDE_OSQ = prove
+let C1090MLS_LINSIDE_OSQ = par_future (fun () ->
+ prove
  (`forall c s u v a x y. c * c + s * s = &1
      ==> (linside c s u v a x y <=>
           vector[x; y] IN osq (lcx c s u v a) (lcy c s u v a) c s a)`,
@@ -79,7 +82,11 @@ let C1090MLS_LINSIDE_OSQ = prove
   MP_TAC(SPECL [`c:real`; `s:real`; `u:real`; `v:real`; `a:real`] LCENTRE_COORDS) THEN
   ASM_REWRITE_TAC[linside] THEN
   SPEC_TAC(`lcx c s u v a`,`X:real`) THEN SPEC_TAC(`lcy c s u v a`,`Y:real`) THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1090MLS_WALL_BRIDGE_FRAME = par_force C1090MLS_WALL_BRIDGE_FRAME
+and C1090MLS_POSITIVE_LEFT_WALL = par_force C1090MLS_POSITIVE_LEFT_WALL
+and C1090MLS_LINSIDE_OSQ = par_force C1090MLS_LINSIDE_OSQ;;
 
 (* Lean: S12.wall_bridge_forces (source/S12/WallBridge.lean) *)
 let C1090MLS_WALL_BRIDGE_FORCES = prove
@@ -124,7 +131,8 @@ let C1090MLS_SEGMENT = prove
   ASM_REWRITE_TAC[]);;
 
 (* Lean: of_exact_markers *)
-let C1090MLS_OF_EXACT_MARKERS = prove
+let C1090MLS_OF_EXACT_MARKERS = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\ &1 < a /\ lcont c s u v a /\
      c1090mls_exact_markers c s u v a {1, 12}
      ==> forall y. &5 / &4 <= y ==> y <= &7 / &4 ==> linside c s u v a (&1) y`,
@@ -134,22 +142,28 @@ let C1090MLS_OF_EXACT_MARKERS = prove
     FIRST_X_ASSUM(MP_TAC o SPEC `1`);
     FIRST_X_ASSUM(MP_TAC o SPEC `12`)] THEN
   CONV_TAC(ONCE_DEPTH_CONV MARKER_CONV) THEN
-  REWRITE_TAC[VECTOR_2; IN_INSERT; NOT_IN_EMPTY] THEN CONV_TAC NUM_REDUCE_CONV);;
+  REWRITE_TAC[VECTOR_2; IN_INSERT; NOT_IN_EMPTY] THEN CONV_TAC NUM_REDUCE_CONV));;
 
 (* Lean: marker1_foreign_to_singleton *)
-let C1090MLS_MARKER1_FOREIGN_TO_SINGLETON = prove
+let C1090MLS_MARKER1_FOREIGN_TO_SINGLETON = par_future (fun () ->
+ prove
  (`forall c0 s0 u0 v0 a0 c8 s8 u8 v8 a8.
      c0 * c0 + s0 * s0 = &1 /\ &0 < a0 /\ c8 * c8 + s8 * s8 = &1 /\ &0 < a8 /\
      linside c8 s8 u8 v8 a8 (&457 / &500) (&1) /\
      ldisj c0 s0 u0 v0 a0 c8 s8 u8 v8 a8
      ==> ~linside c0 s0 u0 v0 a0 (&457 / &500) (&1)`,
-  REWRITE_TAC[ldisj] THEN MESON_TAC[]);;
+  REWRITE_TAC[ldisj] THEN MESON_TAC[]));;
 
 (* Lean: actual_segment *)
-let C1090MLS_ACTUAL_SEGMENT = prove
+let C1090MLS_ACTUAL_SEGMENT = par_future (fun () ->
+ prove
  (`forall c8 s8 u8 v8 a8. c8 * c8 + s8 * s8 = &1 /\ &0 < a8 /\ &1 < a8 /\
      lcont c8 s8 u8 v8 a8 /\
      linside c8 s8 u8 v8 a8 (&457 / &500) (&1) /\ linside c8 s8 u8 v8 a8 (&457 / &500) (&2)
      ==> forall y. &5 / &4 <= y ==> y <= &7 / &4 ==> linside c8 s8 u8 v8 a8 (&1) y`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC C1090MLS_SEGMENT THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[lcont]);;
+  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[lcont]));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1090MLS_OF_EXACT_MARKERS = par_force C1090MLS_OF_EXACT_MARKERS
+and C1090MLS_MARKER1_FOREIGN_TO_SINGLETON = par_force C1090MLS_MARKER1_FOREIGN_TO_SINGLETON
+and C1090MLS_ACTUAL_SEGMENT = par_force C1090MLS_ACTUAL_SEGMENT;;

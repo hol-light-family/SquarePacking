@@ -19,15 +19,22 @@ needs "n12/geometry/CP_OtherCases_C1089_WallOrigins.ml";;
 needs "n12/geometry/CP_C1092_MixedSpan.ml";;
 needs "n12/geometry/CP_C981_UpperPoint.ml";;
 
-let C1090ES_LDISJ = prove
+let C1090ES_LDISJ = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa i j. c1090eg_input qc qs qu qv qa /\ i < 12 /\ j < 12 /\ ~(i = j)
      ==> ldisj (qc i) (qs i) (qu i) (qv i) (qa i) (qc j) (qs j) (qu j) (qv j) (qa j)`,
-  REWRITE_TAC[c1090eg_input; ldisj] THEN MESON_TAC[]);;
-let C1090ES_SAME = prove
+  REWRITE_TAC[c1090eg_input; ldisj] THEN MESON_TAC[]));;
+let C1090ES_SAME = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa i j. c1090eg_input qc qs qu qv qa /\ i < 12 /\ j < 12 ==> qa i = qa j`,
-  REWRITE_TAC[c1090eg_input] THEN MESON_TAC[]);;
+  REWRITE_TAC[c1090eg_input] THEN MESON_TAC[]));;
 
-let C1090ES_VARS = [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`];;
+let C1090ES_VARS = par_future (fun () ->
+ [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`]);;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1090ES_LDISJ = par_force C1090ES_LDISJ
+and C1090ES_SAME = par_force C1090ES_SAME
+and C1090ES_VARS = par_force C1090ES_VARS;;
 
 (* side conditions of an applied lemma: assumption, ldisj / same side from Input *)
 let C1090ES_SIDE_TAC =
@@ -77,7 +84,8 @@ let C1090ES_TOP_PAIR = prove
     `~linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) (&113 / &50) (&3)`] THEN CONV_TAC TAUT);;
 
 (* Lean: northwest_pair *)
-let C1090ES_NORTHWEST_PAIR = prove
+let C1090ES_NORTHWEST_PAIR = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa
      ==> linside (qc 7) (qs 7) (qu 7) (qv 7) (qa 7) (&1) (&113 / &50) /\ linside (qc 7) (qs 7) (qu 7) (qv 7) (qa 7) (&1) (&12 / &5)`,
   C1090ES_START_TAC [7] THEN C1090ES_USE [C1090ES_TOP_PAIR] THEN
@@ -98,14 +106,18 @@ let C1090ES_NORTHWEST_PAIR = prove
     ALL_TAC] THEN
   MP_TAC (SPECL (c1090eg_pully (c1090eg_pullx (c1090eg_q 7))) C1092MS_IMPOSSIBLE) THEN
   REWRITE_TAC[LINSIDE_PULLX; LINSIDE_PULLY; REAL_MUL_LNEG; REAL_MUL_RNEG; REAL_NEG_NEG] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV THEN REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC);;
+  CONV_TAC REAL_RAT_REDUCE_CONV THEN REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC));;
 
 (* Lean: top_advance *)
-let C1090ES_TOP_ADVANCE = prove
+let C1090ES_TOP_ADVANCE = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa ==> linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) (&36 / &25) (&3)`,
   C1090ES_START_TAC [11] THEN C1090ES_USE [C1090ES_TOP_PAIR; C1090ES_NORTHEAST_SELECTION] THEN
   C1090ES_APPLY_TAC
-    (SPECL (c1090eg_q 11 @ c1090eg_q 6 @ c1090eg_q 7) OC1089WO_TOP_LEFT_ADVANCE));;
+    (SPECL (c1090eg_q 11 @ c1090eg_q 6 @ c1090eg_q 7) OC1089WO_TOP_LEFT_ADVANCE)));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1090ES_NORTHWEST_PAIR = par_force C1090ES_NORTHWEST_PAIR
+and C1090ES_TOP_ADVANCE = par_force C1090ES_TOP_ADVANCE;;
 
 (* Lean: top_origin *)
 let C1090ES_TOP_ORIGIN = prove
@@ -116,16 +128,18 @@ let C1090ES_TOP_ORIGIN = prove
        OC1089WO_TOP_ORIGIN_FROM_NORTHWEST));;
 
 (* Lean: top_bar *)
-let C1090ES_TOP_BAR = prove
+let C1090ES_TOP_BAR = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa
      ==> forall x. &36 / &25 <= x ==> x <= &2 ==> linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) x (&3)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN C1090ES_USE [C1090ES_TOP_ADVANCE; C1090ES_TOP_ORIGIN] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC OO_HORIZONTAL_SEGMENT THEN
   MAP_EVERY EXISTS_TAC [`&36 / &25`; `&2`] THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC REAL_RAT_REDUCE_CONV);;
+  CONV_TAC REAL_RAT_REDUCE_CONV));;
 
 (* Lean: top_f5_excluded *)
-let C1090ES_TOP_F5_EXCLUDED = prove
+let C1090ES_TOP_F5_EXCLUDED = par_future (fun () ->
+ prove
  (`forall qc qs qu qv qa. (forall i. i < 12 ==> qc i * qc i + qs i * qs i = &1) /\ c1090eg_input qc qs qu qv qa ==> ~linside (qc 11) (qs 11) (qu 11) (qv 11) (qa 11) (&2) (&113 / &50)`,
   C1090ES_START_TAC [6] THEN C1090ES_USE [C1090ES_NORTHEAST_SELECTION; C1090EG_RIGHT_ADVANCE] THEN
   DISCH_TAC THEN
@@ -136,7 +150,10 @@ let C1090ES_TOP_F5_EXCLUDED = prove
   C1090ES_NOT_TAC `linside (qc 6) (qs 6) (qu 6) (qv 6) (qa 6) (&2) (&131 / &50)` [11] THEN
   SUBGOAL_THEN `linside (qc 6) (qs 6) (qu 6) (qv 6) (qa 6) (&2) (&131 / &50)` (fun th -> ASM_MESON_TAC[th]) THEN
   MATCH_MP_TAC C981UP_POINT THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN
-  C1090EG_FOREIGN_TAC [11; 10; 2]);;
+  C1090EG_FOREIGN_TAC [11; 10; 2]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1090ES_TOP_BAR = par_force C1090ES_TOP_BAR
+and C1090ES_TOP_F5_EXCLUDED = par_force C1090ES_TOP_F5_EXCLUDED;;
 
 (* Lean: PointTable (structure) *)
 let c1090es_pointTable = new_definition

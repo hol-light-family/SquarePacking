@@ -70,7 +70,8 @@ let C976AE_SOUTHEAST_G6 = prove
   ANTS_TAC THENL [C976AE_SIDE_TAC; SIMP_TAC[]]);;
 
 (* Lean: southeast_east *)
-let C976AE_SOUTHEAST_EAST = prove
+let C976AE_SOUTHEAST_EAST = par_future (fun () ->
+ prove
  (c976ae_stmt (c976ae_in 512 `&5 / &2` `&2`),
   REPEAT GEN_TAC THEN STRIP_TAC THEN C976EG_FIXED_TAC THEN
   C976EG_OWNER_TAC 512 THEN C976AE_HAVE C976AE_SOUTHEAST_G6 THEN
@@ -80,16 +81,20 @@ let C976AE_SOUTHEAST_EAST = prove
     CONV_TAC REAL_RAT_REDUCE_CONV THEN REWRITE_TAC[];
     ALL_TAC] THEN
   MP_TAC(SPECL (c976ae_own 512) OCF4PT_HORIZONTAL_ORIGINAL) THEN
-  ANTS_TAC THENL [C976AE_SIDE_TAC; SIMP_TAC[]]);;
+  ANTS_TAC THENL [C976AE_SIDE_TAC; SIMP_TAC[]]));;
 
 (* Lean: southeast_lower *)
-let C976AE_SOUTHEAST_LOWER = prove
+let C976AE_SOUTHEAST_LOWER = par_future (fun () ->
+ prove
  (c976ae_stmt (c976ae_in 512 `&3` `&3 / &2`),
   REPEAT GEN_TAC THEN STRIP_TAC THEN C976EG_FIXED_TAC THEN
   C976EG_OWNER_TAC 512 THEN C976EG_OWNER_TAC 1024 THEN
   C976AE_HAVE C976AE_ENDING_INPUT THEN C976AE_HAVE C976AE_SOUTHEAST_G6 THEN
   MP_TAC(SPECL (c976ae_own 512 @ c976ae_own 1024) CC974O_SOUTHEAST_LOWER) THEN
-  ANTS_TAC THENL [C976AE_SIDE_TAC; SIMP_TAC[]]);;
+  ANTS_TAC THENL [C976AE_SIDE_TAC; SIMP_TAC[]]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C976AE_SOUTHEAST_EAST = par_force C976AE_SOUTHEAST_EAST
+and C976AE_SOUTHEAST_LOWER = par_force C976AE_SOUTHEAST_LOWER;;
 
 (* Lean: bottom_origin *)
 let C976AE_BOTTOM_ORIGIN = prove
@@ -103,13 +108,18 @@ let C976AE_BOTTOM_ORIGIN = prove
 (* Lean: owners p, as the five coordinate functions *)
 let c976ae_owners = map (fun f -> mk_abs(`i:num`, list_mk_comb(f, C976AE_P @ [`EL i c976od_masks`])))
   [`ooc`; `oos`; `oou`; `oov`] @ [`\i:num. (l:real)`];;
-let C976AE_EL_CONV = REWRITE_CONV[c976od_masks] THENC ONCE_DEPTH_CONV EL_CONV;;
+let C976AE_EL_CONV = par_future (fun () ->
+ REWRITE_CONV[c976od_masks] THENC ONCE_DEPTH_CONV EL_CONV);;
 
 (* the OpenSquare unit normals of owners p *)
-let C976AE_UNIT = prove
+let C976AE_UNIT = par_future (fun () ->
+ prove
  (c976ae_stmt (subst (zip c976ae_owners C976AO_Q) C976AO_UNIT),
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  ASM_SIMP_TAC[OO_UNIT]);;
+  ASM_SIMP_TAC[OO_UNIT]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C976AE_EL_CONV = par_force C976AE_EL_CONV
+and C976AE_UNIT = par_force C976AE_UNIT;;
 
 (* Lean: actual_data *)
 let C976AE_ACTUAL_DATA = prove

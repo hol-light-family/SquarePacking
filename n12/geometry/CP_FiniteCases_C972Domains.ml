@@ -17,42 +17,51 @@ let c972d_family = new_definition
 let C972D_F = `c972d_family`;;
 
 (* Lean: count (private) *)
-let C972D_COUNT = prove
+let C972D_COUNT = par_future (fun () ->
+ prove
  (`forall k. k < 2 ==> CARD (c972d_family INTER auxex k) = 3`,
   REWRITE_TAC[ARITH_RULE `k < 2 <=> k = 0 \/ k = 1`] THEN GEN_TAC THEN
   DISCH_THEN (DISJ_CASES_THEN SUBST1_TAC) THEN
-  REWRITE_TAC[card_exempt C972D_F 0; card_exempt C972D_F 1]);;
+  REWRITE_TAC[card_exempt C972D_F 0; card_exempt C972D_F 1]));;
 
 let c972d_al th = rand (concl th);;
 
 (* Lean: southwest *)
-let C972D_SOUTHWEST = cdom_cache (ro_combined C972D_F 1) (c972d_al C997D_SOUTHWEST);;
+let C972D_SOUTHWEST = par_future (fun () ->
+ cdom_cache (ro_combined C972D_F 1) (c972d_al C997D_SOUTHWEST));;
 
 (* Lean: leftSingleton *)
-let C972D_LEFT_SINGLETON = cdom_named (ro_combined C972D_F 3) c975d_leftSingletonAllowed;;
+let C972D_LEFT_SINGLETON = par_future (fun () ->
+ cdom_named (ro_combined C972D_F 3) c975d_leftSingletonAllowed);;
 
 (* Lean: bottom *)
-let C972D_BOTTOM = cdom_cache (ro_combined C972D_F 19) (c972d_al C997D_BOTTOM);;
+let C972D_BOTTOM = par_future (fun () ->
+ cdom_cache (ro_combined C972D_F 19) (c972d_al C997D_BOTTOM));;
 
 (* Lean: southwestCentral *)
-let C972D_SOUTHWEST_CENTRAL = cdom_cache (ro_combined C972D_F 6) (c972d_al C997D_SOUTHWEST_CENTRAL);;
+let C972D_SOUTHWEST_CENTRAL = par_future (fun () ->
+ cdom_cache (ro_combined C972D_F 6) (c972d_al C997D_SOUTHWEST_CENTRAL));;
 
 (* Lean: left *)
-let C972D_LEFT = cdom_named (ro_combined C972D_F 17) c975d_leftAllowed;;
+let C972D_LEFT = par_future (fun () ->
+ cdom_named (ro_combined C972D_F 17) c975d_leftAllowed);;
 
 (* Lean: southeast *)
-let C972D_SOUTHEAST = cdom_cache (ro_combined C972D_F 8) (c972d_al C997D_SOUTHEAST);;
+let C972D_SOUTHEAST = par_future (fun () ->
+ cdom_cache (ro_combined C972D_F 8) (c972d_al C997D_SOUTHEAST));;
 
 (* Lean: right *)
-let C972D_RIGHT = cdom_cache (ro_combined C972D_F 21) (c972d_al C997D_RIGHT);;
+let C972D_RIGHT = par_future (fun () ->
+ cdom_cache (ro_combined C972D_F 21) (c972d_al C997D_RIGHT));;
 
 (* Lean: northwest *)
-let C972D_NORTHWEST = ro_combined C972D_F 13;;
+let C972D_NORTHWEST = par_future (fun () ->
+ ro_combined C972D_F 13);;
 
 (* Lean: northeast *)
-let C972D_NORTHEAST =
-  ro_transformed C972D_F 1024 (false, true, false) 13 RO_REFLECTXF RO_REFLECTXG
-    (c972d_al C997D_NORTHEAST);;
+let C972D_NORTHEAST = par_future (fun () ->
+ ro_transformed C972D_F 1024 (false, true, false) 13 RO_REFLECTXF RO_REFLECTXG
+    (c972d_al C997D_NORTHEAST));;
 
 let c972d_cut al body =
   let s = `s:num->bool` in
@@ -60,8 +69,21 @@ let c972d_cut al body =
          OO_LIST_CUT_TAC []);;
 
 (* Lean: northeast_cut *)
-let C972D_NORTHEAST_CUT = c972d_cut (c972d_al C997D_NORTHEAST)
-  `~(9 IN s) ==> ~(19 IN s) ==> (5 IN s \/ 7 IN s) /\ (16 IN s \/ 17 IN s)`;;
+let C972D_NORTHEAST_CUT = par_future (fun () ->
+ c972d_cut (c972d_al C997D_NORTHEAST)
+  `~(9 IN s) ==> ~(19 IN s) ==> (5 IN s \/ 7 IN s) /\ (16 IN s \/ 17 IN s)`);;
+(* the 11 computations above are independent and run in parallel (par.ml) *)
+let C972D_COUNT = par_force C972D_COUNT
+and C972D_SOUTHWEST = par_force C972D_SOUTHWEST
+and C972D_LEFT_SINGLETON = par_force C972D_LEFT_SINGLETON
+and C972D_BOTTOM = par_force C972D_BOTTOM
+and C972D_SOUTHWEST_CENTRAL = par_force C972D_SOUTHWEST_CENTRAL
+and C972D_LEFT = par_force C972D_LEFT
+and C972D_SOUTHEAST = par_force C972D_SOUTHEAST
+and C972D_RIGHT = par_force C972D_RIGHT
+and C972D_NORTHWEST = par_force C972D_NORTHWEST
+and C972D_NORTHEAST = par_force C972D_NORTHEAST
+and C972D_NORTHEAST_CUT = par_force C972D_NORTHEAST_CUT;;
 
 (* Lean: northwest_cut (over combinedSpec13.allowed = the allowed list of northwest) *)
 let C972D_NORTHWEST_CUT = c972d_cut (c972d_al C972D_NORTHWEST)

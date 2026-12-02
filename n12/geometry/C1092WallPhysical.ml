@@ -28,7 +28,8 @@ let C1092WPHY_ARC_TAC =
    MP_TAC(SPEC `t:real` REAL_LE_SQUARE) THEN REAL_ARITH_TAC; ALL_TAC];;
 
 (* Lean: target_quadratic_support *)
-let C1092WPHY_TARGET_QUADRATIC_SUPPORT = prove
+let C1092WPHY_TARGET_QUADRATIC_SUPPORT = par_future (fun () ->
+ prove
  (`forall i c s. i < 12 /\ &0 <= c /\ &0 <= s /\ c pow 2 + s pow 2 = &1
      ==> c1092wp_targetX i * c pow 2 + (&457 / &500) * s pow 2 +
          (c1092wp_targetY i - &1) * c * s <= c + s`,
@@ -54,10 +55,11 @@ let C1092WPHY_TARGET_QUADRATIC_SUPPORT = prove
   SUBGOAL_THEN `&0 <= c + s - (c1092wp_targetX i * c pow 2 + (&457 / &500) * s pow 2 +
                                 (c1092wp_targetY i - &1) * c * s)` MP_TAC THENL
   [MATCH_MP_TAC C1092WP_NONNEG_OF_MUL THEN EXISTS_TAC `(&1 + t * t) pow 2` THEN
-   ONCE_REWRITE_TAC[REAL_MUL_SYM] THEN ASM_REWRITE_TAC[]; REAL_ARITH_TAC]);;
+   ONCE_REWRITE_TAC[REAL_MUL_SYM] THEN ASM_REWRITE_TAC[]; REAL_ARITH_TAC]));;
 
 (* Lean: rectangle_support *)
-let C1092WPHY_RECTANGLE_SUPPORT = prove
+let C1092WPHY_RECTANGLE_SUPPORT = par_future (fun () ->
+ prove
  (`forall x h c s. x <= &1 /\ h <= &197 / &500 /\ &0 <= c /\ &0 <= s /\
              c pow 2 + s pow 2 = &1
              ==> &2 * (x * s + h * c) <= &1 + s * (c + s)`,
@@ -84,7 +86,10 @@ let C1092WPHY_RECTANGLE_SUPPORT = prove
   SUBGOAL_THEN `&0 <= (&1 - x) * s /\ &0 <= (&197 / &500 - h) * c` MP_TAC THENL
   [CONJ_TAC THEN MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   UNDISCH_TAC `&0 <= &1 + s * (c + s) - &2 * (s + (&197 / &500) * c)` THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092WPHY_TARGET_QUADRATIC_SUPPORT = par_force C1092WPHY_TARGET_QUADRATIC_SUPPORT
+and C1092WPHY_RECTANGLE_SUPPORT = par_force C1092WPHY_RECTANGLE_SUPPORT;;
 
 (* Lean: positive_frame_left_point *)
 let C1092WPHY_POSITIVE_FRAME_LEFT_POINT = prove

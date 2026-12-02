@@ -43,7 +43,8 @@ let CCNWS_PROJ_TAC th c0 s0 a b =
     ALL_TAC];;
 
 (* Lean: top_support (private) *)
-let CCNWS_TOP_SUPPORT = prove
+let CCNWS_TOP_SUPPORT = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\
      u < c * (&13 / &50) + s /\ c * (&13 / &50) + s < u + a /\
@@ -68,10 +69,13 @@ let CCNWS_TOP_SUPPORT = prove
       else NO_TAC) THEN
     REWRITE_TAC[linside] THEN REAL_ARITH_TAC;
     ALL_TAC] THEN
-  RASM_ARITH_TAC);;
+  RASM_ARITH_TAC));;
 
-let CCNWS_AVOID_HYP =
-  `forall x. &13 / &50 <= x ==> x <= &4 / &5 ==> ~linside c s u v a x (&1)`;;
+let CCNWS_AVOID_HYP = par_future (fun () ->
+ `forall x. &13 / &50 <= x ==> x <= &4 / &5 ==> ~linside c s u v a x (&1)`);;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCNWS_TOP_SUPPORT = par_force CCNWS_TOP_SUPPORT
+and CCNWS_AVOID_HYP = par_force CCNWS_AVOID_HYP;;
 
 (* Lean: positive_points *)
 let CCNWS_POSITIVE_POINTS = prove
@@ -132,7 +136,8 @@ let CCNWS_POSITIVE_POINTS = prove
   REWRITE_TAC[linside] THEN REPEAT CONJ_TAC THEN RASM_ARITH_TAC);;
 
 (* Lean: positive_point *)
-let CCNWS_POSITIVE_POINT = prove
+let CCNWS_POSITIVE_POINT = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\
      linside c s u v a (&7 / &20) (&7 / &20) /\ linside c s u v a (&1) (&13 / &50) /\
@@ -140,18 +145,24 @@ let CCNWS_POSITIVE_POINT = prove
      ~linside c s u v a (&1) (&1) /\
      (forall x. &13 / &50 <= x ==> x <= &4 / &5 ==> ~linside c s u v a x (&1))
      ==> linside c s u v a (&121 / &300) (-- &1 / &6)`,
-  MESON_TAC[CCNWS_POSITIVE_POINTS]);;
+  MESON_TAC[CCNWS_POSITIVE_POINTS]));;
 
 (* Lean: chart (private definition) / inside_chart (private) *)
-let CCNWS_INSIDE_CHART = prove
+let CCNWS_INSIDE_CHART = par_future (fun () ->
+ prove
  (`forall c s u v a x y.
      linside c s (v - &2 * c + &2 * s) (--u - a + &2 * c + &2 * s) a x y <=>
      linside c s u v a (&2 - y) (&2 + x)`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
 
-let CCNWS_SWAPPED = prove
+let CCNWS_SWAPPED = par_future (fun () ->
+ prove
  (`forall c s u v a x y. linside c (--s) v u a x y <=> linside c s u v a y x`,
-  REWRITE_TAC[linside] THEN REAL_ARITH_TAC);;
+  REWRITE_TAC[linside] THEN REAL_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let CCNWS_POSITIVE_POINT = par_force CCNWS_POSITIVE_POINT
+and CCNWS_INSIDE_CHART = par_force CCNWS_INSIDE_CHART
+and CCNWS_SWAPPED = par_force CCNWS_SWAPPED;;
 
 (* Lean: points_original *)
 let CCNWS_POINTS_ORIGINAL = prove
@@ -197,7 +208,8 @@ let CCNWS_POINTS_ORIGINAL = prove
     DISCH_THEN(fun th -> REWRITE_TAC[th])]);;
 
 (* Lean: point_original *)
-let CCNWS_POINT_ORIGINAL = prove
+let CCNWS_POINT_ORIGINAL = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &1 < a /\
      linside c s u v a (&33 / &20) (&47 / &20) /\
@@ -206,10 +218,11 @@ let CCNWS_POINT_ORIGINAL = prove
      ~linside c s u v a (&1) (&3) /\ ~linside c s u v a (&2) (&1543 / &500) /\
      (forall z. &113 / &50 <= z ==> z <= &14 / &5 ==> ~linside c s u v a (&1) z)
      ==> linside c s u v a (&13 / &6) (&721 / &300)`,
-  MESON_TAC[CCNWS_POINTS_ORIGINAL]);;
+  MESON_TAC[CCNWS_POINTS_ORIGINAL]));;
 
 (* Lean: upper_point_original *)
-let CCNWS_UPPER_POINT_ORIGINAL = prove
+let CCNWS_UPPER_POINT_ORIGINAL = par_future (fun () ->
+ prove
  (`forall c s u v a.
      c * c + s * s = &1 /\ &1 < a /\
      linside c s u v a (&33 / &20) (&47 / &20) /\
@@ -218,4 +231,7 @@ let CCNWS_UPPER_POINT_ORIGINAL = prove
      ~linside c s u v a (&1) (&3) /\ ~linside c s u v a (&2) (&1543 / &500) /\
      (forall z. &113 / &50 <= z ==> z <= &14 / &5 ==> ~linside c s u v a (&1) z)
      ==> linside c s u v a (&21 / &10) (&13 / &5)`,
-  MESON_TAC[CCNWS_POINTS_ORIGINAL]);;
+  MESON_TAC[CCNWS_POINTS_ORIGINAL]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let CCNWS_POINT_ORIGINAL = par_force CCNWS_POINT_ORIGINAL
+and CCNWS_UPPER_POINT_ORIGINAL = par_force CCNWS_UPPER_POINT_ORIGINAL;;

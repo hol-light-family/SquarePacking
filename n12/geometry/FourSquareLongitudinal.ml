@@ -33,7 +33,8 @@ let FSL_CANONICAL_BOUNDS = prove
   REWRITE_TAC[real_ge] THEN REPEAT CONJ_TAC THEN NLIN_TAC []);;
 
 (* Lean: positive_slope_margin *)
-let FSL_POSITIVE_SLOPE_MARGIN = prove
+let FSL_POSITIVE_SLOPE_MARGIN = par_future (fun () ->
+ prove
  (`forall C S. &0 < C /\ &0 <= S /\ S <= C /\ C pow 2 + S pow 2 = &1
          ==> &0 < (&1 - (&19 / &25) * S) * (&1 + C) + S * C - (&24 / &25) * C * (&1 + C)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -45,12 +46,16 @@ let FSL_POSITIVE_SLOPE_MARGIN = prove
    [NLIN_FACTS_TAC [SQ_NONNEG `S:real`] [`&0 <= S pow 2 * (&1 / &2 - S)`] THEN
     NLIN_TAC [SQ_NONNEG `&216 * S - &65`];
     NLIN_FACTS_TAC [SQ_NONNEG `S:real`] [`&0 <= S pow 2 * (&1 - S)`] THEN
-    NLIN_TAC [SQ_NONNEG `S - &1 / &2`]]);;
+    NLIN_TAC [SQ_NONNEG `S - &1 / &2`]]));;
 
 (* y <= x from a positive multiple of x - y.                                  *)
-let FSL_POS_MUL = prove
+let FSL_POS_MUL = par_future (fun () ->
+ prove
  (`forall x y. (exists k. &0 < k /\ &0 <= k * (x - y)) ==> y <= x`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN NLIN_TAC []);;
+  REPEAT GEN_TAC THEN STRIP_TAC THEN NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FSL_POSITIVE_SLOPE_MARGIN = par_force FSL_POSITIVE_SLOPE_MARGIN
+and FSL_POS_MUL = par_force FSL_POS_MUL;;
 
 let FSL_POS_MUL_TAC k = MATCH_MP_TAC FSL_POS_MUL THEN EXISTS_TAC k THEN
   CONJ_TAC THENL [RASM_ARITH_TAC; ALL_TAC];;
@@ -116,7 +121,8 @@ let FSL_LEFT_SUPPORT = prove
   FSL_POS_MUL_TAC `C:real` THEN NLIN_TAC ~deg2:false []);;
 
 (* Lean: b_axis_impossible *)
-let FSL_B_AXIS_IMPOSSIBLE = prove
+let FSL_B_AXIS_IMPOSSIBLE = par_future (fun () ->
+ prove
  (`forall a c s C S X Y.
      &1 < a /\ &0 < c /\ &0 <= s /\ s <= c /\ &0 < C /\ abs S <= C /\
      c pow 2 + s pow 2 = &1 /\ C pow 2 + S pow 2 = &1 /\
@@ -133,10 +139,11 @@ let FSL_B_AXIS_IMPOSSIBLE = prove
   SUBGOAL_THEN `&10 < (&4379 / &500) * c + (&599 / &125) * s` ASSUME_TAC THENL
    [NLIN_TAC ~deg2:false []; ALL_TAC] THEN
   NLIN_TAC [SQ_NONNEG `(&599 / &125) * c - (&4379 / &500) * s`;
-            SQ_NONNEG `(&4379 / &500) * c + (&599 / &125) * s - &10`]);;
+            SQ_NONNEG `(&4379 / &500) * c + (&599 / &125) * s - &10`]));;
 
 (* Lean: smaller_angle_margin *)
-let FSL_SMALLER_ANGLE_MARGIN = prove
+let FSL_SMALLER_ANGLE_MARGIN = par_future (fun () ->
+ prove
  (`forall C S. &0 < C /\ &0 <= S /\ S <= C /\ C pow 2 + S pow 2 = &1
          ==> &0 < C * (&1 - (&1157 / &1000) * S) + S + (&129 / &1000) * S pow 2 - &889 / &1000`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -160,10 +167,11 @@ let FSL_SMALLER_ANGLE_MARGIN = prove
     `&0 <= ((&889 / &1000 - S - (&129 / &1000) * S pow 2) - C * (&1 - (&1157 / &1000) * S)) *
            ((&889 / &1000 - S - (&129 / &1000) * S pow 2) + C * (&1 - (&1157 / &1000) * S))`] THEN
   NLIN_TAC ~deg2:false
-    [FSL_EQ_HINT `(&1 - (&1157 / &1000) * S) pow 2` (ASSUME `C pow 2 + S pow 2 = &1`)]);;
+    [FSL_EQ_HINT `(&1 - (&1157 / &1000) * S) pow 2` (ASSUME `C pow 2 + S pow 2 = &1`)]));;
 
 (* Lean: shape_coefficients (private) *)
-let FSL_SHAPE_COEFFICIENTS = prove
+let FSL_SHAPE_COEFFICIENTS = par_future (fun () ->
+ prove
  (`forall c s. &0 < c /\ &0 <= s /\ s <= c /\ c pow 2 + s pow 2 = &1 /\ &34 / &25 < c + s
          ==> -- &889 / &1000 < c + s - &2 - (&293 / &500) * c * s /\
              c - s + (&293 / &500) * s pow 2 < &527 / &1000 /\ &12 / &25 < s`,
@@ -173,10 +181,11 @@ let FSL_SHAPE_COEFFICIENTS = prove
     `c + s <= &283 / &200`;
     `&0 <= (c + s - &34 / &25) * (&1 - (&293 / &1000) * (c + s + &34 / &25))`;
     `&0 <= (c - s) * (c + s - &34 / &25)`] THEN
-  REPEAT CONJ_TAC THEN NLIN_TAC []);;
+  REPEAT CONJ_TAC THEN NLIN_TAC []));;
 
 (* Lean: larger_angle_margin *)
-let FSL_LARGER_ANGLE_MARGIN = prove
+let FSL_LARGER_ANGLE_MARGIN = par_future (fun () ->
+ prove
  (`forall C S. &0 < C /\ &0 <= S /\ S <= C /\ C pow 2 + S pow 2 = &1 /\ &12 / &25 <= S
          ==> &0 < &2 * C - &2 + S - (&152 / &125) * C * S + (&31 / &25) * S pow 2`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -196,9 +205,16 @@ let FSL_LARGER_ANGLE_MARGIN = prove
       `&0 <= (S - &3 / &5) * (S + &3 / &5)`;
       `&0 < -- &27 / &125 + S / &25 + (&456 / &625) * S pow 2`;
       `&0 < S * (-- &27 / &125 + S / &25 + (&456 / &625) * S pow 2)`]] THEN
-  NLIN_TAC []);;
+  NLIN_TAC []));;
 
-let FSL_DIV_CANCEL = REAL_FIELD `forall x C. &0 < C ==> C * (x / C) = x`;;
+let FSL_DIV_CANCEL = par_future (fun () ->
+ REAL_FIELD `forall x C. &0 < C ==> C * (x / C) = x`);;
+(* the 5 computations above are independent and run in parallel (par.ml) *)
+let FSL_B_AXIS_IMPOSSIBLE = par_force FSL_B_AXIS_IMPOSSIBLE
+and FSL_SMALLER_ANGLE_MARGIN = par_force FSL_SMALLER_ANGLE_MARGIN
+and FSL_SHAPE_COEFFICIENTS = par_force FSL_SHAPE_COEFFICIENTS
+and FSL_LARGER_ANGLE_MARGIN = par_force FSL_LARGER_ANGLE_MARGIN
+and FSL_DIV_CANCEL = par_force FSL_DIV_CANCEL;;
 
 (* Lean: l_axis_impossible *)
 let FSL_L_AXIS_IMPOSSIBLE = prove

@@ -27,7 +27,8 @@ let C981CPP_POS_OF_MUL = prove
   [MATCH_MP_TAC REAL_LE_MUL THEN ASM_REAL_ARITH_TAC; ASM_REAL_ARITH_TAC]);;
 
 (* Lean: scalar (private) *)
-let C981CPP_SCALAR = prove
+let C981CPP_SCALAR = par_future (fun () ->
+ prove
  (`forall c s. &0 <= c /\ &0 < s /\ s <= c /\ c pow 2 + s pow 2 = &1
          ==> (&97 / &100) * c * s < c + s - &1 + (&7 / &20) * s pow 2`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -58,10 +59,11 @@ let C981CPP_SCALAR = prove
   UNDISCH_TAC
    `(&1 + t pow 2) pow 2 * (c + s - &1 + (&7 / &20) * s pow 2 - (&97 / &100) * c * s) =
     &2 * t * (&3 / &100 - (&3 / &10) * t + (&197 / &100) * t pow 2 - t pow 3)` THEN
-  REAL_ARITH_TAC);;
+  REAL_ARITH_TAC));;
 
 (* Lean: left_support (private) *)
-let C981CPP_LEFT_SUPPORT = prove
+let C981CPP_LEFT_SUPPORT = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &0 < a /\
      linside c s u v a (&2) (&2) /\ (forall y. ~linside c s u v a (&1) y)
      ==> &1 <= c * u - s * (v + a)`,
@@ -85,7 +87,10 @@ let C981CPP_LEFT_SUPPORT = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`c * (u + e) - s * (v + a - e)`;
                                 `s * (u + e) + c * (v + a - e)`]) THEN
   ASM_SIMP_TAC[TSS_INSIDE_FACE] THEN ANTS_TAC THENL
-  [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]);;
+  [ASM_REAL_ARITH_TAC; REAL_ARITH_TAC]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C981CPP_SCALAR = par_force C981CPP_SCALAR
+and C981CPP_LEFT_SUPPORT = par_force C981CPP_LEFT_SUPPORT;;
 
 (* Lean: point *)
 let C981CPP_POINT = prove

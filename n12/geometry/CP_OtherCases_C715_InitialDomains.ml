@@ -26,30 +26,51 @@ let _ = let (m, k, ow, uin, uout) = (12, 2, [8],
   [(nlin_rat "3", nlin_rat "8/5")]) in c713eq_register 133 (0, m, k, ow, uin, uout) C713EQ02_QUERY713_133;;
 
 (* Lean: domain715_0_0 *)
-let C715ID_DOMAIN715_0_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_0_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_0_1);;
+let C715ID_DOMAIN715_0_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_0_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_0_1));;
 (* Lean: domain715_1_0 *)
-let C715ID_DOMAIN715_1_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_1_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_1_1);;
+let C715ID_DOMAIN715_1_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_1_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_1_1));;
 (* Lean: domain715_2_0 *)
-let C715ID_DOMAIN715_2_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_2_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_2_1);;
+let C715ID_DOMAIN715_2_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_2_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_2_1));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C715ID_DOMAIN715_0_0 = par_force C715ID_DOMAIN715_0_0
+and C715ID_DOMAIN715_1_0 = par_force C715ID_DOMAIN715_1_0
+and C715ID_DOMAIN715_2_0 = par_force C715ID_DOMAIN715_2_0;;
 (* Lean: domain715_2_1 *)
-let C715ID_DOMAIN715_2_1 = slq_remove C715ID_DOMAIN715_2_0 (c713eq_idx 133);;
+let C715ID_DOMAIN715_2_1 = par_future (fun () ->
+ slq_remove C715ID_DOMAIN715_2_0 (c713eq_idx 133));;
 (* Lean: domain715_3_0 *)
-let C715ID_DOMAIN715_3_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_3_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_3_1);;
+let C715ID_DOMAIN715_3_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_3_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_3_1));;
 (* Lean: domain715_4_0 *)
-let C715ID_DOMAIN715_4_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_4_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_4_1);;
+let C715ID_DOMAIN715_4_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_4_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_4_1));;
 (* Lean: domain715_5_0 *)
-let C715ID_DOMAIN715_5_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_5_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_5_1);;
+let C715ID_DOMAIN715_5_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_5_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_5_1));;
+(* the 4 computations above are independent and run in parallel (par.ml) *)
+let C715ID_DOMAIN715_2_1 = par_force C715ID_DOMAIN715_2_1
+and C715ID_DOMAIN715_3_0 = par_force C715ID_DOMAIN715_3_0
+and C715ID_DOMAIN715_4_0 = par_force C715ID_DOMAIN715_4_0
+and C715ID_DOMAIN715_5_0 = par_force C715ID_DOMAIN715_5_0;;
 (* Lean: domain715_5_1 *)
-let C715ID_DOMAIN715_5_1 = slq_remove C715ID_DOMAIN715_5_0 (c713eq_idx 267);;
+let C715ID_DOMAIN715_5_1 = par_future (fun () ->
+ slq_remove C715ID_DOMAIN715_5_0 (c713eq_idx 267));;
 (* Lean: domain715_6_0 *)
-let C715ID_DOMAIN715_6_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_6_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_6_1);;
+let C715ID_DOMAIN715_6_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_6_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_6_1));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C715ID_DOMAIN715_5_1 = par_force C715ID_DOMAIN715_5_1
+and C715ID_DOMAIN715_6_0 = par_force C715ID_DOMAIN715_6_0;;
 (* Lean: domain715_6_1 *)
 let C715ID_DOMAIN715_6_1 = slq_remove C715ID_DOMAIN715_6_0 (c713eq_idx 319);;
 (* Lean: domain715_6_2 *)
@@ -71,13 +92,20 @@ let C715ID_DOMAIN715_6_9 = slq_remove C715ID_DOMAIN715_6_8 (c713eq_idx 327);;
 (* Lean: domain715_6_10 *)
 let C715ID_DOMAIN715_6_10 = slq_remove C715ID_DOMAIN715_6_9 (c713eq_idx 328);;
 (* Lean: domain715_6_11 *)
-let C715ID_DOMAIN715_6_11 = slq_remove C715ID_DOMAIN715_6_10 (c713eq_idx 329);;
+let C715ID_DOMAIN715_6_11 = par_future (fun () ->
+ slq_remove C715ID_DOMAIN715_6_10 (c713eq_idx 329));;
 (* Lean: domain715_7_0 *)
-let C715ID_DOMAIN715_7_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_7_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_7_1);;
+let C715ID_DOMAIN715_7_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_7_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_7_1));;
 (* Lean: domain715_8_0 *)
-let C715ID_DOMAIN715_8_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_8_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_8_1);;
+let C715ID_DOMAIN715_8_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_8_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_8_1));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C715ID_DOMAIN715_6_11 = par_force C715ID_DOMAIN715_6_11
+and C715ID_DOMAIN715_7_0 = par_force C715ID_DOMAIN715_7_0
+and C715ID_DOMAIN715_8_0 = par_force C715ID_DOMAIN715_8_0;;
 (* Lean: domain715_8_1 *)
 let C715ID_DOMAIN715_8_1 = slq_remove C715ID_DOMAIN715_8_0 (c713eq_idx 400);;
 (* Lean: domain715_8_2 *)
@@ -95,10 +123,15 @@ let C715ID_DOMAIN715_8_7 = slq_remove C715ID_DOMAIN715_8_6 (c713eq_idx 406);;
 (* Lean: domain715_8_8 *)
 let C715ID_DOMAIN715_8_8 = slq_remove C715ID_DOMAIN715_8_7 (c713eq_idx 407);;
 (* Lean: domain715_8_9 *)
-let C715ID_DOMAIN715_8_9 = slq_remove C715ID_DOMAIN715_8_8 (c713eq_idx 408);;
+let C715ID_DOMAIN715_8_9 = par_future (fun () ->
+ slq_remove C715ID_DOMAIN715_8_8 (c713eq_idx 408));;
 (* Lean: domain715_9_0 *)
-let C715ID_DOMAIN715_9_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_9_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_9_1);;
+let C715ID_DOMAIN715_9_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_9_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_9_1));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C715ID_DOMAIN715_8_9 = par_force C715ID_DOMAIN715_8_9
+and C715ID_DOMAIN715_9_0 = par_force C715ID_DOMAIN715_9_0;;
 (* Lean: domain715_9_1 *)
 let C715ID_DOMAIN715_9_1 = slq_remove C715ID_DOMAIN715_9_0 (c713eq_idx 466);;
 (* Lean: domain715_9_2 *)
@@ -114,10 +147,15 @@ let C715ID_DOMAIN715_9_6 = slq_remove C715ID_DOMAIN715_9_5 (c713eq_idx 471);;
 (* Lean: domain715_9_7 *)
 let C715ID_DOMAIN715_9_7 = slq_remove C715ID_DOMAIN715_9_6 (c713eq_idx 472);;
 (* Lean: domain715_9_8 *)
-let C715ID_DOMAIN715_9_8 = slq_remove C715ID_DOMAIN715_9_7 (c713eq_idx 473);;
+let C715ID_DOMAIN715_9_8 = par_future (fun () ->
+ slq_remove C715ID_DOMAIN715_9_7 (c713eq_idx 473));;
 (* Lean: domain715_11_0 *)
-let C715ID_DOMAIN715_11_0 = pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_11_0)
-  (dt_rebase C715ID_FAM 1 c713eqs_single713_11_1);;
+let C715ID_DOMAIN715_11_0 = par_future (fun () ->
+ pk_product (dt_rebase C715ID_FAM 0 c713eqs_single713_11_0)
+  (dt_rebase C715ID_FAM 1 c713eqs_single713_11_1));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C715ID_DOMAIN715_9_8 = par_force C715ID_DOMAIN715_9_8
+and C715ID_DOMAIN715_11_0 = par_force C715ID_DOMAIN715_11_0;;
 (* Lean: domain715_11_1 *)
 let C715ID_DOMAIN715_11_1 = slq_remove C715ID_DOMAIN715_11_0 (c713eq_idx 597);;
 (* Lean: domain715_11_2 *)
@@ -133,46 +171,76 @@ let C715ID_DOMAIN715_11_6 = slq_remove C715ID_DOMAIN715_11_5 (c713eq_idx 602);;
 (* Lean: domain715_11_7 *)
 let C715ID_DOMAIN715_11_7 = slq_remove C715ID_DOMAIN715_11_6 (c713eq_idx 603);;
 (* Lean: domain715_11_8 *)
-let C715ID_DOMAIN715_11_8 = slq_remove C715ID_DOMAIN715_11_7 (c713eq_idx 604);;
+let C715ID_DOMAIN715_11_8 = par_future (fun () ->
+ slq_remove C715ID_DOMAIN715_11_7 (c713eq_idx 604));;
 (* Lean: domain715_10_0 *)
-let C715ID_DOMAIN715_10_0 = pk_product C715MQ_MERGEDF_CHECKED C715MQ_MERGEDG_CHECKED;;
+let C715ID_DOMAIN715_10_0 = par_future (fun () ->
+ pk_product C715MQ_MERGEDF_CHECKED C715MQ_MERGEDG_CHECKED);;
 
 (* Lean: initial0 *)
-let C715ID_INITIAL0 = dt_named (dc_cache C715ID_DOMAIN715_0_0 1
-  `[{2, 12}]`);;
+let C715ID_INITIAL0 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_0_0 1
+  `[{2, 12}]`));;
 (* Lean: initial1 *)
-let C715ID_INITIAL1 = dt_named (dc_cache C715ID_DOMAIN715_1_0 2
-  `[{0, 10}; {0, 2, 10}]`);;
+let C715ID_INITIAL1 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_1_0 2
+  `[{0, 10}; {0, 2, 10}]`));;
 (* Lean: initial2 *)
-let C715ID_INITIAL2 = dt_named (dc_cache C715ID_DOMAIN715_2_1 12
-  `[{}; {6}]`);;
+let C715ID_INITIAL2 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_2_1 12
+  `[{}; {6}]`));;
 (* Lean: initial3 *)
-let C715ID_INITIAL3 = dt_named (dc_cache C715ID_DOMAIN715_3_0 16
-  `[{7, 17}]`);;
+let C715ID_INITIAL3 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_3_0 16
+  `[{7, 17}]`));;
 (* Lean: initial4 *)
-let C715ID_INITIAL4 = dt_named (dc_cache C715ID_DOMAIN715_4_0 32
-  `[{9, 19}; {7, 9, 19}]`);;
+let C715ID_INITIAL4 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_4_0 32
+  `[{9, 19}; {7, 9, 19}]`));;
 (* Lean: initial5 *)
-let C715ID_INITIAL5 = dt_named (dc_cache C715ID_DOMAIN715_5_1 192
-  `[{}; {3}]`);;
+let C715ID_INITIAL5 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_5_1 192
+  `[{}; {3}]`));;
 (* Lean: initial6 *)
-let C715ID_INITIAL6 = dt_named (dc_cache C715ID_DOMAIN715_6_11 512
-  `[{4, 15}; {4, 16}; {4, 18}; {4, 5, 16}; {6, 15}; {6, 16}; {6, 18}; {4, 6, 15}; {4, 6, 16}; {4, 6, 18}; {8, 15}; {8, 16}; {8, 18}; {4, 8, 15}; {4, 8, 16}; {4, 8, 18}; {5, 8, 16}; {6, 8, 15}; {6, 8, 16}; {6, 8, 18}; {4, 9, 16}; {8, 9, 16}]`);;
+let C715ID_INITIAL6 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_6_11 512
+  `[{4, 15}; {4, 16}; {4, 18}; {4, 5, 16}; {6, 15}; {6, 16}; {6, 18}; {4, 6, 15}; {4, 6, 16}; {4, 6, 18}; {8, 15}; {8, 16}; {8, 18}; {4, 8, 15}; {4, 8, 16}; {4, 8, 18}; {5, 8, 16}; {6, 8, 15}; {6, 8, 16}; {6, 8, 18}; {4, 9, 16}; {8, 9, 16}]`));;
 (* Lean: initial7 *)
-let C715ID_INITIAL7 = dt_named (dc_cache C715ID_DOMAIN715_7_0 2304
-  `[{13}; {0, 13}; {1, 13}; {2, 13}; {3, 13}; {4, 13}; {5, 13}]`);;
+let C715ID_INITIAL7 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_7_0 2304
+  `[{13}; {0, 13}; {1, 13}; {2, 13}; {3, 13}; {4, 13}; {5, 13}]`));;
 (* Lean: initial8 *)
-let C715ID_INITIAL8 = dt_named (dc_cache C715ID_DOMAIN715_8_9 4096
-  `[{0, 10}; {1, 11}; {0, 1, 10}; {0, 1, 11}; {0, 2, 10}; {1, 3, 11}]`);;
+let C715ID_INITIAL8 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_8_9 4096
+  `[{0, 10}; {1, 11}; {0, 1, 10}; {0, 1, 11}; {0, 2, 10}; {1, 3, 11}]`));;
 (* Lean: initial9 *)
-let C715ID_INITIAL9 = dt_named (dc_cache C715ID_DOMAIN715_9_8 8192
-  `[{2, 12}; {2, 4, 12}; {6, 15}; {4, 6, 15}]`);;
+let C715ID_INITIAL9 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_9_8 8192
+  `[{2, 12}; {2, 4, 12}; {6, 15}; {4, 6, 15}]`));;
+(* the 12 computations above are independent and run in parallel (par.ml) *)
+let C715ID_DOMAIN715_11_8 = par_force C715ID_DOMAIN715_11_8
+and C715ID_DOMAIN715_10_0 = par_force C715ID_DOMAIN715_10_0
+and C715ID_INITIAL0 = par_force C715ID_INITIAL0
+and C715ID_INITIAL1 = par_force C715ID_INITIAL1
+and C715ID_INITIAL2 = par_force C715ID_INITIAL2
+and C715ID_INITIAL3 = par_force C715ID_INITIAL3
+and C715ID_INITIAL4 = par_force C715ID_INITIAL4
+and C715ID_INITIAL5 = par_force C715ID_INITIAL5
+and C715ID_INITIAL6 = par_force C715ID_INITIAL6
+and C715ID_INITIAL7 = par_force C715ID_INITIAL7
+and C715ID_INITIAL8 = par_force C715ID_INITIAL8
+and C715ID_INITIAL9 = par_force C715ID_INITIAL9;;
 (* Lean: initial10 *)
-let C715ID_INITIAL10 = dt_named (dc_cache C715ID_DOMAIN715_10_0 17408
-  `[{5, 16}; {5, 18}; {5, 19}; {7, 16}; {7, 18}; {7, 19}; {9, 16}; {9, 18}; {9, 19}; {4, 5, 16}; {4, 5, 18}; {4, 5, 19}; {4, 9, 16}; {4, 9, 18}; {4, 9, 19}; {5, 7, 16}; {5, 7, 18}; {5, 7, 19}; {5, 8, 16}; {5, 8, 18}; {5, 8, 19}; {5, 9, 16}; {5, 9, 18}; {5, 9, 19}; {7, 9, 16}; {7, 9, 18}; {7, 9, 19}; {8, 9, 16}; {8, 9, 18}; {8, 9, 19}]`);;
+let C715ID_INITIAL10 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_10_0 17408
+  `[{5, 16}; {5, 18}; {5, 19}; {7, 16}; {7, 18}; {7, 19}; {9, 16}; {9, 18}; {9, 19}; {4, 5, 16}; {4, 5, 18}; {4, 5, 19}; {4, 9, 16}; {4, 9, 18}; {4, 9, 19}; {5, 7, 16}; {5, 7, 18}; {5, 7, 19}; {5, 8, 16}; {5, 8, 18}; {5, 8, 19}; {5, 9, 16}; {5, 9, 18}; {5, 9, 19}; {7, 9, 16}; {7, 9, 18}; {7, 9, 19}; {8, 9, 16}; {8, 9, 18}; {8, 9, 19}]`));;
 (* Lean: initial11 *)
-let C715ID_INITIAL11 = dt_named (dc_cache C715ID_DOMAIN715_11_8 32768
-  `[{3, 14}; {3, 5, 14}; {7, 17}; {5, 7, 17}]`);;
+let C715ID_INITIAL11 = par_future (fun () ->
+ dt_named (dc_cache C715ID_DOMAIN715_11_8 32768
+  `[{3, 14}; {3, 5, 14}; {7, 17}; {5, 7, 17}]`));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C715ID_INITIAL10 = par_force C715ID_INITIAL10
+and C715ID_INITIAL11 = par_force C715ID_INITIAL11;;
 
 (* Lean: initialNamed *)
 let C715ID_INITIAL_NAMED : (thm * thm) list =

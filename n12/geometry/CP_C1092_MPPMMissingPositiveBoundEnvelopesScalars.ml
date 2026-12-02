@@ -28,12 +28,14 @@ let C1092MPBES_PROD tm = SUBGOAL_THEN tm ASSUME_TAC THENL
    (C1092MPBES_LIN ORELSE NLIN_TAC []); ALL_TAC];;
 
 (* x <= y from &0 < k and k * x <= k * y *)
-let C1092MPBES_CANCEL = prove
+let C1092MPBES_CANCEL = par_future (fun () ->
+ prove
  (`forall k x y. &0 < k /\ k * x <= k * y ==> x <= y`,
-  MESON_TAC[REAL_LE_LMUL_EQ]);;
+  MESON_TAC[REAL_LE_LMUL_EQ]));;
 
 (* the profile, central and normal bounds of a Data square *)
-let C1092MPBES_FACTS = prove
+let C1092MPBES_FACTS = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &1 < a /\ c1092mpbp_data c s u v a
      ==> (--c - s <= u /\ u + a <= --(&13 / &50) * c /\
           (&14 / &25) * s - c <= v /\ v + a <= s /\ &0 < s /\
@@ -52,7 +54,10 @@ let C1092MPBES_FACTS = prove
   STRIP_ASSUME_TAC(REWRITE_RULE[c1092mpbp_data] (ASSUME `c1092mpbp_data c s u v a`)) THEN
   ASM_REWRITE_TAC[] THEN
   STRIP_ASSUME_TAC(REWRITE_RULE[c977cc_normal] (ASSUME `c977cc_normal c s`)) THEN
-  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC);;
+  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MPBES_CANCEL = par_force C1092MPBES_CANCEL
+and C1092MPBES_FACTS = par_force C1092MPBES_FACTS;;
 
 let C1092MPBES_SETUP_TAC =
   MP_TAC(SPECL [`c:real`; `s:real`; `u:real`; `v:real`; `a:real`] C1092MPBES_FACTS) THEN
@@ -76,14 +81,16 @@ let c1092mpbes_bottomPlusB = new_definition
     a * (c + s) - &2 - (&37 / &50) * c * s`;;
 
 (* Lean: diagonal_bounds *)
-let C1092MPBES_DIAGONAL_BOUNDS = prove
+let C1092MPBES_DIAGONAL_BOUNDS = par_future (fun () ->
+ prove
  (`&7 / &5 < sqrt(&2) /\ sqrt(&2) < &3 / &2 /\ sqrt(&2) pow 2 = &2`,
   SUBGOAL_THEN `&0 < sqrt(&2) /\ sqrt(&2) pow 2 = &2` STRIP_ASSUME_TAC THENL
    [SIMP_TAC[SQRT_POS_LT; SQRT_POW_2; REAL_ARITH `&0 < &2 /\ &0 <= &2`]; ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN CONJ_TAC THEN NLIN_TAC []);;
+  ASM_REWRITE_TAC[] THEN CONJ_TAC THEN NLIN_TAC []));;
 
 (* Lean: circle_data *)
-let C1092MPBES_CIRCLE_DATA = prove
+let C1092MPBES_CIRCLE_DATA = par_future (fun () ->
+ prove
  (`forall h t. &0 <= h /\ &0 <= t /\ h pow 2 + t pow 2 = &1
      ==> &0 <= C1092WPS_half t h /\ C1092WPS_half t h <= &1 /\
          t = c1092sps_cosH (C1092WPS_half t h) /\ h = c1092sps_sinH (C1092WPS_half t h)`,
@@ -93,10 +100,11 @@ let C1092MPBES_CIRCLE_DATA = prove
   SPEC_TAC(`C1092WPS_half t h`,`q:real`) THEN GEN_TAC THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[c1092sps_cosH; c1092sps_sinH] THEN
   ASM_SIMP_TAC[REAL_EQ_RDIV_EQ; C1092SPS_HALF_DEN_POS] THEN
-  CONJ_TAC THEN RASM_ARITH_TAC);;
+  CONJ_TAC THEN RASM_ARITH_TAC));;
 
 (* Lean: half_mono *)
-let C1092MPBES_HALF_MONO = prove
+let C1092MPBES_HALF_MONO = par_future (fun () ->
+ prove
  (`forall h t h1 t1. &0 <= h /\ &0 <= t /\ h <= h1 /\ t1 <= t /\ &0 <= t1
      ==> C1092WPS_half t h <= C1092WPS_half t1 h1`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[C1092WPS_half] THEN
@@ -109,10 +117,11 @@ let C1092MPBES_HALF_MONO = prove
   MATCH_MP_TAC REAL_LE_DIV THEN CONJ_TAC THENL
    [C1092MPBES_PROD `&0 <= h * (t - t1)` THEN
     C1092MPBES_PROD `&0 <= (h1 - h) * (&1 + t)` THEN RASM_ARITH_TAC;
-    MATCH_MP_TAC REAL_LE_MUL THEN RASM_ARITH_TAC]);;
+    MATCH_MP_TAC REAL_LE_MUL THEN RASM_ARITH_TAC]));;
 
 (* Lean: circle_order *)
-let C1092MPBES_CIRCLE_ORDER = prove
+let C1092MPBES_CIRCLE_ORDER = par_future (fun () ->
+ prove
  (`forall c s h t. &0 < c /\ &0 < s /\ &0 <= h /\ &0 <= t /\
              c pow 2 + s pow 2 = &1 /\ h pow 2 + t pow 2 = &1 /\ &0 <= s * t - c * h
      ==> h <= s /\ c <= t`,
@@ -130,10 +139,11 @@ let C1092MPBES_CIRCLE_ORDER = prove
   REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
   C1092MPBES_PROD `&0 < (c - t) * (c + t)` THEN
   C1092MPBES_PROD `&0 <= (s - h) * (s + h)` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[REAL_POW_2]) THEN RASM_ARITH_TAC);;
+  RULE_ASSUM_TAC(REWRITE_RULE[REAL_POW_2]) THEN RASM_ARITH_TAC));;
 
 (* Lean: circle_order_reverse *)
-let C1092MPBES_CIRCLE_ORDER_REVERSE = prove
+let C1092MPBES_CIRCLE_ORDER_REVERSE = par_future (fun () ->
+ prove
  (`forall c s h t. &0 < c /\ &0 < s /\ &0 <= h /\ &0 <= t /\
              c pow 2 + s pow 2 = &1 /\ h pow 2 + t pow 2 = &1 /\ s * t - c * h <= &0
      ==> s <= h /\ t <= c`,
@@ -151,30 +161,33 @@ let C1092MPBES_CIRCLE_ORDER_REVERSE = prove
   REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
   C1092MPBES_PROD `&0 < (s - h) * (s + h)` THEN
   C1092MPBES_PROD `&0 <= (c - t) * (c + t)` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[REAL_POW_2]) THEN RASM_ARITH_TAC);;
+  RULE_ASSUM_TAC(REWRITE_RULE[REAL_POW_2]) THEN RASM_ARITH_TAC));;
 
 (* Lean: bottom_difference *)
-let C1092MPBES_BOTTOM_DIFFERENCE = prove
+let C1092MPBES_BOTTOM_DIFFERENCE = par_future (fun () ->
+ prove
  (`forall a A B h t h1 t1. h pow 2 + t pow 2 = h1 pow 2 + t1 pow 2
      ==> ((h + h1) / &2) *
          (c1092mpbes_bottomValue a A B h t - c1092mpbes_bottomValue a A B h1 t1) =
          (t - t1) * (a * (((h + h1) / &2) * ((t + t1) / &2) +
            (((h + h1) / &2) pow 2 - ((t + t1) / &2) pow 2) / &2) -
            A * ((t + t1) / &2) + B * ((h + h1) / &2))`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[c1092mpbes_bottomValue] THEN CONV_TAC REAL_RING);;
+  REPEAT GEN_TAC THEN REWRITE_TAC[c1092mpbes_bottomValue] THEN CONV_TAC REAL_RING));;
 
 (* Lean: left_difference *)
-let C1092MPBES_LEFT_DIFFERENCE = prove
+let C1092MPBES_LEFT_DIFFERENCE = par_future (fun () ->
+ prove
  (`forall a A B h t h1 t1. h pow 2 + t pow 2 = h1 pow 2 + t1 pow 2
      ==> ((h + h1) / &2) *
          (c1092mpbes_leftValue a A B h t - c1092mpbes_leftValue a A B h1 t1) =
          (t - t1) * (a * (--((h + h1) / &2) * ((t + t1) / &2) +
            (((h + h1) / &2) pow 2 - ((t + t1) / &2) pow 2) / &2) -
            A * ((t + t1) / &2) + B * ((h + h1) / &2))`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[c1092mpbes_leftValue] THEN CONV_TAC REAL_RING);;
+  REPEAT GEN_TAC THEN REWRITE_TAC[c1092mpbes_leftValue] THEN CONV_TAC REAL_RING));;
 
 (* Lean: aligned *)
-let C1092MPBES_ALIGNED = prove
+let C1092MPBES_ALIGNED = par_future (fun () ->
+ prove
  (`forall c s u v a. c * c + s * s = &1 /\ &1 < a /\ c1092mpbp_data c s u v a
      ==> c1092mpbes_bottomValue a (c1092mpbes_bottomPlusA a c s)
            (c1092mpbes_bottomPlusB a c s) s c = &0 /\
@@ -190,18 +203,31 @@ let C1092MPBES_ALIGNED = prove
   REWRITE_TAC[c1092mpbes_bottomValue; c1092mpbes_leftValue; c1092mpbes_bottomPlusA;
     c1092mpbes_bottomPlusB; c1092mpbc_bottomA; c1092mpbc_bottomB; c1092mpbc_leftPlusA;
     c1092mpbc_leftPlusB; c1092mpbc_leftMinusA; c1092mpbc_leftMinusB] THEN
-  CONV_TAC REAL_FIELD);;
+  CONV_TAC REAL_FIELD));;
 
 (* Arc.value is bottomValue at (sinH z, cosH z) *)
-let C1092MPBES_ARC_VALUE = prove
+let C1092MPBES_ARC_VALUE = par_future (fun () ->
+ prove
  (`forall a A B z. c1092mpba_value a A B z =
              c1092mpbes_bottomValue a A B (c1092sps_sinH z) (c1092sps_cosH z)`,
-  REWRITE_TAC[c1092mpba_value; c1092mpbes_bottomValue]);;
+  REWRITE_TAC[c1092mpba_value; c1092mpbes_bottomValue]));;
 
-let C1092MPBES_POS_CANCEL = prove
+let C1092MPBES_POS_CANCEL = par_future (fun () ->
+ prove
  (`forall k x. &0 < k /\ &0 <= k * x ==> &0 <= x`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM REAL_NOT_LT] THEN DISCH_TAC THEN
-  MP_TAC(SPECL [`k:real`; `--x`] REAL_LT_MUL) THEN ASM_REAL_ARITH_TAC);;
+  MP_TAC(SPECL [`k:real`; `--x`] REAL_LT_MUL) THEN ASM_REAL_ARITH_TAC));;
+(* the 10 computations above are independent and run in parallel (par.ml) *)
+let C1092MPBES_DIAGONAL_BOUNDS = par_force C1092MPBES_DIAGONAL_BOUNDS
+and C1092MPBES_CIRCLE_DATA = par_force C1092MPBES_CIRCLE_DATA
+and C1092MPBES_HALF_MONO = par_force C1092MPBES_HALF_MONO
+and C1092MPBES_CIRCLE_ORDER = par_force C1092MPBES_CIRCLE_ORDER
+and C1092MPBES_CIRCLE_ORDER_REVERSE = par_force C1092MPBES_CIRCLE_ORDER_REVERSE
+and C1092MPBES_BOTTOM_DIFFERENCE = par_force C1092MPBES_BOTTOM_DIFFERENCE
+and C1092MPBES_LEFT_DIFFERENCE = par_force C1092MPBES_LEFT_DIFFERENCE
+and C1092MPBES_ALIGNED = par_force C1092MPBES_ALIGNED
+and C1092MPBES_ARC_VALUE = par_force C1092MPBES_ARC_VALUE
+and C1092MPBES_POS_CANCEL = par_force C1092MPBES_POS_CANCEL;;
 
 (* Lean: bottom_diagonal *)
 let C1092MPBES_BOTTOM_DIAGONAL = prove
@@ -241,7 +267,8 @@ let C1092MPBES_BOTTOM_DIAGONAL = prove
   ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC);;
 
 (* Lean: bottom_minus_low *)
-let C1092MPBES_BOTTOM_MINUS_LOW = prove
+let C1092MPBES_BOTTOM_MINUS_LOW = par_future (fun () ->
+ prove
  (`forall c s u v a h t. c * c + s * s = &1 /\ &1 < a /\ a <= &1001 / &1000 /\
      c1092mpbp_data c s u v a /\
      &0 <= h /\ &0 <= t /\ h pow 2 + t pow 2 = &1 /\ t <= h
@@ -286,10 +313,11 @@ let C1092MPBES_BOTTOM_MINUS_LOW = prove
   DISCH_TAC THEN
   MP_TAC(SPECL [`H:real`; `c1092mpbes_bottomValue a A B h t - c1092mpbes_bottomValue a A B R R`]
     C1092MPBES_POS_CANCEL) THEN
-  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC);;
+  ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC));;
 
 (* Lean: bottom_plus *)
-let C1092MPBES_BOTTOM_PLUS = prove
+let C1092MPBES_BOTTOM_PLUS = par_future (fun () ->
+ prove
  (`forall c s u v a h t. c * c + s * s = &1 /\ &1 < a /\ c1092mpbp_data c s u v a /\
      &0 <= h /\ &0 <= t /\ h pow 2 + t pow 2 = &1 /\ &0 <= s * t - c * h
      ==> &0 <= c1092mpbes_bottomValue a (c1092mpbes_bottomPlusA a c s)
@@ -321,10 +349,14 @@ let C1092MPBES_BOTTOM_PLUS = prove
     C1092MPBA_NONNEG) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN RASM_ARITH_TAC; ALL_TAC] THEN
   REWRITE_TAC[C1092MPBES_ARC_VALUE] THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let C1092MPBES_BOTTOM_MINUS_LOW = par_force C1092MPBES_BOTTOM_MINUS_LOW
+and C1092MPBES_BOTTOM_PLUS = par_force C1092MPBES_BOTTOM_PLUS;;
 
 (* Lean: bottom_minus *)
-let C1092MPBES_BOTTOM_MINUS = prove
+let C1092MPBES_BOTTOM_MINUS = par_future (fun () ->
+ prove
  (`forall c s u v a h t. c * c + s * s = &1 /\ &1 < a /\ a <= &1001 / &1000 /\
      c1092mpbp_data c s u v a /\
      &0 <= h /\ &0 <= t /\ h pow 2 + t pow 2 = &1 /\ s * t - c * h <= &0
@@ -373,10 +405,11 @@ let C1092MPBES_BOTTOM_MINUS = prove
     `c1092mpba_diagonal`] C1092MPBA_NONNEG) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[REAL_LE_REFL] THEN RASM_ARITH_TAC; ALL_TAC] THEN
   REWRITE_TAC[C1092MPBES_ARC_VALUE] THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* Lean: left_plus *)
-let C1092MPBES_LEFT_PLUS = prove
+let C1092MPBES_LEFT_PLUS = par_future (fun () ->
+ prove
  (`forall c s u v a h t. c * c + s * s = &1 /\ &1 < a /\ a <= &1001 / &1000 /\
      c1092mpbp_data c s u v a /\
      &0 <= h /\ &0 <= t /\ h pow 2 + t pow 2 = &1 /\ &0 <= s * t - c * h
@@ -421,10 +454,11 @@ let C1092MPBES_LEFT_PLUS = prove
   ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(fun th -> if is_eq(concl th) &&
       can (term_match [] `H * (x - y:real)`) (lhs(concl th)) then MP_TAC th else NO_TAC) THEN
-  ASM_REWRITE_TAC[REAL_SUB_RZERO] THEN DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[REAL_SUB_RZERO] THEN DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[]));;
 
 (* Lean: left_minus_high *)
-let C1092MPBES_LEFT_MINUS_HIGH = prove
+let C1092MPBES_LEFT_MINUS_HIGH = par_future (fun () ->
+ prove
  (`forall c s u v a h t. c * c + s * s = &1 /\ &1 < a /\ c1092mpbp_data c s u v a /\
      &0 <= h /\ &0 <= t /\ h pow 2 + t pow 2 = &1 /\ s * t - c * h <= &0 /\ h <= t
      ==> &0 <= c1092mpbes_leftValue a (c1092mpbc_leftMinusA a c s)
@@ -469,7 +503,11 @@ let C1092MPBES_LEFT_MINUS_HIGH = prove
   ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(fun th -> if is_eq(concl th) &&
       can (term_match [] `H * (x - y:real)`) (lhs(concl th)) then MP_TAC th else NO_TAC) THEN
-  ASM_REWRITE_TAC[REAL_SUB_RZERO] THEN DISCH_THEN SUBST1_TAC THEN RASM_ARITH_TAC);;
+  ASM_REWRITE_TAC[REAL_SUB_RZERO] THEN DISCH_THEN SUBST1_TAC THEN RASM_ARITH_TAC));;
+(* the 3 computations above are independent and run in parallel (par.ml) *)
+let C1092MPBES_BOTTOM_MINUS = par_force C1092MPBES_BOTTOM_MINUS
+and C1092MPBES_LEFT_PLUS = par_force C1092MPBES_LEFT_PLUS
+and C1092MPBES_LEFT_MINUS_HIGH = par_force C1092MPBES_LEFT_MINUS_HIGH;;
 
 (* Lean: left_minus_low *)
 let C1092MPBES_LEFT_MINUS_LOW = prove

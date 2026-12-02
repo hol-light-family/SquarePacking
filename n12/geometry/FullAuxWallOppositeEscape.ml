@@ -13,7 +13,8 @@ let FAWOE_NORMALS_TAC =
     then STRIP_ASSUME_TAC th else NO_TAC));;
 
 (* Lean: lower_v_margin (private) *)
-let FAWOE_LOWER_V_MARGIN = prove
+let FAWOE_LOWER_V_MARGIN = par_future (fun () ->
+ prove
  (`forall c s C S. c977cc_normal c s /\ c977cc_normal C S /\ &4 * s <= c
      ==> (&13 / &50) * s <= (c * S + s * C) * (&1 - S - (&13 / &50) * C)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -36,10 +37,11 @@ let FAWOE_LOWER_V_MARGIN = prove
    [`&0 <= (c - &4 * s) * S`;
     `&0 <= ((c - &4 * s) * S) * (&1 - S - (&13 / &50) * C)`;
     `&0 <= s * ((&4 * S + C) * (&1 - S - (&13 / &50) * C) - &13 / &50)`] THEN
-  NLIN_TAC []);;
+  NLIN_TAC []));;
 
 (* Lean: narrow_of_cut (private) *)
-let FAWOE_NARROW_OF_CUT = prove
+let FAWOE_NARROW_OF_CUT = par_future (fun () ->
+ prove
  (`forall c s C S u v. c977cc_normal c s /\ c977cc_normal C S /\ &0 < s /\
      &4 * s <= c /\ &0 < u /\ &0 < v /\
      &1 - C + (&13 / &50) * S < u /\
@@ -62,7 +64,10 @@ let FAWOE_NARROW_OF_CUT = prove
     `&0 <= ((&39 / &200) * c * C) * (&4 * S - C)`;
     `&0 <= ((&3 / &4) * c) * ((C - (&187 / &200) * C pow 2) - &13 / &150)`;
     `&0 <= c * S + s * C`; `&0 <= (c * S + s * C) * v`] THEN
-  NLIN_TAC []);;
+  NLIN_TAC []));;
+(* the 2 computations above are independent and run in parallel (par.ml) *)
+let FAWOE_LOWER_V_MARGIN = par_force FAWOE_LOWER_V_MARGIN
+and FAWOE_NARROW_OF_CUT = par_force FAWOE_NARROW_OF_CUT;;
 
 (* Lean: narrow_and_left *)
 let FAWOE_NARROW_AND_LEFT = prove
