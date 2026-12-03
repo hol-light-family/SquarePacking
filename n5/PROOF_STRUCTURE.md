@@ -1,6 +1,7 @@
 # Structure of the proof of s(5) = 2 + √2/2
 
-The whole proof is in `square5.ml` (about 440 lines).  It loads `shared/squares_lib.ml` and uses
+The proof is in `square5.ml` (about 300 lines) and, for the upper bound, `shared/goebel.ml`
+(Göbel's packing, also used for n = 10).  It loads `shared/squares_lib.ml` and uses
 from it:
 - the representation of a unit square as a box `sqbox p u w` with corner `p` and orthonormal
   frame `u, w` (`UNIT_SQUARE_BOX`);
@@ -47,7 +48,7 @@ SQUARE_PACKING_SIDE_5 : square_packing_side 5 = v
 
 ## Upper bound
 
-`goebel_sq r i` defines Göbel's packing:
+`goebel_sq r i` (`shared/goebel.ml`) defines Göbel's packing:
 - squares 0–3 are axis-parallel unit squares in the four corners of [0, v]²;
 - square 4 is centred at (v/2, v/2) and rotated by 45°.
 

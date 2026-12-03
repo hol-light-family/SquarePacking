@@ -48,9 +48,12 @@ names of OCaml values of type `thm`, bound in the HOL Light session by `n<N>/mak
 shared/squares_defs.ml    the definitions above (the only file a statement depends on)
 shared/squares_lib.ml     common lemmas: unit squares as boxes over orthonormal frames,
                           interiors, separation, monotonicity of packs
+shared/squares_rsq.ml     unit squares by centre and direction, normal form, scaling
+shared/goebel.ml          Goebel's packing of five squares (used by n = 5 and n = 10)
 shared/tools/             proof tools, each with an untrusted search and a kernel check:
                           nlin.ml (+ nlin_lp.py), bernstein.ml, cover_tac.ml (+ cover_search.py),
-                          domains.ml (the SQ_DOMAINS cap on parallel steps)
+                          nav.ml (+ nav_search.py), domains.ml (the SQ_DOMAINS cap on
+                          parallel steps), par.ml (parallel proof steps)
 shared/build.sh           builds one case in a fresh HOL Light session (via hol.sh)
 shared/README.md          what is in shared/
 n<N>/README.md            the case: result, files, build instructions, build time and memory

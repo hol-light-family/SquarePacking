@@ -100,7 +100,7 @@ let PACKS_5_STATEMENT = `forall t. packs 5 t <=> &2 + sqrt(&2) / &2 <= t`;;
 
    n5/square5.ml       PACKS_5 and SQUARE_PACKING_SIDE_5.
                        Upper bound: Goebel's packing (four corner squares plus
-                       one at 45 degrees).  Lower bound: the Goebel/Friedman
+                       one at 45 degrees; shared/goebel.ml).  Lower bound: the Goebel/Friedman
                        "unavoidable points" argument -- for side
                        2 + sqrt(2)/2 - e, every unit square in the container
                        contains one of four fixed points in its interior, so
