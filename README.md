@@ -6,6 +6,8 @@ smallest square that contains *n* non-overlapping unit squares.  Each solved cas
 directory `n<N>/`.  Everything the cases have in common (the definitions and the proof tools) is
 in `shared/`.
 
+<a href="https://hol-light.github.io/benchmark-results/"><img src="https://img.shields.io/badge/hol%20light%20benchmark-8A2BE2" alt="Proofs are continuously checked by HOL Light Benchmarks" /></a>
+
 ## The statement
 
 The definitions are in `shared/squares_defs.ml` and use only HOL Light's standard notions:
