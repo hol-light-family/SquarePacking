@@ -27,7 +27,7 @@ let C977IF_POSITIVE_FRAME_OF = prove
      ==> exists c' s' u' v' a'. c' * c' + s' * s' = &1 /\ &0 < a' /\
                           c977if_pframe c s u v a c' s' u' v' a'`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP WCB_EXISTS_POSITIVE_FRAME) THEN
-  REWRITE_TAC[c977if_pframe] THEN MESON_TAC[]);;
+  REWRITE_TAC[c977if_pframe] THEN SMT_TAC[]);;
 
 (* Lean: TenUpperU *)
 let c977if_tenuu = new_definition

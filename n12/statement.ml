@@ -67,9 +67,9 @@ let PACKS_12_STATEMENT = `forall t. packs 12 t <=> &4 <= t`;;
 (* -------------------------------------------------------------------------
    3. HOL Light library constants used above.  File names are relative to
       the HOL Light distribution; line numbers are those of the version used
-      for the build (git commit 096417c, November 2026).
+      for the build (git commit 709290c, December 2026).
 
-   inf s           sets.ml:5049
+   inf s           sets.ml:5032
                    the greatest lower bound of a set of reals:
                    inf s = @a. (forall x. x IN s ==> a <= x) /\
                                (forall b. (forall x. x IN s ==> b <= x)
@@ -77,10 +77,10 @@ let PACKS_12_STATEMENT = `forall t. packs 12 t <=> &4 <= t`;;
    IMAGE f s       sets.ml:144          {f x | x IN s}
    s SUBSET t      sets.ml:116          forall x. x IN s ==> x IN t
    DISJOINT s t    sets.ml:122          s INTER t = {}
-   interior s      Multivariate/topology.ml:1944
+   interior s      Multivariate/topology.ml:1925
                    {x | exists t. open t /\ x IN t /\ t SUBSET s}
    open s          Multivariate/topology.ml:20  (the Euclidean topology)
-   interval[a,b]   Multivariate/vectors.ml:10053  (closed_interval)
+   interval[a,b]   Multivariate/vectors.ml:9931  (closed_interval)
                    the closed box  {x | forall i. 1 <= i /\ i <= dimindex(:N)
                                               ==> a$i <= x$i /\ x$i <= b$i}
                    (here N = 2, so interval[vec 0,t % vec 1] = [0,t]^2)

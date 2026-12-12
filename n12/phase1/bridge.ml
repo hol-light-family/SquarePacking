@@ -187,7 +187,7 @@ let PAIRIN_G_EXPLICIT = prove
      (vector[&33 / &20; &47 / &20] IN osq c1 c2 a b l /\ vector[&47 / &20; &47 / &20] IN osq c1 c2 a b l)`,
   REWRITE_TAC[pairin; GPAIRS; EX; owned; IN_ELIM_THM] THEN
   CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN CONV_TAC NUM_REDUCE_CONV THEN
-  REWRITE_TAC[MARKER_EXPLICIT; OR_CLAUSES] THEN MESON_TAC[]);;
+  REWRITE_TAC[MARKER_EXPLICIT; OR_CLAUSES] THEN SMT_TAC[]);;
 
 let FFP_PAIR_CARD = prove
  (`forall c1 c2 a b l P. NPACK c1 c2 a b l

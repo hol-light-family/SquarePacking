@@ -85,7 +85,7 @@ let C1090EG_FOREIGN = par_future (fun () ->
      c1090eg_input qc qs qu qv qa /\ i < 12 /\ j < 12 /\ ~(i = j) /\
      linside (qc j) (qs j) (qu j) (qv j) (qa j) x y
      ==> ~linside (qc i) (qs i) (qu i) (qv i) (qa i) x y`,
-  REWRITE_TAC[c1090eg_input] THEN MESON_TAC[]));;
+  REWRITE_TAC[c1090eg_input] THEN SMT_TAC[]));;
 
 let c1090eg_q i = map (fun f -> mk_comb(f, mk_small_numeral i))
   [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`];;
@@ -230,7 +230,7 @@ let C1090EG_SOUTHEAST_G8 = prove
   ASM_CASES_TAC `linside (qc 5) (qs 5) (qu 5) (qv 5) (qa 5) (&3) (&8 / &5)` THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `linside (qc 5) (qs 5) (qu 5) (qv 5) (qa 5) (&113 / &50) (&2)` ASSUME_TAC THENL
    [SUBGOAL_THEN `~linside (qc 5) (qs 5) (qu 5) (qv 5) (qa 5) (&113 / &50) (&1)` MP_TAC THENL
-     [C1090EG_FOREIGN_TAC [9]; ASM_MESON_TAC[]];
+     [C1090EG_FOREIGN_TAC [9]; ASM_SMT_TAC[]];
     ALL_TAC] THEN
   SUBGOAL_THEN `linside (qc 5) (qs 5) (qu 5) (qv 5) (qa 5) (&2) (&3 / &2)` ASSUME_TAC THENL
    [C1090EG_APPLY_TAC OCEP_POINTS_ORIGINAL (c1090eg_q 5) [6; 10] THEN SIMP_TAC[]; ALL_TAC] THEN

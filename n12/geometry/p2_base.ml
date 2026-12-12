@@ -225,3 +225,14 @@ let LSQUARE_PULLS = prove
          lsquare c (--s) (u - &4 * s) (&4 * c - v - a) a /\
          lsquare s c u (--v - a) a`,
   REWRITE_TAC[lsquare] THEN REAL_ARITH_TAC);;
+
+(* RASM_SMT_TAC: the goal by SMT from the same assumptions as RASM_ARITH_TAC
+   (the real (in)equalities).  SMT (HOL Light's smt.ml) searches the case
+   splits with a SAT solver and refutes each branch by linear arithmetic, so
+   on goals with many hypotheses and disjunctions it can be much faster than
+   REAL_ARITH, which eliminates variables (Fourier-Motzkin) in every case.
+   Products of non-numerals are atoms for SMT, as for the LP oracle. *)
+let RASM_SMT_TAC (asl,w) =
+  let hs = filter (fun th -> let t = concl th in
+                     is_real_rel t || (is_neg t && is_real_rel (rand t))) (map snd asl) in
+  ACCEPT_TAC (SMT hs w) (asl,w);;

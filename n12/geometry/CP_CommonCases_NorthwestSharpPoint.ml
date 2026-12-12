@@ -145,7 +145,7 @@ let CCNWS_POSITIVE_POINT = par_future (fun () ->
      ~linside c s u v a (&1) (&1) /\
      (forall x. &13 / &50 <= x ==> x <= &4 / &5 ==> ~linside c s u v a x (&1))
      ==> linside c s u v a (&121 / &300) (-- &1 / &6)`,
-  MESON_TAC[CCNWS_POSITIVE_POINTS]));;
+  SMT_TAC[CCNWS_POSITIVE_POINTS]));;
 
 (* Lean: chart (private definition) / inside_chart (private) *)
 let CCNWS_INSIDE_CHART = par_future (fun () ->
@@ -218,7 +218,7 @@ let CCNWS_POINT_ORIGINAL = par_future (fun () ->
      ~linside c s u v a (&1) (&3) /\ ~linside c s u v a (&2) (&1543 / &500) /\
      (forall z. &113 / &50 <= z ==> z <= &14 / &5 ==> ~linside c s u v a (&1) z)
      ==> linside c s u v a (&13 / &6) (&721 / &300)`,
-  MESON_TAC[CCNWS_POINTS_ORIGINAL]));;
+  SMT_TAC[CCNWS_POINTS_ORIGINAL]));;
 
 (* Lean: upper_point_original *)
 let CCNWS_UPPER_POINT_ORIGINAL = par_future (fun () ->
@@ -231,7 +231,7 @@ let CCNWS_UPPER_POINT_ORIGINAL = par_future (fun () ->
      ~linside c s u v a (&1) (&3) /\ ~linside c s u v a (&2) (&1543 / &500) /\
      (forall z. &113 / &50 <= z ==> z <= &14 / &5 ==> ~linside c s u v a (&1) z)
      ==> linside c s u v a (&21 / &10) (&13 / &5)`,
-  MESON_TAC[CCNWS_POINTS_ORIGINAL]));;
+  SMT_TAC[CCNWS_POINTS_ORIGINAL]));;
 (* the 2 computations above are independent and run in parallel (par.ml) *)
 let CCNWS_POINT_ORIGINAL = par_force CCNWS_POINT_ORIGINAL
 and CCNWS_UPPER_POINT_ORIGINAL = par_force CCNWS_UPPER_POINT_ORIGINAL;;

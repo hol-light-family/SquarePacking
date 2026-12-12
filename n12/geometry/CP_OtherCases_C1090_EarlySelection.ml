@@ -23,11 +23,11 @@ let C1090ES_LDISJ = par_future (fun () ->
  prove
  (`forall qc qs qu qv qa i j. c1090eg_input qc qs qu qv qa /\ i < 12 /\ j < 12 /\ ~(i = j)
      ==> ldisj (qc i) (qs i) (qu i) (qv i) (qa i) (qc j) (qs j) (qu j) (qv j) (qa j)`,
-  REWRITE_TAC[c1090eg_input; ldisj] THEN MESON_TAC[]));;
+  REWRITE_TAC[c1090eg_input; ldisj] THEN SMT_TAC[]));;
 let C1090ES_SAME = par_future (fun () ->
  prove
  (`forall qc qs qu qv qa i j. c1090eg_input qc qs qu qv qa /\ i < 12 /\ j < 12 ==> qa i = qa j`,
-  REWRITE_TAC[c1090eg_input] THEN MESON_TAC[]));;
+  REWRITE_TAC[c1090eg_input] THEN SMT_TAC[]));;
 
 let C1090ES_VARS = par_future (fun () ->
  [`qc:num->real`; `qs:num->real`; `qu:num->real`; `qv:num->real`; `qa:num->real`]);;

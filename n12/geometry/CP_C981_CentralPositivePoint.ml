@@ -124,7 +124,7 @@ let C981CPP_POINT = prove
     ALL_TAC] THEN
    SUBGOAL_THEN `v + a <= --s + (&14 / &5) * c` ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o SPEC `&14 / &5` o check (is_forall o concl)) THEN
-    CONV_TAC REAL_RAT_REDUCE_CONV THEN REWRITE_TAC[linside] THEN RASM_ARITH_TAC;
+    CONV_TAC REAL_RAT_REDUCE_CONV THEN REWRITE_TAC[linside] THEN RASM_SMT_TAC;
     ALL_TAC] THEN
    SUBGOAL_THEN `forall y. ~linside c s u v a (&1) y` ASSUME_TAC THENL
    [X_GEN_TAC `y:real` THEN DISCH_TAC THEN

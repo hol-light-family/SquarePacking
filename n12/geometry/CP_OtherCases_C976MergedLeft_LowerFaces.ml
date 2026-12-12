@@ -34,7 +34,7 @@ let OCC976MLLF_LEFT_LOWER_FACE = prove
   SUBGOAL_THEN `--(&13 / &50) * c <= v` ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o SPEC `&1` o check (fun th -> is_forall (concl th) &&
       can (find_term ((=) `&13 / &100`)) (concl th))) THEN
-    CONV_TAC REAL_RAT_REDUCE_CONV THEN RASM_ARITH_TAC;
+    CONV_TAC REAL_RAT_REDUCE_CONV THEN RASM_SMT_TAC;
     ALL_TAC] THEN
   SUBGOAL_THEN `&50 / &63 < c` ASSUME_TAC THENL [RASM_ARITH_TAC; ALL_TAC] THEN
   MP_TAC (SPECL [`c:real`; `s:real`] OCC976MLS_HALF_SMALL_OF_COSINE) THEN

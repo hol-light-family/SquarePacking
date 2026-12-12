@@ -55,13 +55,7 @@ let C696AU_DIST_TAC pairs =
       ASSUME_TAC (REWRITE_RULE[ARITH] (SPEC (mk_small_numeral j)
         (REWRITE_RULE[ARITH] (SPEC (mk_small_numeral i) hs'))))) pairs);;
 
-(* split the domain disjunctions, substitute the values, close by evaluation *)
-let C696AU_CASES_TAC =
-  REPEAT STRIP_TAC THEN
-  REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th ->
-    is_eq (concl th) && is_numeral (rhs (concl th)) && not (is_numeral (lhs (concl th)))))) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[ARITH]) THEN
-  TRY(FIRST_ASSUM CONTR_TAC) THEN REWRITE_TAC[ARITH];;
+(* the domain disjunctions with the substituted values are then closed by SMT *)
 
 (* Lean: f_unique *)
 let C696AU_F_UNIQUE = par_future (fun () ->
@@ -70,7 +64,7 @@ let C696AU_F_UNIQUE = par_future (fun () ->
   GEN_TAC THEN REWRITE_TAC[IMP_CONJ] THEN DISCH_TAC THEN DISCH_TAC THEN
   C696AU_DIST_TAC [4,1; 4,0; 5,2; 5,3; 6,1; 7,0; 7,4; 8,3; 9,2; 9,5] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> can (term_match [] `c696au_fdomain f`) (concl th))) THEN
-  REWRITE_TAC[c696au_fdomain; c696au_fassignment] THEN C696AU_CASES_TAC));;
+  REWRITE_TAC[c696au_fdomain; c696au_fassignment] THEN ASM_SMT_TAC[]));;
 
 (* Lean: g_unique *)
 let C696AU_G_UNIQUE = par_future (fun () ->
@@ -79,7 +73,7 @@ let C696AU_G_UNIQUE = par_future (fun () ->
   GEN_TAC THEN REWRITE_TAC[IMP_CONJ] THEN DISCH_TAC THEN DISCH_TAC THEN
   C696AU_DIST_TAC [4,1; 4,0; 5,2; 5,3; 6,1; 6,4; 7,0; 8,3; 8,5; 9,2] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> can (term_match [] `c696au_gdomain f`) (concl th))) THEN
-  REWRITE_TAC[c696au_gdomain; c696au_gassignment] THEN C696AU_CASES_TAC));;
+  REWRITE_TAC[c696au_gdomain; c696au_gassignment] THEN ASM_SMT_TAC[]));;
 (* the 2 computations above are independent and run in parallel (par.ml) *)
 let C696AU_F_UNIQUE = par_force C696AU_F_UNIQUE
 and C696AU_G_UNIQUE = par_force C696AU_G_UNIQUE;;

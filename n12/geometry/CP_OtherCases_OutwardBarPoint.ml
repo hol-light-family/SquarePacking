@@ -21,7 +21,7 @@ let OCOBP_KEEP_TAC keep =
     let t = concl th in
     if is_forall t || (is_neg t && can (find_term ((=) `linside`)) t &&
        not (mem t keep)) then ALL_TAC else NO_TAC)) THEN
-  REPEAT(POP_ASSUM MP_TAC) THEN REWRITE_TAC[linside] THEN REAL_ARITH_TAC;;
+  REPEAT(POP_ASSUM MP_TAC) THEN REWRITE_TAC[linside] THEN SMT_TAC[];;
 
 let OCOBP_STEP t keep =
   SUBGOAL_THEN t ASSUME_TAC THENL

@@ -45,9 +45,9 @@ HOLLIGHT_DIR=/path/to/hol-light shared/build.sh n12/make.ml            # or: SQ_
     only the speed, never the result.  The log reports each parallel step (`PARSTAT`) and each
     item that failed in parallel and was redone alone (`PARRETRY`; some are expected, e.g. the
     6 FourSquareHighRight rows that are excluded later by the split drivers).
-- **Memory.**  The checked builds peaked at 27–31 GB with 96 domains (see below); each
-  domain has its own minor heap (32 MB) and its own copies of the computation tables.  Plan for
-  at least 48 GB of RAM with many cores.
+- **Memory.**  The checked build peaked at 17.1 GB with 96 domains (see below; 27–31 GB
+  with earlier HOL Light); each domain has its own minor heap (32 MB) and its own copies of
+  the computation tables.  Plan for at least 48 GB of RAM with many cores.
 - **Python.**  The LP oracles `shared/tools/*.py` need SciPy (see the top-level README).
 
 The log `n12/make.log` ends with:
@@ -62,21 +62,22 @@ n=12 STATEMENT CHECKED: |- square_packing_side 12 = &4 (no hypotheses; axioms: I
 
 ## Build environment
 
-The build was checked on 2026-12-02, in a fresh single process, with:
+The build was checked on 2026-12-12, in a fresh single process, with:
 
 | | |
 |---|---|
-| HOL Light | [jrh13/hol-light](https://github.com/jrh13/hol-light) master, commit `bafe174fda3fb2a4d1e8f29479687d21f56c9c03` (2026-12-02, "Eliminate use of genvar (#219)"; `cert/EN_Entry.ml` uses its `genvars`, so earlier commits do not work), switch made with `make switch-5`, built with `HOLLIGHT_USE_MODULE=1 make` |
+| HOL Light | [jrh13/hol-light](https://github.com/jrh13/hol-light) master, commit `709290c` (2026-12-10, "Reduce memory use of ocaml-hol and 'hol.sh compile'; add HOLLIGHT_DEBUG_INFO (#227)"; the proofs need `SMT`, from `3007bcf`, and `cert/EN_Entry.ml` uses `genvars`, from `bafe174`, so earlier commits do not work), switch made with `make switch-5`, built with `HOLLIGHT_USE_MODULE=1 HOLLIGHT_DEBUG_INFO=1 make` |
 | OCaml | 5.5.2, camlp5 8.05.03 |
 | Python | 3.12.3, SciPy 1.18.1, NumPy 2.5.4 |
 | machine | 96-core Arm Neoverse-V2, 185 GB RAM, Linux 7.0 |
 | `SQ_DOMAINS` | default (96) |
-| wall-clock time | 1 h 29 min (one process; about 16.6 h of CPU time) |
-| peak memory | 26.6 GB (maximum resident set size; 30.5 GB in another run) |
+| wall-clock time | 1 h 17 min (one process; about 16.5 h of CPU time) |
+| peak memory | 17.1 GB (maximum resident set size) |
 
-Of the time, Phase 1 took about 11 min (6 min of it loading HOL Light's Multivariate
-library), the geometry files about 60 min, the certificate checkers about 22 min and the case
-drivers about 7 min.  The build before the changes of 2026-12-02 (parallel steps, faster
+In the previous recorded build (2026-12-02, HOL Light `bafe174`, before the proofs used
+`SMT`: 1 h 29 min, 26.6 GB), Phase 1 took about 11 min (6 min of it loading HOL Light's
+Multivariate library), the geometry files about 60 min, the certificate checkers about 22 min
+and the case drivers about 7 min.  The build before the changes of 2026-12-02 (parallel steps, faster
 conversions and arithmetic) took 15 h 29 min on the same machine with HOL Light `096417c`.
 
 ## Data and scripts
